@@ -37,6 +37,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 
 /** Numbered setup steps; keep progress indicators aligned with the reachable account screens. */
 private const val SIGN_UP_STEPS = 4
@@ -66,7 +68,7 @@ fun AccountFlow(container: AppContainer, account: AuthAccount?) {
         AccountStep.WELCOME -> WelcomeScreen(vm)
         AccountStep.SIGN_IN -> SignInScreen(s, vm)
         AccountStep.ACCOUNT -> CreateAccountScreen(s, vm)
-        AccountStep.DETAILS -> DetailsScreen(s, vm, askPassword = account == null && !s.deviceOnly)
+        AccountStep.DETAILS -> DetailsScreen(s, vm, askPassword = account == null)
         AccountStep.TERMS -> TermsScreen(s, vm)
         AccountStep.TRUST -> TrustScreen(s, vm, container.deviceName)
     }
@@ -101,7 +103,7 @@ private fun WelcomeScreen(vm: AccountViewModel) {
     }
 }
 
-/** Figma S-START: email, password, Remember me, Forgot password?, Sign in, Google, Go back. */
+/** Figma S-START: log in with your email or phone number and password, then Sign in or Go back. */
 @Composable
 private fun SignInScreen(s: AccountState, vm: AccountViewModel) {
     TwilightSky(variant = SkyVariant.SCREEN) {
@@ -112,23 +114,26 @@ private fun SignInScreen(s: AccountState, vm: AccountViewModel) {
             Text("Create an account or sign in to continue.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             Spacer(Modifier.height(28.dp))
             DuskCard(Modifier.fillMaxWidth().testTag("sign_in"), padding = androidx.compose.foundation.layout.PaddingValues(20.dp), spacing = 14.dp) {
-                EventsTextField(s.email, vm::onEmail, "Email", placeholder = "you@example.com", keyboardType = KeyboardType.Email, modifier = Modifier.testTag("sign_in_email"))
-                EventsTextField(s.password, vm::onPassword, "Password", placeholder = "Your password", isPassword = true, modifier = Modifier.testTag("sign_in_password"))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TickBox(s.remember, vm::onRemember, "Remember me", Modifier.weight(1f).testTag("sign_in_remember"))
-                    TextLinkButton("Forgot password?", {}, Modifier.testTag("sign_in_forgot")) // on hold: needs email codes
+                if (s.byPhone) {
+                    EventsTextField(s.phone, vm::onPhone, "Phone number", placeholder = "+1 780 555 0142", keyboardType = KeyboardType.Phone, modifier = Modifier.testTag("sign_in_phone"))
+                } else {
+                    EventsTextField(s.email, vm::onEmail, "Email", placeholder = "you@example.com", keyboardType = KeyboardType.Email, modifier = Modifier.testTag("sign_in_email"))
                 }
+                EventsTextField(s.password, vm::onPassword, "Password", placeholder = "Your password", isPassword = true, modifier = Modifier.testTag("sign_in_password"))
                 s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("sign_in_error")) }
                 PrimaryButton("Sign in", vm::signIn, Modifier.fillMaxWidth().testTag("sign_in_submit"), loading = s.working)
-                GoogleButton(vm::google)
-                s.note?.let { Note(it) }
+                // Figma S-START / S-START-PHONE: the white button switches between email and phone number.
+                WhiteButton(
+                    if (s.byPhone) "Continue with email" else "Continue with phone number", if (s.byPhone) R.drawable.ic_mail else R.drawable.ic_phone,
+                    { vm.onSignInMethod(if (s.byPhone) SignInMethod.EMAIL else SignInMethod.PHONE) }, Modifier.testTag("sign_in_switch"),
+                )
                 TextLinkButton("Go back", vm::back, Modifier.align(Alignment.CenterHorizontally))
             }
         }
     }
 }
 
-/** Figma S-ACCOUNT (step 1): continue with email (or Google, on hold). */
+/** Figma S-ACCOUNT (step 1): create the account with an email or with a phone number. */
 @Composable
 private fun CreateAccountScreen(s: AccountState, vm: AccountViewModel) {
     StepScaffold(1, vm::back) {
@@ -138,15 +143,15 @@ private fun CreateAccountScreen(s: AccountState, vm: AccountViewModel) {
         Text("Search campsites, join lotteries and get notified the moment you win.", style = EventsType.Body, color = EventsColors.TextSecondary)
         Spacer(Modifier.height(6.dp))
         PrimaryButton("Continue with email", vm::useEmail, Modifier.fillMaxWidth().testTag("account_email"), icon = R.drawable.ic_mail)
-        // US 01.09.01: entrants can use the app with just this phone, no username or password.
-        SecondaryButton("Continue with this phone", vm::useThisPhone, Modifier.fillMaxWidth().testTag("account_device"), icon = R.drawable.ic_smartphone)
-        Text("No password: this phone signs you in. You can add an email later in your profile.", style = EventsType.Caption, color = EventsColors.TextSecondary)
-        GoogleButton(vm::google)
-        s.note?.let { Note(it) }
+        SecondaryButton("Continue with phone number", vm::usePhone, Modifier.fillMaxWidth().testTag("account_phone"), icon = R.drawable.ic_smartphone)
+        Text("Whichever you choose signs you in; the other is optional.", style = EventsType.Caption, color = EventsColors.TextSecondary)
     }
 }
 
-/** Figma S-SIGNUP (step 2): User / Campsite Owner, name, email, password, phone and age. */
+/**
+ * Figma S-SIGNUP (step 2): User / Campsite Owner, name, email, password, phone and age. The
+ * form is the same either way; only which of email and phone says "(optional)" changes.
+ */
 @Composable
 private fun DetailsScreen(s: AccountState, vm: AccountViewModel, askPassword: Boolean) {
     StepScaffold(2, vm::back, bottom = {
@@ -155,22 +160,21 @@ private fun DetailsScreen(s: AccountState, vm: AccountViewModel, askPassword: Bo
         Text("Create Account as", style = EventsType.Headline, color = EventsColors.Text)
         SegmentedControl(listOf("User", "Campsite Owner"), if (s.role == Role.OWNER) 1 else 0, { vm.onRole(if (it == 1) Role.OWNER else Role.ENTRANT) }, tagPrefix = "details_role_")
         EventsTextField(s.name, vm::onName, "Full name", placeholder = "Adam Kent", error = s.errors[Field.NAME], modifier = Modifier.testTag("details_name"))
-        // With "Continue with this phone" there is no password, and the email can be left out.
-        EventsTextField(s.email, vm::onEmail, if (s.deviceOnly) "Email (optional)" else "Email", placeholder = "you@example.com", error = s.errors[Field.EMAIL], keyboardType = KeyboardType.Email, modifier = Modifier.testTag("details_email"))
+        EventsTextField(s.email, vm::onEmail, if (s.byPhone) "Email (optional)" else "Email", placeholder = "you@example.com", error = s.errors[Field.EMAIL], keyboardType = KeyboardType.Email, modifier = Modifier.testTag("details_email"))
         if (askPassword) {
             EventsTextField(s.password, vm::onPassword, "Password", placeholder = "Create a password", error = s.errors[Field.PASSWORD], isPassword = true, modifier = Modifier.testTag("details_password"))
             if (s.errors[Field.PASSWORD] == null) Text("8+ characters with at least one number", style = EventsType.Caption, color = EventsColors.TextSecondary)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EventsTextField(s.phone, vm::onPhone, "Phone (optional)", placeholder = "+1 780 555 0142", error = s.errors[Field.PHONE], keyboardType = KeyboardType.Phone, modifier = Modifier.weight(1f).testTag("details_phone"))
+            EventsTextField(s.phone, vm::onPhone, if (s.byPhone) "Phone" else "Phone (optional)", placeholder = "+1 780 555 0142", error = s.errors[Field.PHONE], keyboardType = KeyboardType.Phone, modifier = Modifier.weight(1f).testTag("details_phone"))
             EventsTextField(s.age, vm::onAge, "Age", placeholder = "21", error = s.errors[Field.AGE], keyboardType = KeyboardType.Number, modifier = Modifier.width(96.dp).testTag("details_age"))
         }
-        Text("You must be 18+ to reserve a campsite", style = EventsType.Caption, color = EventsColors.TextSecondary)
+        Text(if (s.role == Role.OWNER) "You must be 18+ to list a campsite" else "You must be 18+ to reserve a campsite", style = EventsType.Caption, color = EventsColors.TextSecondary)
         s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.testTag("details_error")) }
     }
 }
 
-/** Figma S-TERMS (step 3 of 5 while Verify email is on hold). */
+/** Figma S-TERMS (step 3 of 4). */
 @Composable
 private fun TermsScreen(s: AccountState, vm: AccountViewModel) {
     StepScaffold(3, vm::back, bottom = {
@@ -198,16 +202,45 @@ private val TERMS = listOf(
     "3. Reservations" to "Winners pick their nights inside the owner's booking period. Owners can see who booked and when.",
     "4. Community guidelines" to "Be respectful, leave no trace and follow park regulations. Listings or profiles that break policy may be removed.",
     "5. Notifications" to "Events tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
-    "6. Payments" to "You pay with CarbonPay when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
+    "6. Payments" to "You pay in the app when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
 )
 
 /** Figma S-TRUST / S-TRUST-OWNER (step 4): trust this phone to stay signed in, or ask for the password next time. */
 @Composable
 private fun TrustScreen(s: AccountState, vm: AccountViewModel, deviceName: String) {
-    StepScaffold(4, vm::back, bottom = {
-        s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
-        PrimaryButton("Yes, trust this device", { vm.chooseTrust(true) }, Modifier.fillMaxWidth().testTag("trust_yes"), icon = R.drawable.ic_shield, loading = s.working)
-        TextLinkButton("Not now", { vm.chooseTrust(false) }, Modifier.testTag("trust_no"), color = EventsColors.TextSecondary)
+    TrustDeviceContent(4, vm::back, deviceName, s.working, s.message, onTrust = { vm.chooseTrust(true) }, onSkip = { vm.chooseTrust(false) })
+}
+
+/**
+ * Figma S-TRUST shown after signing in on a phone that isn't trusted yet; Home opens after the
+ * choice.
+ */
+@Composable
+fun SignInTrustScreen(container: AppContainer, profile: UserProfile) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var working by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var error by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler { SignInTrust.askFor = null }
+    TrustDeviceContent(null, null, container.deviceName, working, error, onTrust = {
+        working = true
+        scope.launch {
+            runCatching { container.profiles.trustDevice(TrustedDevice(container.deviceId, profile.id, container.deviceName, container.clock.now())) }
+                .onSuccess { SignInTrust.askFor = null }
+                .onFailure { error = it.userMessage() }
+            working = false
+        }
+    }, onSkip = { SignInTrust.askFor = null })
+}
+
+@Composable
+private fun TrustDeviceContent(
+    step: Int?, onBack: (() -> Unit)?, deviceName: String, working: Boolean, message: String?,
+    onTrust: () -> Unit, onSkip: () -> Unit,
+) {
+    StepScaffold(step, onBack, bottom = {
+        message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger) }
+        PrimaryButton("Yes, trust this device", onTrust, Modifier.fillMaxWidth().testTag("trust_yes"), icon = R.drawable.ic_shield, loading = working)
+        TextLinkButton("Not now", onSkip, Modifier.testTag("trust_no"), color = EventsColors.TextSecondary)
     }) {
         IconBadge(R.drawable.ic_smartphone)
         Text("Trust This Device?", style = EventsType.Headline, color = EventsColors.Text)
@@ -262,20 +295,20 @@ private fun IconBadge(icon: Int) {
     }
 }
 
-/** White "Continue with Google" button (Figma); Google sign-in is on hold. */
+/** White pill button (Figma S-START "Continue with phone number" / "Continue with email"). */
 @Composable
-private fun GoogleButton(onClick: () -> Unit) {
+private fun WhiteButton(text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        Modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Pill).background(Color.White).clickable(onClick = onClick).testTag("google_button"),
+        modifier.fillMaxWidth().height(52.dp).clip(EventsShapes.Pill).background(Color.White).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(20.dp))
+        EventsIcon(icon, size = 20.dp, tint = Color(0xFF1F1F1F))
         Spacer(Modifier.width(10.dp))
-        Text("Continue with Google", style = EventsType.Label, color = Color(0xFF1F1F1F))
+        Text(text, style = EventsType.Label, color = Color(0xFF1F1F1F))
     }
 }
 
-/** Checkbox with a label (Remember me, Terms). */
+/** Checkbox with a label (Terms). */
 @Composable
 private fun TickBox(checked: Boolean, onChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier) {
     Row(modifier.clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
@@ -297,17 +330,5 @@ private fun CheckLine(good: Boolean, text: String) {
             contentAlignment = Alignment.Center,
         ) { EventsIcon(if (good) R.drawable.ic_check else R.drawable.ic_close, size = 14.dp, tint = if (good) EventsColors.Green else EventsColors.TextTertiary) }
         Text(text, style = EventsType.BodySmall, color = if (good) EventsColors.Text else EventsColors.TextTertiary)
-    }
-}
-
-/** Info note (Google on hold, reset unavailable, verification status). */
-@Composable
-private fun Note(text: String) {
-    Row(
-        Modifier.fillMaxWidth().clip(EventsShapes.Medium).background(EventsColors.PrimaryContainer).padding(12.dp).testTag("account_note"),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        EventsIcon(R.drawable.ic_info, size = 18.dp, tint = EventsColors.OnPrimaryContainer)
-        Text(text, style = EventsType.BodySmall, color = EventsColors.Text)
     }
 }

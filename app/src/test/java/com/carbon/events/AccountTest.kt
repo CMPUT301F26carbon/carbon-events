@@ -2,8 +2,9 @@
  * AccountTest.kt (Tausif)
  *
  * Purpose: Unit tests for Account.kt, the account flow's view model: moving between the steps
- * and back, the checks on Your details (US 01.09.01), declining the terms, Google sign-in being
- * on hold, an unfinished sign-up picking up where it stopped, and signing out starting over.
+ * and back, the checks on Your details (US 01.09.01), signing up and in with an email or a phone
+ * number, declining the terms, being asked to trust a phone after signing in on it, an
+ * unfinished sign-up picking up where it stopped, and signing out starting over.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
  * tests for the account flow's view model." Reviewed, edited and run by Team Carbon.
@@ -74,17 +75,82 @@ class AccountTest {
         assertEquals("427", vm.state.value.age)
     }
 
-    @Test fun phoneOnly_needsNoEmail() {
+    private fun AccountViewModel.phoneDetails(phone: String = "+1 780 555 0142") {
+        usePhone(); onName("Maya Chen"); onPhone(phone); onPassword("campfire8"); onAge("30")
+    }
+
+    @Test fun phoneNumber_needsNoEmail() {
         val vm = vm()
-        vm.useThisPhone()
-        vm.onName("Maya Chen"); vm.onAge("30")
+        vm.phoneDetails()
         vm.submitDetails()
         assertEquals(AccountStep.TERMS, vm.step())
     }
 
+    @Test fun phoneNumber_isRequired_whenSigningUpWithIt() {
+        val vm = vm()
+        vm.phoneDetails(phone = "")
+        vm.submitDetails()
+        assertEquals(setOf(Field.PHONE), vm.state.value.errors.keys)
+        assertEquals(AccountStep.DETAILS, vm.step())
+    }
+
+    @Test fun email_isRequired_whenSigningUpWithIt() {
+        val vm = vm()
+        vm.useEmail(); vm.onName("Adam Kent"); vm.onPassword("campfire8"); vm.onAge("30"); vm.onPhone("+1 780 555 0142")
+        vm.submitDetails()
+        assertEquals(setOf(Field.EMAIL), vm.state.value.errors.keys)
+    }
+
+    @Test fun aPhoneNumberAlreadyUsed_isRefused() {
+        vm().apply { phoneDetails(); submitDetails() }
+        auth.signOut()
+        val vm = vm()
+        vm.phoneDetails(phone = "780-555-0142")
+        vm.submitDetails()
+        assertEquals(AuthError.PHONE_TAKEN.message, vm.state.value.message)
+    }
+
+    @Test fun phoneSignUp_asksToTrustThePhone() {
+        val vm = vm()
+        vm.phoneDetails(); vm.submitDetails(); vm.onAgreed(true); vm.acceptTerms()
+        assertEquals(AccountStep.TRUST, vm.step())
+    }
+
+    @Test fun signingInWithAPhoneNumber_thenAsksToTrustThisPhone() = runTest(dispatcher) {
+        vm().apply { phoneDetails(); submitDetails(); onAgreed(true); acceptTerms(); chooseTrust(false) }
+        auth.signOut()
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN)
+        vm.onSignInMethod(SignInMethod.PHONE); vm.onPhone("(780) 555-0142"); vm.onPassword("campfire8")
+        vm.signIn()
+        assertNull(vm.state.value.message)
+        val maya = store.snapshot.profiles.values.single { it.name == "Maya Chen" }
+        assertEquals(maya.id, SignInTrust.askFor)
+        SignInTrust.askFor = null
+    }
+
+    @Test fun signingInOnATrustedPhone_doesNotAskAgain() = runTest(dispatcher) {
+        vm().apply { phoneDetails(); submitDetails(); onAgreed(true); acceptTerms(); chooseTrust(true) }
+        auth.signOut()
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN)
+        vm.onSignInMethod(SignInMethod.PHONE); vm.onPhone("+1 780 555 0142"); vm.onPassword("campfire8")
+        vm.signIn()
+        assertNull(SignInTrust.askFor)
+    }
+
+    @Test fun aWrongPassword_asksNothing() = runTest(dispatcher) {
+        val vm = vm()
+        vm.go(AccountStep.SIGN_IN)
+        vm.onEmail("adam@example.com"); vm.onPassword("nope12345")
+        vm.signIn()
+        assertEquals(AuthError.WRONG_PASSWORD.message, vm.state.value.message)
+        assertNull(SignInTrust.askFor)
+    }
+
     @Test fun terms_mustBeTicked() {
         val vm = vm()
-        vm.useThisPhone(); vm.onName("Maya Chen"); vm.onAge("30"); vm.submitDetails()
+        vm.phoneDetails(); vm.submitDetails()
         vm.acceptTerms()
         assertEquals("Tick the box to accept the terms.", vm.state.value.message)
         assertEquals(AccountStep.TERMS, vm.step())
@@ -98,12 +164,6 @@ class AccountTest {
         vm.declineTerms()
         assertNull(auth.observeAccount().first())
         assertEquals(AccountState(), vm.state.value)
-    }
-
-    @Test fun google_isOnHold() {
-        val vm = vm()
-        vm.google()
-        assertEquals(GOOGLE_ON_HOLD_NOTE, vm.state.value.note)
     }
 
     @Test fun aLoginWithNoProfile_picksUpAtYourDetails() {
@@ -125,6 +185,8 @@ class AccountTest {
         vm.go(AccountStep.SIGN_IN)
         vm.signIn()
         assertEquals("Enter your email and password.", vm.state.value.message)
-        assertTrue(vm.state.value.remember)
+        vm.onSignInMethod(SignInMethod.PHONE)
+        vm.signIn()
+        assertEquals("Enter your phone number and password.", vm.state.value.message)
     }
 }

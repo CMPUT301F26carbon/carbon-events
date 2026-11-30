@@ -39,10 +39,17 @@ object ProfileValidator {
      *
      * @param password the new password, or null when the account already exists.
      * @param age age as typed.
+     * @param byPhone signing up with a phone number: phone required, email optional.
      * @return errors by field; empty when the form is valid.
      */
-    fun validateSignUp(name: String, email: String, password: String?, phone: String, age: String): Map<Field, String> = buildMap {
-        putAll(validate(name, email, phone))
+    fun validateSignUp(name: String, email: String, password: String?, phone: String, age: String, byPhone: Boolean = false): Map<Field, String> = buildMap {
+        if (byPhone) {
+            // Signing up with a phone number: the phone is required and the email is optional.
+            if (name.isBlank()) put(Field.NAME, "Enter your name")
+            if (email.isNotBlank() && !emailPattern.matches(email.trim())) put(Field.EMAIL, "Enter a valid email")
+            if (phone.isBlank()) put(Field.PHONE, "Phone number is required")
+            else if (!phonePattern.matches(phone.trim())) put(Field.PHONE, "Enter a valid phone number")
+        } else putAll(validate(name, email, phone))
         if (password != null && !isStrongPassword(password)) put(Field.PASSWORD, "Use 8 or more characters with at least one number")
         val years = age.trim().toIntOrNull()
         if (years == null) put(Field.AGE, "Enter your age")

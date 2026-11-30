@@ -4,14 +4,15 @@
  * Signing up and in: the account flow's state and view model. Firebase Authentication
  * manages credentials; a trusted phone retains its existing session.
  *
- * Stories: US 01.09.01 identified by device ("Continue with this phone", no password).
+ * Stories: US 01.09.01 identified by device (a trusted phone opens straight in, no password).
  *
- * Outstanding issues: Google sign-in, password reset and email verification are on hold.
+ * Outstanding issues: none known.
  */
 package com.carbon.events
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,20 +27,29 @@ private val TERMS = listOf(
     "3. Reservations" to "Winners pick their nights inside the owner's booking period. Owners can see who booked and when.",
     "4. Community guidelines" to "Be respectful, leave no trace and follow park regulations. Listings or profiles that break policy may be removed.",
     "5. Notifications" to "Events tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
-    "6. Payments" to "You pay with CarbonPay when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
+    "6. Payments" to "You pay in the app when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
 )
-
-/** Shown when "Continue with Google" is tapped while Google sign-in is on hold. */
-const val GOOGLE_ON_HOLD_NOTE = "Google sign-in is coming soon. For now, continue with your email."
 
 /** Shown when someone tries to sign up on a phone used by an account an administrator removed. */
 const val PHONE_REMOVED_MESSAGE = "This phone was used by an account an administrator removed, so it can't be used to sign up."
 
 /**
- * Reachable account screens. Signup has four numbered steps: role, details, Terms and Trust.
- * Verification and notification-preference screens are not part of this onboarding flow.
+ * Reachable account screens. Signup has four numbered steps: email or phone, details, Terms
+ * and Trust. Signing in on a phone that isn't trusted yet asks to trust it afterwards.
  */
 enum class AccountStep { WELCOME, SIGN_IN, ACCOUNT, DETAILS, TERMS, TRUST }
+
+/** How an account signs up and in: with an email address or with a phone number. */
+enum class SignInMethod { EMAIL, PHONE }
+
+/**
+ * Set after signing in on a phone that isn't trusted yet: the app asks once whether to trust
+ * it before opening Home (Figma S-TRUST after S-START).
+ */
+object SignInTrust {
+    /** The profile to ask for, or null. */
+    var askFor by androidx.compose.runtime.mutableStateOf<String?>(null)
+}
 
 /** Numbered setup steps; keep progress indicators aligned with the reachable account screens. */
 private const val SIGN_UP_STEPS = 4
@@ -48,7 +58,6 @@ private const val SIGN_UP_STEPS = 4
  * State of the account flow.
  *
  * @property role whether the new account is a user (entrant) or a campsite owner.
- * @property remember the Sign in screen's "Remember me" (trust this phone).
  */
 data class AccountState(
     val step: AccountStep = AccountStep.WELCOME,
@@ -58,7 +67,6 @@ data class AccountState(
     val password: String = "",
     val phone: String = "",
     val age: String = "",
-    val remember: Boolean = true,
     val agreed: Boolean = false,
     val trust: Boolean = true,
     val prefs: NotificationPrefs = NotificationPrefs(),
@@ -66,9 +74,15 @@ data class AccountState(
     val working: Boolean = false,
     val message: String? = null,
     val note: String? = null,
-    /** Signing up with this phone only: no email or password needed (US 01.09.01). */
-    val deviceOnly: Boolean = false,
-)
+    /** Signing up or in with an email or a phone number. */
+    val method: SignInMethod = SignInMethod.EMAIL,
+) {
+    /** Whether the phone number is the sign-in (and the email optional). */
+    val byPhone: Boolean get() = method == SignInMethod.PHONE
+}
+
+/** [SignInTrust.askFor] while signing in, before the profile is known. */
+const val ASK_PENDING = "pending"
 
 /**
  * Drives sign-up and sign-in. The login account is created when valid details are submitted;
@@ -114,11 +128,14 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
     /** Opens a step. */
     fun go(step: AccountStep) = edit { it.copy(step = step) }
 
-    /** "Continue with this phone": your details without email or password; the phone is your sign-in. */
-    fun useThisPhone() = edit { it.copy(deviceOnly = true, step = AccountStep.DETAILS) }
+    /** "Continue with phone number": the phone number signs in and the email is optional. */
+    fun usePhone() = edit { it.copy(method = SignInMethod.PHONE, step = AccountStep.DETAILS) }
 
-    /** "Continue with email": the usual email and password account. */
-    fun useEmail() = edit { it.copy(deviceOnly = false, step = AccountStep.DETAILS) }
+    /** "Continue with email": the email signs in and the phone is optional. */
+    fun useEmail() = edit { it.copy(method = SignInMethod.EMAIL, step = AccountStep.DETAILS) }
+
+    /** Sign in's Email / Phone number switch. */
+    fun onSignInMethod(method: SignInMethod) = edit(Field.EMAIL, Field.PHONE) { it.copy(method = method) }
 
     /** Goes back one step. */
     fun back() = edit {
@@ -145,8 +162,6 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
     fun onAge(v: String) = edit(Field.AGE) { it.copy(age = v.filter(Char::isDigit).take(3)) }
     /** Selects the requested signup role; server rules independently protect admin privileges. */
     fun onRole(role: Role) = edit { it.copy(role = role) }
-    /** Controls whether successful sign-in trusts this phone for future launches. */
-    fun onRemember(v: Boolean) = edit { it.copy(remember = v) }
     /** Records whether the user accepted the Terms before advancing. */
     fun onAgreed(v: Boolean) = edit { it.copy(agreed = v) }
 
@@ -156,9 +171,6 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
         finish()
     }
 
-    /** "Continue with Google" while Google sign-in is on hold. */
-    fun google() = edit { it.copy(note = GOOGLE_ON_HOLD_NOTE) }
-
     private fun run(block: suspend () -> Unit) {
         _state.value = _state.value.copy(working = true, message = null, note = null)
         viewModelScope.launch {
@@ -167,20 +179,35 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
         }
     }
 
-    /** Sign in (Figma S-START). With "Remember me", this phone is trusted to stay signed in. */
+    /**
+     * Sign in (Figma S-START) with an email or a phone number and the password. On a phone that
+     * isn't trusted yet, the app then asks whether to trust it before opening Home.
+     */
     fun signIn() {
         val s = _state.value
-        if (s.email.isBlank() || s.password.isBlank()) { _state.value = s.copy(message = "Enter your email and password."); return }
+        val id = if (s.byPhone) s.phone else s.email
+        if (id.isBlank() || s.password.isBlank()) {
+            _state.value = s.copy(message = if (s.byPhone) "Enter your phone number and password." else "Enter your email and password.")
+            return
+        }
         run {
-            val account = container.auth.signIn(s.email, s.password)
+            // Ask before the profile appears, so Home doesn't flash first.
+            if (!container.profiles.isPhoneBlocked(container.deviceId)) SignInTrust.askFor = ASK_PENDING
+            val account = try {
+                container.auth.signIn(if (s.byPhone) PhoneLogin.emailFor(s.phone) else s.email, s.password)
+            } catch (e: Exception) {
+                SignInTrust.askFor = null
+                throw e
+            }
             signedIn = account
             val profile = container.profiles.observeProfileForAccount(account.uid).first()
             if (profile == null) {
                 // The account exists but sign-up didn't finish: pick up at Your details.
+                SignInTrust.askFor = null
                 _state.value = _state.value.copy(step = AccountStep.DETAILS, password = "")
-            } else if (s.remember && !container.profiles.isPhoneBlocked(container.deviceId)) {
-                // A phone of someone an admin removed can't be remembered, for anyone.
-                container.profiles.trustDevice(TrustedDevice(container.deviceId, profile.id, container.deviceName, container.clock.now()))
+            } else {
+                val trusted = container.profiles.trustedUserIdNow(container.deviceId) == profile.id
+                SignInTrust.askFor = if (trusted || container.profiles.isPhoneBlocked(container.deviceId)) null else profile.id
             }
         }
     }
@@ -188,12 +215,16 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
     /** Your details' Continue (Figma S-SIGNUP): creates the login account, then shows the Terms. */
     fun submitDetails() {
         val s = _state.value
-        val errors = ProfileValidator.validateSignUp(s.name, s.email, if (signedIn == null && !s.deviceOnly) s.password else null, s.phone, s.age)
-            // With this phone as the sign-in, email is optional contact info.
-            .let { e -> if (s.deviceOnly && s.email.isBlank()) e - Field.EMAIL else e }
+        val errors = ProfileValidator.validateSignUp(s.name, s.email, if (signedIn == null) s.password else null, s.phone, s.age, byPhone = s.byPhone)
         if (errors.isNotEmpty()) { _state.value = s.copy(errors = errors); return }
         run {
-            if (signedIn == null) signedIn = if (s.deviceOnly) container.auth.signInWithDevice() else container.auth.signUp(s.email, s.password)
+            if (signedIn == null) {
+                signedIn = try {
+                    container.auth.signUp(if (s.byPhone) PhoneLogin.emailFor(s.phone) else s.email, s.password)
+                } catch (e: AuthException) {
+                    if (s.byPhone && e.error == AuthError.EMAIL_TAKEN) throw AuthException(AuthError.PHONE_TAKEN) else throw e
+                }
+            }
             // Someone an admin removed can't come back on the same phone: undo the new login and stop.
             if (container.profiles.isPhoneBlocked(container.deviceId)) {
                 runCatching { container.auth.deleteAccount() }
@@ -209,8 +240,7 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
     /** Terms' Accept & continue. */
     fun acceptTerms() {
         if (!_state.value.agreed) { _state.value = _state.value.copy(message = "Tick the box to accept the terms."); return }
-        // A phone-only account is this phone, so it's trusted without asking.
-        if (_state.value.deviceOnly) { edit { it.copy(trust = true) }; finish() } else edit { it.copy(step = AccountStep.TRUST) }
+        edit { it.copy(step = AccountStep.TRUST) }
     }
 
     /** Terms' Decline: signs out and returns to Welcome. */

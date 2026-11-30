@@ -66,7 +66,7 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
             EventsTextField(
                 form.email, vm::onEmailChange, "Email", Modifier.testTag("profile_email"), error = form.errors[Field.EMAIL],
                 leadingIcon = R.drawable.ic_mail, keyboardType = KeyboardType.Email,
-                supporting = if (profile.email.isBlank()) "Optional. You sign in with this phone."
+                supporting = if (profile.email.isBlank()) "Optional. You sign in with your phone number."
                     else "If you change it, we'll email a link to the new address. You'll sign in with it after you open the link.",
             )
             EventsTextField(form.phone, vm::onPhoneChange, "Phone (optional)", Modifier.testTag("profile_phone"), error = form.errors[Field.PHONE], leadingIcon = R.drawable.ic_phone, keyboardType = KeyboardType.Phone)
