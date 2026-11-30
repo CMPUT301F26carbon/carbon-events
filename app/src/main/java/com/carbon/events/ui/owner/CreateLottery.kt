@@ -69,6 +69,9 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            EventsTextField(
+                s.name, vm::setName, "Lottery name", Modifier.testTag("lottery_name"), "e.g. Summer Weekends", s.errors[Field.LOTTERY_NAME],
+            )
             Text(if (s.editing) "Campsite in this lottery" else "Campsites in this lottery", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
             if (s.campsites.isEmpty()) {
                 Text("You don’t have any campsites yet. Register one first.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
@@ -199,6 +202,8 @@ data class CreateLotteryState(
     val loading: Boolean = false,
     val editing: Boolean = false,
     val original: Lottery? = null,
+    /** What the owner calls the lottery; required. */
+    val name: String = "",
     val campsites: List<Campsite> = emptyList(),
     val selectedId: String? = null,
     /** More campsites listed in the same new lottery (Figma O-LOTTERY-NEW-CAMPSITES), in the order picked. */
@@ -261,7 +266,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                 _state.value.copy(loading = false, message = "This lottery no longer exists.")
             } else {
                 _state.value.copy(
-                    loading = false, original = lot, selectedId = lot.campsiteId, registrationStart = lot.registrationStart,
+                    loading = false, original = lot, name = lot.title, selectedId = lot.campsiteId, registrationStart = lot.registrationStart,
                     registrationEnd = lot.registrationEnd, bookingStartDay = lot.bookingStartDay, bookingEndDay = lot.bookingEndDay,
                     winners = lot.winnerCount, cap = lot.waitlistCap,
                     siblings = LotteryGroups.ownSiblings(lot, all, container.userId), sharedWithOthers = LotteryGroups.sharedWithOthers(lot, all),
@@ -305,6 +310,9 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
     /** Sets the number of winners. */
     fun setWinners(n: Int) = edit(Field.WINNERS) { it.copy(winners = n) }
 
+    /** Sets the lottery's name. */
+    fun setName(name: String) = edit(Field.LOTTERY_NAME) { it.copy(name = name.take(LotteryValidator.MAX_NAME)) }
+
     /** Sets the waitlist cap; 0 (or less) takes it off, so anyone can join. */
     fun setCap(n: Int) = edit(Field.CAP) { it.copy(cap = n.takeIf { it > 0 }) }
 
@@ -318,6 +326,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
         val site = s.campsites.firstOrNull { it.id == s.selectedId }
         val more = if (s.original == null) s.moreIds.mapNotNull { id -> s.campsites.firstOrNull { it.id == id } } else emptyList()
         val errors = buildMap {
+            LotteryValidator.validateName(s.name)?.let { put(Field.LOTTERY_NAME, it) }
             putAll(LotteryValidator.validate(s.registrationStart, s.registrationEnd, s.winners, now))
             putAll(LotteryValidator.validateBooking(s.registrationEnd?.let(::dayOf), s.bookingStartDay, s.bookingEndDay))
             LotteryValidator.validateCap(s.cap)?.let { put(Field.CAP, it) }
@@ -335,7 +344,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
             registrationStart = 0L, registrationEnd = 0L, winnerCount = 1,
         )
         val lottery = base.copy(
-            registrationStart = s.registrationStart!!, registrationEnd = s.registrationEnd!!, winnerCount = s.winners,
+            name = s.name.trim(), registrationStart = s.registrationStart!!, registrationEnd = s.registrationEnd!!, winnerCount = s.winners,
             waitlistCap = s.cap, bookingStartDay = s.bookingStartDay, bookingEndDay = s.bookingEndDay,
         )
         _state.value = s.copy(saving = true, message = null)

@@ -95,7 +95,7 @@ private fun InvitesCard(invites: List<LotteryInvite>, answering: String?, messag
         invites.forEachIndexed { i, inv ->
             if (i > 0) CardDivider()
             Column(Modifier.fillMaxWidth().testTag("invite_${inv.id}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("${inv.fromOwnerName.ifBlank { "An owner" }} invited ${inv.campsiteName}", style = EventsType.BodyStrong, color = EventsColors.Text)
+                Text("${inv.fromOwnerName.ifBlank { "An owner" }} invited ${inv.campsiteName}${inv.lotteryName.takeIf { it.isNotBlank() }?.let { " to $it" } ?: ""}", style = EventsType.BodyStrong, color = EventsColors.Text)
                 Text("Shared with ${inv.fromCampsiteName}. Entrants join once for every campsite; you run ${inv.campsiteName}'s draw.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                 MetaItem(R.drawable.ic_clock, "Waitlist ${formatRange(inv.registrationStart, inv.registrationEnd)}", EventsColors.TextSecondary)
                 if (inv.bookingStartDay != null && inv.bookingEndDay != null) MetaItem(R.drawable.ic_event_check, "Stays ${formatStay(inv.bookingStartDay, inv.bookingEndDay)}", EventsColors.TextSecondary)
@@ -173,7 +173,7 @@ fun WaitlistScreen(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val lot = s.lottery
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        BackTopBar(lot?.let { "Waitlist · ${it.campsiteName}" } ?: "Waitlist", onBack) {
+        BackTopBar(lot?.let { "Waitlist · ${it.title}" } ?: "Waitlist", onBack) {
             if (lot != null && lot.status != LotteryStatus.DRAWN) GlassIconButton(R.drawable.ic_edit, "Edit lottery", { onEdit(lot.id) }, Modifier.testTag("waitlist_edit"))
         }
         if (s.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = EventsColors.Coral) }; return@Column }

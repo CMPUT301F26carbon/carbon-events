@@ -91,7 +91,7 @@ fun Lottery.toMap(): Map<String, Any?> = mapOf(
     "opensAt" to registrationStart.toTimestamp(), "closesAt" to registrationEnd.toTimestamp(), "winnerCount" to winnerCount, "waitlistCap" to waitlistCap,
     "stayFrom" to bookingStartDay?.toIsoDay(), "stayUntil" to bookingEndDay?.toIsoDay(),
     "status" to status.word(), "drawnAt" to drawnAt?.toTimestamp(), "entrantCount" to entrantCount, "spotsFree" to spotsFree,
-    "groupId" to groupId,
+    "groupId" to groupId, "name" to name,
 )
 
 /** `lotteries` document -> lottery (its app ID is "campsiteId/lotteryId"). */
@@ -101,7 +101,7 @@ fun DocumentSnapshot.toLottery(): Lottery = Lottery(
     registrationStart = time("opensAt"), registrationEnd = time("closesAt"), winnerCount = int("winnerCount"), waitlistCap = getLong("waitlistCap")?.toInt(),
     status = enum("status", LotteryStatus.OPEN), drawnAt = timeOrNull("drawnAt"), entrantCount = int("entrantCount"),
     bookingStartDay = day("stayFrom"), bookingEndDay = day("stayUntil"), spotsFree = int("spotsFree"),
-    groupId = str("groupId"),
+    groupId = str("groupId"), name = str("name"),
 )
 
 /** Waiting-list entry -> `entrants` document (keyed by the user ID). */
@@ -223,6 +223,7 @@ fun LotteryInvite.toMap(): Map<String, Any?> = mapOf(
     "stayFrom" to bookingStartDay?.toIsoDay(), "stayUntil" to bookingEndDay?.toIsoDay(),
     "winnerCount" to winnerCount, "waitlistCap" to waitlistCap, "status" to status.word(),
     "lotteryId" to lotteryId, "createdAt" to createdAt.toTimestamp(), "answeredAt" to answeredAt?.toTimestamp(),
+    "lotteryName" to lotteryName,
 )
 
 /** `lotteryInvites` document -> invitation to a shared lottery. */
@@ -233,4 +234,5 @@ fun DocumentSnapshot.toInvite(): LotteryInvite = LotteryInvite(
     registrationStart = time("opensAt"), registrationEnd = time("closesAt"), bookingStartDay = day("stayFrom"), bookingEndDay = day("stayUntil"),
     winnerCount = int("winnerCount"), waitlistCap = getLong("waitlistCap")?.toInt(), status = enum("status", InviteStatus.PENDING),
     lotteryId = str("lotteryId"), createdAt = time("createdAt"), answeredAt = timeOrNull("answeredAt"),
+    lotteryName = str("lotteryName"),
 )

@@ -42,6 +42,7 @@ enum class InviteStatus {
  * @property lotteryId the invited campsite's lottery once accepted, else blank.
  * @property createdAt when it was sent (epoch ms).
  * @property answeredAt when the invited owner answered, or null.
+ * @property lotteryName the shared lottery's name.
  */
 data class LotteryInvite(
     val id: String,
@@ -63,6 +64,7 @@ data class LotteryInvite(
     val lotteryId: String = "",
     val createdAt: Long = 0L,
     val answeredAt: Long? = null,
+    val lotteryName: String = "",
 )
 
 /** Rules for inviting other owners' campsites into a shared lottery (US 02.04.08). */
@@ -81,7 +83,7 @@ object LotteryInvites {
                 campsiteId = c.id, campsiteName = c.name, toOwnerId = c.ownerId,
                 registrationStart = published.registrationStart, registrationEnd = published.registrationEnd,
                 bookingStartDay = published.bookingStartDay, bookingEndDay = published.bookingEndDay,
-                winnerCount = published.winnerCount, waitlistCap = published.waitlistCap, createdAt = now,
+                winnerCount = published.winnerCount, waitlistCap = published.waitlistCap, createdAt = now, lotteryName = published.name,
             )
         }
 
@@ -104,7 +106,7 @@ object LotteryInvites {
         id = "", campsiteId = invite.campsiteId, campsiteName = invite.campsiteName, ownerId = invite.toOwnerId,
         registrationStart = invite.registrationStart, registrationEnd = invite.registrationEnd, winnerCount = invite.winnerCount,
         waitlistCap = invite.waitlistCap, bookingStartDay = invite.bookingStartDay, bookingEndDay = invite.bookingEndDay,
-        groupId = invite.groupId,
+        groupId = invite.groupId, name = invite.lotteryName,
     )
 
     /** Campsites of other owners whose name, place or owner matches [query], best first, at most [limit]. */

@@ -8,7 +8,7 @@
 package com.carbon.events
 
 /** Form fields that can carry a validation error. */
-enum class Field { NAME, EMAIL, PHONE, LOCATION, OCCUPANCY, PRICE, REG_START, REG_END, WINNERS, BOOK_START, BOOK_END, CAP, PASSWORD, AGE }
+enum class Field { LOTTERY_NAME, NAME, EMAIL, PHONE, LOCATION, OCCUPANCY, PRICE, REG_START, REG_END, WINNERS, BOOK_START, BOOK_END, CAP, PASSWORD, AGE }
 
 /** Validates the entrant profile form. */
 object ProfileValidator {
@@ -72,6 +72,12 @@ object CampsiteValidator {
 
 /** Validates the new-lottery form. */
 object LotteryValidator {
+    /** Longest lottery name. */
+    const val MAX_NAME = 60
+
+    /** A lottery needs a name (Figma O-LOTTERY-NEW "Lottery name"). @return the error, or null. */
+    fun validateName(name: String): String? = if (name.isBlank()) "Give the lottery a name" else null
+
     /**
      * @param registrationStart when the waiting list opens (epoch ms).
      * @param registrationEnd when it closes and the draw runs (epoch ms).
