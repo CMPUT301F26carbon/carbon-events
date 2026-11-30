@@ -396,9 +396,11 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
         // After the draw the winners are fixed, so their IDs are known up front and the
         // transaction can re-read each one to rule out overlapping bookings.
         val winnerIds = entrantsOf(lotteryId).whereEqualTo("status", EntryStatus.WON.word()).get().await().documents.map { it.id }
-        db.runTransaction { t ->
+        val notices = db.runTransaction { t ->
             val lottery = t.get(lotRef).toLottery()
             val winners = winnerIds.map { id -> t.get(entrantsOf(lotteryId).document(id)).toEntry() }
+            // Read before any write: the campsite's size, for the slots update.
+            val site = t.get(campsites.document(lottery.campsiteId)).takeIf { it.exists() }?.toCampsite()
             val mine = winners.firstOrNull { it.entrantId == entrantId }
             BookingPolicy.check(lottery, mine, checkInDay, checkOutDay, winners)?.let { throw BookingException(it) }
             t.update(
@@ -408,7 +410,12 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
                     "guests" to guests, "agreedToRules" to agreedToRules,
                 ),
             )
+            val after = winners.map { if (it.entrantId == entrantId) it.copy(checkInDay = checkInDay, checkOutDay = checkOutDay, guests = guests) else it }
+            LotteryDrawer.slotsNotices(lottery, site, after, now)
         }.await()
+        // Sent one by one after the booking is saved, so a long list of winners can't make the
+        // booking itself fail; a notice that can't be sent is skipped.
+        for (n in notices) runCatching { notificationsOf(n.recipientId).add(n.toMap()).await() }
     }
 
     override suspend fun giveUpSpot(lotteryId: String, entrantId: String, now: Long) {

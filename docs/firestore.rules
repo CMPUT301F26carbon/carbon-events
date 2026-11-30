@@ -140,12 +140,20 @@ service cloud.firestore {
             && ((getAfter(inviteDoc()).data.fromOwnerId == me() && getAfter(inviteDoc()).data.toOwnerId == userId)
                 || (getAfter(inviteDoc()).data.toOwnerId == me() && getAfter(inviteDoc()).data.fromOwnerId == userId));
         }
-        allow create: if data().type in ['won', 'lost', 'spot', 'rejected', 'message', 'opened', 'warning', 'cancelled', 'removed']
+        // A winner who books tells the lottery's winners and its owner how many slots are left.
+        function slotsUpdate() {
+          return data().type == 'slots' && data().lotteryId is string && data().lotteryId.size() > 0
+            && exists(entrantDoc(data().campsiteId, data().lotteryId, me()))
+            && get(entrantDoc(data().campsiteId, data().lotteryId, me())).data.status == 'won'
+            && (exists(entrantDoc(data().campsiteId, data().lotteryId, userId)) || userId == ownerOf(data().campsiteId));
+        }
+        allow create: if data().type in ['won', 'lost', 'spot', 'rejected', 'message', 'opened', 'warning', 'cancelled', 'removed', 'slots']
           && str(data().title, 140) && str(data().body, 600) && data().read == false
           && (isAdmin()
               || (ownsCampsite(data().campsiteId) && (toEntrant() || toFollower()))
               || aboutInvite()
-              || (data().type == 'cancelled' && isMe(userId) && notBlocked(userId)));
+              || (data().type == 'cancelled' && isMe(userId) && notBlocked(userId))
+              || (slotsUpdate() && notBlocked(me())));
         allow update: if isMe(userId) && changed().hasOnly(['read']);
         allow delete: if isMe(userId) || isAdmin();
       }
