@@ -40,6 +40,8 @@ object EntrantRoutes {
     const val NOTIFICATIONS = "notifications"
     const val SEARCH = "search?q={q}&filters={filters}"
     const val DETAILS = "campsite/{id}"
+    const val LOTTERY = "lottery/{id}"
+    const val PICK_OWNER = "pick-owner/{id}"
     const val BOOK = "book/{id}"
     const val RESERVATION = "reservation/{id}"
     const val CHAT = "chat/{id}"
@@ -51,6 +53,12 @@ object EntrantRoutes {
 
     /** Route to search, optionally pre-filled, optionally opening Filters straight away. */
     fun search(q: String = "", filters: Boolean = false) = "search?q=${android.net.Uri.encode(q)}&filters=$filters"
+
+    /** Route to choose which campsite's owner to message in a lottery. */
+    fun pickOwner(lotteryId: String) = "pick-owner/${android.net.Uri.encode(lotteryId)}"
+
+    /** Route to a lottery's page. */
+    fun lottery(id: String) = "lottery/${android.net.Uri.encode(id)}" // ID contains a "/"
 
     /** Route to a campsite's details. */
     fun details(id: String) = "campsite/${android.net.Uri.encode(id)}"
@@ -159,14 +167,27 @@ fun EntrantShell(
                             container, profile, id, onBack = { nav.popBackStack() }, onMyLotteries = { nav.goToTab(EntrantRoutes.LOTTERIES) },
                             onBook = { lot -> nav.navigate(EntrantRoutes.book(lot)) }, onChat = { c -> nav.navigate(EntrantRoutes.chat(c)) },
                             onReservation = { lot -> nav.navigate(EntrantRoutes.reservation(lot)) },
-                            onMap = { nav.navigate(EntrantRoutes.MAP) },
+                            onMap = { nav.navigate(EntrantRoutes.MAP) }, onLottery = { lot -> nav.navigate(EntrantRoutes.lottery(lot)) },
+                        )
+                    }
+                    composable(EntrantRoutes.LOTTERY, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                        LotteryPageScreen(
+                            container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
+                            onCampsite = { id -> nav.navigate(EntrantRoutes.details(id)) }, onMyLotteries = { nav.goToTab(EntrantRoutes.LOTTERIES) },
+                            onBook = { lot -> nav.navigate(EntrantRoutes.book(lot)) }, onReservation = { lot -> nav.navigate(EntrantRoutes.reservation(lot)) },
                         )
                     }
                     composable(EntrantRoutes.LOTTERIES) {
                         MyLotteriesScreen(
                             container, onOpen = { nav.navigate(EntrantRoutes.details(it)) }, onExplore = { nav.goToTab(EntrantRoutes.EXPLORE) },
                             onNotifications = { nav.navigate(EntrantRoutes.NOTIFICATIONS) }, onBook = { nav.navigate(EntrantRoutes.book(it)) },
-                            onChat = { nav.navigate(EntrantRoutes.chat(it)) },
+                            onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onPickOwner = { nav.navigate(EntrantRoutes.pickOwner(it)) },
+                        )
+                    }
+                    composable(EntrantRoutes.PICK_OWNER, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                        MessageOwnerPickerScreen(
+                            container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
+                            onChat = { c -> nav.navigate(EntrantRoutes.chat(c)) },
                         )
                     }
                     composable(EntrantRoutes.BOOK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {

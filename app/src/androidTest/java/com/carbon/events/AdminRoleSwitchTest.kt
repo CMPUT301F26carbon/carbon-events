@@ -98,6 +98,8 @@ class AdminRoleSwitchTest {
         compose.onNodeWithTag("explore_search").performClick()
         compose.onNodeWithTag("search_field").performTextInput("two jack")
         compose.onNodeWithTag("campsite_card_two-jack").performClick()
+        waitFor("details_lottery_view_lot-two-jack")
+        compose.onNodeWithTag("details_lottery_view_lot-two-jack").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitFor("lottery_action")
         tap("lottery_action")
         compose.waitUntil(10_000) { store.snapshot.entries.any { it.lotteryId == "lot-two-jack" && it.entrantId == alex.id } }

@@ -123,11 +123,13 @@ class CampsiteSummaryTest {
         compose.onNodeWithText("· 126 ratings").assertExists()
     }
 
-    @Test fun details_showTheLotteryAndTheMap() {
+    @Test fun details_listTheLotteriesAtTheBottom_andTheMap() {
         launch()
         openDetails("two-jack")
-        compose.onNodeWithTag("lottery_card").assertExists()
-        compose.onNodeWithText("Join lottery").assertExists()
+        compose.onNodeWithTag("details_lotteries").assertExists()
+        compose.onNodeWithTag("details_lottery_lot-two-jack").assertExists()
+        compose.onNodeWithText("View lotteries").assertExists()
+        compose.onNodeWithText("Join lottery").assertDoesNotExist()
         compose.onNodeWithText("Stays from").assertExists()
         compose.onNodeWithTag("details_map").assertExists()
     }

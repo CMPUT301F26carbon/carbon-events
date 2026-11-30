@@ -1,10 +1,11 @@
 /*
  * Booking.kt (Suvir)
  *
- * After winning: pick nights and guests, review the reservation (price, campsite rules, pay
- * at check-in) and confirm.
+ * After winning: pick nights and guests, review the reservation (price, campsite rules) and
+ * confirm; the confirmation page says the booking is confirmed and paid in the app.
  *
- * Outstanding issues: Events takes no payments; guests pay the owner at check-in.
+ * Outstanding issues: payment is a demonstration: no card or bank details are asked for, and no
+ * money moves.
  */
 package com.carbon.events
 
@@ -381,7 +382,7 @@ fun rulesList(rules: String, site: Campsite?): List<String> = buildList {
 }
 
 /** Cancellation terms shown before booking (Figma E-RULES "Cancellation"). */
-const val CANCELLATION_POLICY = "You pay the owner at check-in. If the owner rejects your booking (e.g. a fire warning), you're told why and pay nothing."
+const val CANCELLATION_POLICY = "You pay in the app when you confirm your dates. If the owner rejects your booking (e.g. a fire warning), you're told why and refunded in full."
 
 /** Rules shown when an owner hasn't written their own. */
 const val DEFAULT_RULES = "Quiet hours 10 PM – 7 AM. Fires only in the fire pit. Pack out what you pack in. Pets on a leash. No more guests than booked."
@@ -399,7 +400,11 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
                 EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 32.dp)
             }
             Text("You're Booked!", style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("book_done"))
-            Text("Paid with CarbonPay · your confirmation is in Bookings.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+            val paid = site?.let { StayPrice(entry.checkOutDay!! - entry.checkInDay!!, it.pricePerNight).total }
+            Text(
+                "Payment successful · ${paid?.let { "$$it " } ?: ""}paid with CarbonPay. Your confirmation is in Bookings.",
+                style = EventsType.BodySmall, color = EventsColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
                 Box(Modifier.fillMaxWidth().height(110.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
                     CampsiteImage(lot.campsiteId, site?.imageBase64)

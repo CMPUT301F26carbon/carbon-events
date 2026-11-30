@@ -74,10 +74,15 @@ class AppNavigationTest {
         compose.onNodeWithTag("explore").assertIsDisplayed()
     }
 
-    @Test fun entrant_joinsThenLeavesLotteryFromDetails() {
+    @Test fun entrant_joinsThenLeavesLotteryFromItsPage() {
         launch()
         compose.onNodeWithTag("explore").performScrollToNode(hasTestTag("campsite_card_two-jack"))
         compose.onNodeWithTag("campsite_card_two-jack").performClick()
+        // The campsite page has no Join: View lotteries scrolls to its lotteries, and View opens one.
+        compose.onNodeWithText("Join lottery").assertDoesNotExist()
+        compose.onNodeWithTag("details_view_lotteries").performClick()
+        compose.onNodeWithTag("details_lottery_view_lot-two-jack").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Join lottery").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Join lottery").performClick()
         compose.onNodeWithText("Leave waitlist").assertIsDisplayed().performClick()
         compose.onNodeWithText("Leave").performClick()

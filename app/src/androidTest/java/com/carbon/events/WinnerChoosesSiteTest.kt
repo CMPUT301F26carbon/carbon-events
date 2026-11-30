@@ -87,6 +87,12 @@ class WinnerChoosesSiteTest {
         compose.onNodeWithTag("explore_search").performClick()
         compose.onNodeWithTag("search_field").performTextInput(search)
         compose.onNodeWithTag("campsite_card_$site").performClick()
+        waitFor("details_lotteries")
+    }
+
+    /** From the campsite page, View opens the lottery's page. */
+    private fun openLottery(id: String) {
+        compose.onNodeWithTag("details_lottery_view_$id").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitFor("lottery_card")
     }
 
@@ -101,23 +107,45 @@ class WinnerChoosesSiteTest {
 
     private fun pick(d: Long) { compose.onNodeWithTag("day_$d").performSemanticsAction(SemanticsActions.OnClick) }
 
-    @Test fun details_sayWhichOtherCampsitesTheLotteryCovers() {
+    @Test fun theLotteryPage_listsEveryCampsite_withItsPrice_andThePriceRange() {
         openDetails("tunnel", "tunnel-mountain")
-        compose.onNodeWithTag("lottery_also_in").assertExists()
-        compose.onNodeWithText("This lottery also covers Waterfowl Lakes", substring = true).assertExists()
+        openLottery(TUNNEL)
+        compose.onNodeWithTag("lottery_price_range").assertExists()
+        compose.onNodeWithTag("lottery_sites_toggle").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("lottery_site_tunnel-mountain").assertExists()
+        compose.onNodeWithTag("lottery_site_waterfowl-lakes").assertExists()
+        compose.onNodeWithText("2 campsites").assertExists()
     }
 
-    @Test fun joiningOneCampsite_joinsTheWholeLottery() {
+    @Test fun joiningTheLottery_joinsEveryCampsiteInIt() {
         openDetails("tunnel", "tunnel-mountain")
+        openLottery(TUNNEL)
         tap("lottery_action")
         compose.waitUntil(10_000) { entry(TUNNEL) != null && entry(WATERFOWL) != null }
         assertEquals(1, store.snapshot.lotteries.getValue(WATERFOWL).entrantCount)
+    }
+
+    @Test fun myLotteries_showsTheLotteryOnce_andMessagingAsksWhichCampsitesOwner() {
+        store = storeWith(LotteryStatus.OPEN)
+        runBlocking { listOf(TUNNEL, WATERFOWL).forEach { store.joinWaitlist(it, me.id, me.name, NOW) } }
+        launchEntrant(me)
+        compose.onNodeWithTag("nav_Lotteries").performClick()
+        val chat = hasTestTag("lottery_chat_$TUNNEL") or hasTestTag("lottery_chat_$WATERFOWL")
+        compose.waitUntil(10_000) { compose.onAllNodes(chat).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("one row for the lottery, not one per campsite", 1, compose.onAllNodes(chat).fetchSemanticsNodes().size)
+        compose.onAllNodes(chat).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        waitFor("owner_picker")
+        // Each campsite is its own box, with its owner.
+        compose.onNodeWithTag("pick_owner_tunnel-mountain").assertExists()
+        compose.onNodeWithTag("pick_owner_waterfowl-lakes").assertExists()
+        compose.onAllNodesWithText("Campsite owner", substring = true).assertCountEquals(2)
     }
 
     @Test fun leaving_leavesTheWholeLottery() {
         store = storeWith(LotteryStatus.OPEN)
         runBlocking { listOf(TUNNEL, WATERFOWL).forEach { store.joinWaitlist(it, me.id, me.name, NOW) } }
         openDetails("waterfowl", "waterfowl-lakes")
+        openLottery(WATERFOWL)
         tap("lottery_action") // Leave waitlist
         compose.onNode(hasText("Leave") and hasAnyAncestor(hasTestTag("confirm_dialog")) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { entry(TUNNEL) == null && entry(WATERFOWL) == null }
