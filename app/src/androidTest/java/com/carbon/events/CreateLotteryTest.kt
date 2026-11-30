@@ -1,7 +1,7 @@
 /*
  * CreateLotteryTest.kt (Aditya)
  *
- * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), a lottery needs a name and keeps it, and stays can't overlap another lottery at the same campsite. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
+ * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), a lottery needs a name and keeps it, and lotteries sharing nights at a campsite must fit its spots. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for creating a lottery."
  * Reviewed, edited and run by Team Carbon.
@@ -136,26 +136,38 @@ class CreateLotteryTest {
         assertEquals(CreateLotteryState().winners + 1, newLotteries(before).single().winnerCount)
     }
 
-    // ---- Stays can't overlap another lottery at the same campsite ----
+    // ---- Lotteries sharing nights at a campsite must fit its spots ----
 
-    /** A lottery at Tunnel Mountain already offering every night for the next two months. */
-    private suspend fun busyTunnel() {
+    /** A lottery at Tunnel Mountain (8 places a night) using [spots] of them every night for two months. */
+    private suspend fun busyTunnel(spots: Int = 8) {
         store.createLottery(Lottery("", "tunnel-mountain", "Tunnel Mountain Village", owner, NOW - DAY, NOW + 2 * DAY, 3,
-            bookingStartDay = dayOf(NOW), bookingEndDay = dayOf(NOW) + 60))
+            bookingStartDay = dayOf(NOW), bookingEndDay = dayOf(NOW) + 60, spots = spots))
     }
 
-    @Test fun staysOverlappingAnotherLotteryHere_areRefused_andNothingIsPublished() {
+    @Test fun aCampsiteFullOnThoseNights_refusesAnotherLottery_andNothingIsPublished() {
         launchOwner { busyTunnel() }
         val before = store.snapshot.lotteries.keys.toSet()
         newLottery()
         choose("lottery_site_tunnel-mountain")
         fillPeriods()
         nameLottery(); tap("lottery_publish")
-        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Pick stay dates that don't overlap it.", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Tunnel Mountain Village is already full", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(newLotteries(before).isEmpty())
     }
 
-    @Test fun aLotteryOverSeveralCampsites_isAllOrNothing_whenOneOfThemOverlaps() {
+    @Test fun aSecondLotteryOnTheSameNights_isPublished_whenItsSpotsFit() {
+        launchOwner { busyTunnel(spots = 5) }
+        val before = store.snapshot.lotteries.keys.toSet()
+        newLottery()
+        choose("lottery_site_tunnel-mountain")
+        fillPeriods()
+        compose.onNodeWithContentDescription("Increase Tunnel Mountain Village").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        nameLottery(); tap("lottery_publish")
+        compose.waitUntil(10_000) { newLotteries(before).isNotEmpty() }
+        assertEquals(2, newLotteries(before).single().spots)
+    }
+
+    @Test fun aLotteryOverSeveralCampsites_isAllOrNothing_whenOneOfThemIsFull() {
         launchOwner { busyTunnel() }
         val before = store.snapshot.lotteries.keys.toSet()
         newLottery()
@@ -163,7 +175,7 @@ class CreateLotteryTest {
         choose("lottery_site_tunnel-mountain")
         fillPeriods()
         nameLottery(); tap("lottery_publish")
-        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Tunnel Mountain Village already has a lottery", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Tunnel Mountain Village is already full", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue("Waterfowl Lakes isn't published on its own either", newLotteries(before).isEmpty())
     }
 

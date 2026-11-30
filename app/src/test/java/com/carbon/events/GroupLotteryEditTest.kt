@@ -122,12 +122,12 @@ class GroupLotteryEditTest {
     }
 
     @Test fun ifOneCampsiteCantTakeTheChange_noneIsSaved() = runTest(dispatcher) {
-        // Tunnel Mountain already has another lottery for the nights the edit would move into.
-        with(twoJack, tunnel, Lottery("tunnel/june", "tunnel", "Tunnel Mountain", "parks", now, now + day, 2, bookingStartDay = today + 25, bookingEndDay = today + 30))
+        // Tunnel Mountain already gives all 6 places to another lottery on nights the edit would move into.
+        with(twoJack, tunnel, Lottery("tunnel/june", "tunnel", "Tunnel Mountain", "parks", now, now + day, 2, bookingStartDay = today + 25, bookingEndDay = today + 30, spots = 6))
         val vm = editor(twoJack.id)
         vm.setBooking(today + 24, today + 28)
         vm.publish { }
-        assertTrue(vm.state.value.message.orEmpty().startsWith("Tunnel Mountain already has a lottery for stays"))
+        assertTrue(vm.state.value.message.orEmpty().startsWith("Tunnel Mountain is already full on some of these nights"))
         assertEquals(today + 10, lot(twoJack.id).bookingStartDay)
         assertEquals(today + 10, lot(tunnel.id).bookingStartDay)
     }

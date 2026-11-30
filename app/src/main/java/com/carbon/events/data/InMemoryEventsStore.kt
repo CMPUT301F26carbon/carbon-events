@@ -218,7 +218,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
     override suspend fun createLottery(lottery: Lottery): String {
         val id = newId("lot")
         state.update {
-            StayPeriods.requireApart(lottery, it.lotteries.values.toList())
+            StayPeriods.requireRoom(lottery, it.lotteries.values.toList(), it.campsites[lottery.campsiteId]?.maxOccupancy)
             it.copy(lotteries = it.lotteries + (id to lottery.copy(id = id, entrantCount = 0)))
         }
         return id
@@ -278,12 +278,13 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         state.update { s ->
             val current = s.lotteries[updated.id] ?: error("No lottery ${updated.id}")
             LotteryEditPolicy.check(current, updated, now)?.let { throw LotteryEditException(it) }
-            StayPeriods.requireApart(current.copy(bookingStartDay = updated.bookingStartDay, bookingEndDay = updated.bookingEndDay), s.lotteries.values.toList())
             val merged = current.copy(
                 registrationStart = updated.registrationStart, registrationEnd = updated.registrationEnd,
                 winnerCount = updated.winnerCount, waitlistCap = updated.waitlistCap,
                 bookingStartDay = updated.bookingStartDay, bookingEndDay = updated.bookingEndDay,
+                name = updated.name.ifBlank { current.name }, spots = updated.spots,
             )
+            StayPeriods.requireRoom(merged, s.lotteries.values.toList(), s.campsites[current.campsiteId]?.maxOccupancy)
             s.copy(lotteries = s.lotteries + (merged.id to merged))
         }
     }
@@ -422,19 +423,36 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
     override fun observeInvitesFrom(ownerId: String): Flow<List<LotteryInvite>> =
         select { s -> s.invites.filter { it.fromOwnerId == ownerId }.sortedByDescending { it.createdAt } }
 
-    override suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long): String? {
+    override suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long, spots: Int): String? {
         val invite = state.value.invites.firstOrNull { it.id == inviteId } ?: throw LotteryEditException("This invitation no longer exists.")
+        val group = state.value.lotteries.values.filter { it.groupId == invite.groupId }
         if (!accept) {
-            if (invite.toOwnerId != ownerId || invite.status != InviteStatus.PENDING) throw LotteryEditException("This invitation has already been answered.")
+            if (invite.toOwnerId != ownerId || !LotteryInvites.isUnanswered(invite)) throw LotteryEditException("This invitation has already been answered.")
+            if (LotteryInvites.isClosed(invite, group, now)) throw LotteryEditException(LotteryInvites.CLOSED)
             val answered = invite.copy(status = InviteStatus.DECLINED, answeredAt = now)
             state.update { s -> s.copy(invites = s.invites.map { if (it.id == inviteId) answered else it }, notifications = s.notifications + LotteryInvites.answeredNotice(answered, false, now).copy(id = newId("note"))) }
             return null
         }
-        LotteryInvites.checkAccept(invite, ownerId, state.value.campsites[invite.campsiteId], now)?.let { throw LotteryEditException(it) }
-        val lotteryId = createLottery(LotteryInvites.lotteryFor(invite))
+        LotteryInvites.checkAccept(invite, ownerId, state.value.campsites[invite.campsiteId], now, group)?.let { throw LotteryEditException(it) }
+        val lotteryId = createLottery(LotteryInvites.lotteryFor(invite, spots))
         val answered = invite.copy(status = InviteStatus.ACCEPTED, lotteryId = lotteryId, answeredAt = now)
         state.update { s -> s.copy(invites = s.invites.map { if (it.id == inviteId) answered else it }, notifications = s.notifications + LotteryInvites.answeredNotice(answered, true, now).copy(id = newId("note"))) }
         return lotteryId
+    }
+
+    override suspend fun postponeInvite(inviteId: String, ownerId: String, now: Long) {
+        val invite = state.value.invites.firstOrNull { it.id == inviteId } ?: throw LotteryEditException("This invitation no longer exists.")
+        if (invite.toOwnerId != ownerId || invite.status != InviteStatus.PENDING) throw LotteryEditException("This invitation has already been answered.")
+        if (LotteryInvites.isClosed(invite, state.value.lotteries.values.toList(), now)) throw LotteryEditException(LotteryInvites.CLOSED)
+        state.update { s -> s.copy(invites = s.invites.map { if (it.id == inviteId) it.copy(status = InviteStatus.LATER) else it }) }
+    }
+
+    override suspend fun closeEarly(lotteryId: String, now: Long) {
+        state.update { s ->
+            val lot = s.lotteries[lotteryId] ?: throw LotteryEditException("This lottery no longer exists.")
+            if (!lot.isRegistrationOpen(now)) throw LotteryEditException(LotteryClosing.NOT_OPEN)
+            s.copy(lotteries = s.lotteries + (lotteryId to lot.copy(registrationEnd = now, closedAt = now)))
+        }
     }
 
     // ---- Ratings, follows, chats, announcements, reports ----

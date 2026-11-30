@@ -3,8 +3,10 @@
  *
  * One lottery over campsites of several owners (US 02.04.08). An owner publishing a lottery can
  * invite other owners' campsites into it. Each invited owner accepts or declines; accepting adds
- * a lottery for their campsite to the same group (same periods, winners and cap), which they run
- * and draw themselves. Entrants then join once for every campsite in the group and, if they win
+ * a lottery for their campsite to the same group (same periods, winners and cap, with the spots a
+ * night they choose), which they run and draw themselves; "Later" keeps it to answer later. Once
+ * the lottery closes (its waitlist closing time, or the host's Close lottery), unanswered
+ * invitations no longer work. Entrants only ever see campsites whose owners accepted. Entrants then join once for every campsite in the group and, if they win
  * more than one, choose which to reserve, exactly as for one owner's campsites (LotteryGroups).
  *
  * Outstanding issues: entrants who joined the group before an owner accepted are not added to
@@ -22,6 +24,9 @@ enum class InviteStatus {
 
     /** Turned down by the invited owner. */
     DECLINED,
+
+    /** Put aside to answer later; it can still be accepted or declined until the lottery closes. */
+    LATER,
 }
 
 /**
@@ -38,7 +43,7 @@ enum class InviteStatus {
  * @property toOwnerId the invited campsite's owner, who answers.
  * @property registrationStart, registrationEnd, bookingStartDay, bookingEndDay, winnerCount,
  *   waitlistCap the lottery's settings, the same for every campsite in it.
- * @property status pending, accepted or declined.
+ * @property status pending, accepted, declined or later.
  * @property lotteryId the invited campsite's lottery once accepted, else blank.
  * @property createdAt when it was sent (epoch ms).
  * @property answeredAt when the invited owner answered, or null.
@@ -87,26 +92,43 @@ object LotteryInvites {
             )
         }
 
+    /** Why an invitation can't be answered once its lottery has closed. */
+    const val CLOSED = "This lottery has closed, so its invitation no longer works."
+
+    /** Whether [invite] still waits for an answer: pending or put aside for later. */
+    fun isUnanswered(invite: LotteryInvite): Boolean = invite.status == InviteStatus.PENDING || invite.status == InviteStatus.LATER
+
     /**
-     * Whether [ownerId] may accept [invite] at [now]: it is theirs, still pending, for a campsite
-     * they still own ([campsite], null if it was removed), and its waitlist hasn't closed.
+     * Whether [invite]'s lottery has closed at [now]: its waitlist closing time has passed, or the
+     * host closed it early or drew it ([group]: the lotteries already in its group).
+     */
+    fun isClosed(invite: LotteryInvite, group: List<Lottery>, now: Long): Boolean =
+        now >= invite.registrationEnd || group.any { it.groupId == invite.groupId && (it.closedAt != null || it.status == LotteryStatus.DRAWN) }
+
+    /**
+     * Whether [ownerId] may accept [invite] at [now]: it is theirs, not answered yet, for a
+     * campsite they still own ([campsite], null if it was removed), and its lottery hasn't closed.
      *
+     * @param group the lotteries already in the invitation's group.
      * @return null if they may, otherwise why not.
      */
-    fun checkAccept(invite: LotteryInvite, ownerId: String, campsite: Campsite?, now: Long): String? = when {
+    fun checkAccept(invite: LotteryInvite, ownerId: String, campsite: Campsite?, now: Long, group: List<Lottery> = emptyList()): String? = when {
         invite.toOwnerId != ownerId -> "This invitation is for another owner."
-        invite.status != InviteStatus.PENDING -> "This invitation has already been answered."
+        !isUnanswered(invite) -> "This invitation has already been answered."
+        isClosed(invite, group, now) -> CLOSED
         campsite == null || campsite.ownerId != ownerId -> "That campsite is no longer yours."
-        now >= invite.registrationEnd -> "This lottery's waitlist has already closed."
         else -> null
     }
 
-    /** The lottery accepting [invite] adds for the invited campsite: the shared settings, run by its own owner. */
-    fun lotteryFor(invite: LotteryInvite): Lottery = Lottery(
+    /**
+     * The lottery accepting [invite] adds for the invited campsite: the shared settings, run by
+     * its own owner, with the [spots] a night they chose; the inviting owner stays its host.
+     */
+    fun lotteryFor(invite: LotteryInvite, spots: Int = 1): Lottery = Lottery(
         id = "", campsiteId = invite.campsiteId, campsiteName = invite.campsiteName, ownerId = invite.toOwnerId,
         registrationStart = invite.registrationStart, registrationEnd = invite.registrationEnd, winnerCount = invite.winnerCount,
         waitlistCap = invite.waitlistCap, bookingStartDay = invite.bookingStartDay, bookingEndDay = invite.bookingEndDay,
-        groupId = invite.groupId, name = invite.lotteryName,
+        groupId = invite.groupId, name = invite.lotteryName, hostId = invite.fromOwnerId, spots = spots.coerceAtLeast(1),
     )
 
     /** Campsites of other owners whose name, place or owner matches [query], best first, at most [limit]. */
@@ -121,7 +143,7 @@ object LotteryInvites {
     fun invitedNotice(invite: LotteryInvite, now: Long) = AppNotification(
         id = "", recipientId = invite.toOwnerId, type = NotificationType.MESSAGE,
         title = "${invite.fromOwnerName.ifBlank { "An owner" }} invited ${invite.campsiteName} to a shared lottery",
-        body = "With ${invite.fromCampsiteName}, closing ${formatDay(invite.registrationEnd)}. Open Lotteries to accept or decline.",
+        body = "With ${invite.fromCampsiteName}, closing ${formatDay(invite.registrationEnd)}. Open Lotteries to accept, decline or answer later.",
         lotteryId = "", campsiteId = invite.fromCampsiteId, createdAt = now,
     )
 

@@ -115,7 +115,7 @@ class SharedOwnerLotteryTest {
         assertEquals("This invitation is for another owner.", LotteryInvites.checkAccept(inv, "parks", whistlers, now))
         assertEquals("This invitation has already been answered.", LotteryInvites.checkAccept(inv.copy(status = InviteStatus.DECLINED), "jasper", whistlers, now))
         assertEquals("That campsite is no longer yours.", LotteryInvites.checkAccept(inv, "jasper", null, now))
-        assertEquals("This lottery's waitlist has already closed.", LotteryInvites.checkAccept(inv, "jasper", whistlers, published.registrationEnd))
+        assertEquals(LotteryInvites.CLOSED, LotteryInvites.checkAccept(inv, "jasper", whistlers, published.registrationEnd))
     }
 
     @Test fun searchOthers_findsOtherOwnersCampsitesByNamePlaceOrOwner() {
@@ -188,16 +188,16 @@ class SharedOwnerLotteryTest {
         assertEquals(1, store.observeLotteriesForCampsite("whistlers").first().size)
     }
 
-    @Test fun accepting_isRefused_whenTheCampsiteAlreadyOffersThoseNights() = runTest(dispatcher) {
+    @Test fun accepting_isRefused_whenTheCampsiteIsAlreadyFullOnThoseNights() = runTest(dispatcher) {
         publishWithInvite()
         val inv = store.observeInvitesTo("jasper").first().single()
-        // Whistlers already has its own lottery for some of the same nights.
+        // Whistlers already gives all its places to its own lottery on some of the same nights.
         store.createLottery(Lottery("", "whistlers", "Whistlers Hollow", "jasper", now, now + day, 2,
-            bookingStartDay = inv.bookingStartDay!! + 5, bookingEndDay = inv.bookingStartDay!! + 9))
+            bookingStartDay = inv.bookingStartDay!! + 5, bookingEndDay = inv.bookingStartDay!! + 9, spots = 6))
         val vm = track(OwnerLotteriesViewModel(container("jasper")))
         observe(vm.state)
         vm.answer(inv, accept = true)
-        assertTrue(vm.state.value.message.orEmpty().startsWith("Whistlers Hollow already has a lottery for stays"))
+        assertTrue(vm.state.value.message.orEmpty().startsWith("Whistlers Hollow is already full on some of these nights"))
         assertEquals(InviteStatus.PENDING, store.observeInvitesTo("jasper").first().single().status)
         assertEquals("only its own lottery", 1, store.observeLotteriesForCampsite("whistlers").first().size)
     }
@@ -208,7 +208,7 @@ class SharedOwnerLotteryTest {
         val vm = track(OwnerLotteriesViewModel(AppContainer.inMemory("jasper", FixedClock(inv.registrationEnd + 1), store)))
         observe(vm.state)
         vm.answer(inv, accept = true)
-        assertEquals("This lottery's waitlist has already closed.", vm.state.value.message)
+        assertEquals(LotteryInvites.CLOSED, vm.state.value.message)
         assertTrue(store.observeLotteriesForCampsite("whistlers").first().isEmpty())
     }
 }

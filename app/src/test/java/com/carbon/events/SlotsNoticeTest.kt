@@ -17,19 +17,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Two Jack Lakeside (6 guests) with a 14-night stay period, won by Maya and Sam. */
+/** Two Jack Lakeside with a 14-night stay period and 2 spots a night, won by Maya and Sam. */
 class SlotsNoticeTest {
     private val now = TestData.NOW
     private val today = dayOf(now)
     private val site = TestData.campsite().copy(maxOccupancy = 6)
-    private val lot = TestData.lottery(winners = 2).copy(status = LotteryStatus.DRAWN, drawnAt = now, bookingStartDay = today + 5, bookingEndDay = today + 19)
+    private val lot = TestData.lottery(winners = 2).copy(status = LotteryStatus.DRAWN, drawnAt = now, bookingStartDay = today + 5, bookingEndDay = today + 19, spots = 2)
     private fun won(id: String, nights: Int = 0, guests: Int = 1) = WaitlistEntry(lot.id, id, id, now, EntryStatus.WON, wonAt = now)
         .let { if (nights == 0) it else it.copy(checkInDay = today + 6, checkOutDay = today + 6 + nights, guests = guests) }
 
-    @Test fun slots_countGuestsTimesNights_outOfTheWholePeriod() {
+    @Test fun slots_countCampsiteNights_outOfSpotsTimesThePeriod() {
         val notes = LotteryDrawer.slotsNotices(lot, site, listOf(won("maya", 2, 4), won("sam", 3, 2), WaitlistEntry(lot.id, "lee", "Lee", now, EntryStatus.LOST)), now)
         assertEquals(setOf("maya", "sam", lot.ownerId), notes.map { it.recipientId }.toSet())
-        assertTrue(notes.all { it.type == NotificationType.SLOTS && it.body == "14 slots booked · 70 left." })
+        assertTrue(notes.all { it.type == NotificationType.SLOTS && it.body == "5 slots booked · 23 left." })
         assertEquals("${lot.campsiteName} · bookings", notes.first().title)
     }
 
@@ -45,7 +45,7 @@ class SlotsNoticeTest {
         store.bookDates(lot.id, "maya", today + 6, today + 8, now, 4, true)
         val told = store.snapshot.notifications.filter { it.type == NotificationType.SLOTS }
         assertEquals(setOf("maya", "sam", lot.ownerId), told.map { it.recipientId }.toSet())
-        assertTrue(told.all { it.body == "8 slots booked · 76 left." })
+        assertTrue(told.all { it.body == "2 slots booked · 26 left." })
     }
 
     @Test fun theSlotsUpdate_isAResultsNotification() {

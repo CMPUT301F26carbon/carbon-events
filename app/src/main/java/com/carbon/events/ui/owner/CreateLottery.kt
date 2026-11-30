@@ -143,6 +143,23 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
             // Figma O-LOTTERY-NEW / O-LOTTERY-EDIT: both numbers can be tapped up and down or typed.
             Stepper(s.winners, vm::setWinners, 1, 99, "Number of winners", supporting = "Drawn from the waitlist", typeTag = "lottery_winners_input")
             s.errors[Field.WINNERS]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger) }
+            // Figma O-LOTTERY-NEW "per campsite": how many of each campsite's places a night this
+            // lottery uses. Lotteries sharing nights at a campsite can't use more than it has.
+            val picked = s.campsites.filter { it.id in s.chosenIds }
+            if (picked.isNotEmpty()) Text("Spots a night per campsite", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+            picked.forEach { c ->
+                val left = s.spotsLeft(c)
+                val taken = c.maxOccupancy - left
+                Stepper(
+                    s.spotsFor(c.id), { vm.setSpots(c.id, it) }, 1, left.coerceAtLeast(1), c.name, Modifier.testTag("lottery_spots_${c.id}"),
+                    supporting = "$left of ${c.maxOccupancy} left" + when {
+                        taken <= 0 -> ""
+                        else -> s.sharingAt(c).singleOrNull()?.let { " · $taken in ${it.title}" } ?: " · $taken in other lotteries"
+                    },
+                    icon = R.drawable.ic_tent, typeTag = "lottery_spots_input_${c.id}",
+                )
+            }
+            s.errors[Field.SPOTS]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.testTag("lottery_spots_error")) }
             // The waitlist cap is optional (US 02.04.07): 0 means anyone can join.
             Stepper(
                 s.cap ?: 0, vm::setCap, 0, MAX_WAITLIST_CAP, "Waitlist cap", Modifier.testTag("lottery_cap"),
@@ -213,6 +230,10 @@ data class CreateLotteryState(
     val bookingStartDay: Long? = null,
     val bookingEndDay: Long? = null,
     val winners: Int = 4,
+    /** Places a night this lottery uses, by campsite (see [Lottery.spots]); 1 if not set. */
+    val spotsBy: Map<String, Int> = emptyMap(),
+    /** This owner's lotteries, to tell how many places a night each campsite has left. */
+    val mine: List<Lottery> = emptyList(),
     val cap: Int? = null,
     val errors: Map<Field, String> = emptyMap(),
     val saving: Boolean = false,
@@ -232,6 +253,29 @@ data class CreateLotteryState(
 ) {
     /** Every campsite picked for this lottery, first pick first. */
     val chosenIds: List<String> get() = listOfNotNull(selectedId) + moreIds
+
+    /** This owner's other lotteries at [site] that share a night with this one. */
+    fun sharingAt(site: Campsite): List<Lottery> {
+        val start = bookingStartDay ?: return emptyList()
+        val end = bookingEndDay ?: return emptyList()
+        return mine.filter {
+            it.id != original?.id && it.campsiteId == site.id && it.hasBookingPeriod && BookingPolicy.overlaps(start, end, it.bookingStartDay!!, it.bookingEndDay!!)
+        }
+    }
+
+    /** Spots a night chosen for campsite [id]. */
+    fun spotsFor(id: String): Int = spotsBy[id] ?: 1
+
+    /**
+     * Places a night [site] still has for this lottery: its size less what its other lotteries
+     * take on the nights this one offers (all of it while no stay period is set).
+     */
+    fun spotsLeft(site: Campsite): Int {
+        val start = bookingStartDay ?: return site.maxOccupancy
+        val end = bookingEndDay ?: return site.maxOccupancy
+        val draft = Lottery(original?.id ?: "draft", site.id, site.name, "", 0L, 0L, 1, bookingStartDay = start, bookingEndDay = end)
+        return (site.maxOccupancy - StayPeriods.spotsTaken(draft, mine)).coerceAtLeast(0)
+    }
 }
 
 /**
@@ -255,6 +299,11 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                 _state.value = _state.value.copy(campsites = sites, selectedId = _state.value.selectedId ?: sites.singleOrNull()?.id)
             }
         }
+        viewModelScope.launch {
+            container.lotteries.observeLotteriesByOwner(container.userId).collect { list ->
+                _state.value = _state.value.copy(mine = list)
+            }
+        }
         if (lotteryId == null) viewModelScope.launch {
             // Other owners' campsites, to invite into a shared lottery (US 02.04.08).
             container.campsites.observeCampsites().collect { all -> _state.value = _state.value.copy(others = all.filter { it.ownerId != container.userId }) }
@@ -268,7 +317,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                 _state.value.copy(
                     loading = false, original = lot, name = lot.title, selectedId = lot.campsiteId, registrationStart = lot.registrationStart,
                     registrationEnd = lot.registrationEnd, bookingStartDay = lot.bookingStartDay, bookingEndDay = lot.bookingEndDay,
-                    winners = lot.winnerCount, cap = lot.waitlistCap,
+                    winners = lot.winnerCount, cap = lot.waitlistCap, spotsBy = mapOf(lot.campsiteId to lot.spots),
                     siblings = LotteryGroups.ownSiblings(lot, all, container.userId), sharedWithOthers = LotteryGroups.sharedWithOthers(lot, all),
                 )
             }
@@ -310,6 +359,9 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
     /** Sets the number of winners. */
     fun setWinners(n: Int) = edit(Field.WINNERS) { it.copy(winners = n) }
 
+    /** Sets the spots a night at campsite [id] (at least 1). */
+    fun setSpots(id: String, n: Int) = edit(Field.SPOTS) { it.copy(spotsBy = it.spotsBy + (id to n.coerceAtLeast(1))) }
+
     /** Sets the lottery's name. */
     fun setName(name: String) = edit(Field.LOTTERY_NAME) { it.copy(name = name.take(LotteryValidator.MAX_NAME)) }
 
@@ -330,6 +382,10 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
             putAll(LotteryValidator.validate(s.registrationStart, s.registrationEnd, s.winners, now))
             putAll(LotteryValidator.validateBooking(s.registrationEnd?.let(::dayOf), s.bookingStartDay, s.bookingEndDay))
             LotteryValidator.validateCap(s.cap)?.let { put(Field.CAP, it) }
+            s.campsites.filter { it.id in s.chosenIds }.firstNotNullOfOrNull { c ->
+                val draft = Lottery(s.original?.id ?: "draft", c.id, c.name, "", 0L, 0L, 1, bookingStartDay = s.bookingStartDay, bookingEndDay = s.bookingEndDay, spots = s.spotsFor(c.id))
+                StayPeriods.problem(draft, s.mine, c.maxOccupancy)
+            }?.let { put(Field.SPOTS, it) }
         }
         if (site == null || errors.isNotEmpty()) {
             _state.value = s.copy(errors = errors, message = when {
@@ -341,22 +397,22 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
         }
         val base = s.original ?: Lottery(
             id = "", campsiteId = site.id, campsiteName = site.name, ownerId = container.userId,
-            registrationStart = 0L, registrationEnd = 0L, winnerCount = 1,
+            registrationStart = 0L, registrationEnd = 0L, winnerCount = 1, hostId = container.userId,
         )
         val lottery = base.copy(
-            name = s.name.trim(), registrationStart = s.registrationStart!!, registrationEnd = s.registrationEnd!!, winnerCount = s.winners,
+            name = s.name.trim(), registrationStart = s.registrationStart!!, registrationEnd = s.registrationEnd!!, winnerCount = s.winners, spots = s.spotsFor(site.id),
             waitlistCap = s.cap, bookingStartDay = s.bookingStartDay, bookingEndDay = s.bookingEndDay,
         )
         _state.value = s.copy(saving = true, message = null)
         viewModelScope.launch {
-            // Each campsite's stays must not overlap one of its other lotteries; check them all
-            // before publishing any, so a lottery over several campsites is all or nothing.
+            // Each campsite's lotteries sharing nights must fit its size; check them all before
+            // publishing any, so a lottery over several campsites is all or nothing.
             val mine = runCatching { container.lotteries.observeLotteriesByOwner(container.userId).first() }.getOrDefault(emptyList())
-            val clash = (listOf(site) + more).firstNotNullOfOrNull { c ->
-                StayPeriods.clash(lottery.copy(campsiteId = c.id), mine)?.let { StayPeriods.message(c.name, it) }
+            val full = (listOf(site) + more).firstNotNullOfOrNull { c ->
+                StayPeriods.problem(lottery.copy(campsiteId = c.id, campsiteName = c.name, spots = s.spotsFor(c.id)), mine, c.maxOccupancy)
             }
-            if (clash != null) {
-                _state.value = _state.value.copy(saving = false, errors = mapOf(Field.BOOK_START to clash), message = clash)
+            if (full != null) {
+                _state.value = _state.value.copy(saving = false, errors = mapOf(Field.SPOTS to full), message = full)
                 return@launch
             }
             runCatching {
@@ -365,7 +421,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                     val invited = s.inviteIds.mapNotNull { id -> s.others.firstOrNull { it.id == id } }
                     val groupId = if (more.isEmpty() && invited.isEmpty()) "" else LotteryGroups.newGroupId(now)
                     val ids = (listOf(site) + more).map { c ->
-                        val one = lottery.copy(campsiteId = c.id, campsiteName = c.name, groupId = groupId)
+                        val one = lottery.copy(campsiteId = c.id, campsiteName = c.name, groupId = groupId, spots = s.spotsFor(c.id))
                         container.lotteries.createLottery(one).also { id ->
                             // "Notify me when a lottery opens": followers hear about it now.
                             runCatching { container.social.notifyFollowers(one.copy(id = id), now) }
@@ -377,7 +433,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                     ids.first()
                 }
                 // One of several campsites in a lottery: the change goes to all of this owner's (B10).
-                else lottery.id.also { LotteryGroups.saveEdit(container.lotteries, s.original, lottery, container.userId, now) }
+                else lottery.id.also { LotteryGroups.saveEdit(container.lotteries, s.original, lottery, container.userId, now) { id -> s.campsites.firstOrNull { it.id == id }?.maxOccupancy } }
             }
                 .onSuccess { _state.value = _state.value.copy(saving = false); onPublished(it) }
                 .onFailure { _state.value = _state.value.copy(saving = false, message = it.userMessage()) }

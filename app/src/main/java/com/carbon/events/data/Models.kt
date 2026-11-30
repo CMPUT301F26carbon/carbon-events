@@ -249,6 +249,11 @@ enum class LotteryStatus {
  * @property groupId shared by the lotteries an owner published together for several campsites
  *   (US 02.04.02); blank for a lottery on its own. See [LotteryGroups].
  * @property name what the owner called the lottery (US 02.01.01); several campsites in one lottery share it.
+ * @property hostId the owner who created the lottery and can close it for every campsite in it;
+ *   blank for older lotteries, which their own owner hosts ([host]).
+ * @property closedAt when the host closed the waitlist early with Close lottery, or null.
+ * @property spots how many of the campsite's places a night this lottery uses: up to that many
+ *   winners can stay the same night. A spot for one night is one slot.
  */
 data class Lottery(
     val id: String,
@@ -267,7 +272,13 @@ data class Lottery(
     val spotsFree: Int = 0,
     val groupId: String = "",
     val name: String = "",
+    val hostId: String = "",
+    val closedAt: Long? = null,
+    val spots: Int = 1,
 ) {
+    /** The owner who created the lottery and can close it. */
+    val host: String get() = hostId.ifBlank { ownerId }
+
     /** What the lottery is called: the name its owner gave it, or its campsite's name for older lotteries. */
     val title: String get() = name.ifBlank { campsiteName }
 

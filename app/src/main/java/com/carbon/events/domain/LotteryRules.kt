@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
@@ -173,17 +174,18 @@ object LotteryDrawer {
     }
 
     /**
-     * After a winner books, the lottery's slots so far: one slot is one guest for one night, out of
-     * [site]'s guests times the nights in the booking period. Every winner and the owner are told.
-     * Empty if there's no booking period or campsite to count against.
+     * After a winner books, the lottery's slots so far: one slot is one campsite place for one
+     * night, out of the lottery's spots times the nights in the booking period, so 4 nights booked
+     * are 4 slots. Every winner and the owner are told. Empty if there's no booking period or
+     * campsite to count against.
      */
     fun slotsNotices(lottery: Lottery, site: Campsite?, entries: List<WaitlistEntry>, now: Long): List<AppNotification> {
         val start = lottery.bookingStartDay ?: return emptyList()
         val end = lottery.bookingEndDay ?: return emptyList()
         if (site == null || end <= start) return emptyList()
         val winners = entries.filter { it.lotteryId == lottery.id && it.status == EntryStatus.WON }
-        val booked = winners.filter { it.isBooked }.sumOf { (it.guests ?: 1) * (it.checkOutDay!! - it.checkInDay!!).toInt() }
-        val total = site.maxOccupancy * (end - start).toInt()
+        val booked = winners.filter { it.isBooked }.sumOf { (it.checkOutDay!! - it.checkInDay!!).toInt() }
+        val total = lottery.spots * (end - start).toInt()
         val body = "$booked slots booked · ${(total - booked).coerceAtLeast(0)} left."
         return (winners.map { it.entrantId } + lottery.ownerId).distinct().map { to ->
             AppNotification(
@@ -252,6 +254,11 @@ class DrawScheduler(
     suspend fun drawDue(current: List<Lottery>): Int {
         val now = clock.now()
         var count = 0
+        // A shared lottery its host closed early (Close lottery): close this owner's campsites too.
+        if (current.any { it.groupId.isNotBlank() && it.host != it.ownerId && it.isRegistrationOpen(now) }) {
+            val all = runCatching { lotteries.observeLotteries().first() }.getOrDefault(emptyList())
+            LotteryClosing.toFollow(current, all, now).forEach { runCatching { lotteries.closeEarly(it.id, now) } }
+        }
         for (lottery in current.filter { it.isDrawDue(now) }) {
             val drew = runCatching { lotteries.runDrawIfDue(lottery.id, now) }.getOrDefault(false)
             if (drew) count++

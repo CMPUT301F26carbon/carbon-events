@@ -79,7 +79,7 @@ class SlotsNoticeFirestorePersistenceTest {
         val site = call { owner.store.createCampsite(Campsite("", owner.id, "Parks Lodge", "Bow River $tag", "Banff, AB", maxOccupancy = 6, createdAt = now)) }
         val today = dayOf(now)
         val closes = now + 4_000L
-        val lotteryId = call { owner.store.createLottery(Lottery("", site, "Bow River $tag", owner.id, now - 1_000, closes, 2, bookingStartDay = today + 5, bookingEndDay = today + 19)) }
+        val lotteryId = call { owner.store.createLottery(Lottery("", site, "Bow River $tag", owner.id, now - 1_000, closes, 2, bookingStartDay = today + 5, bookingEndDay = today + 19, spots = 2)) }
         listOf(maya, sam).forEach { g -> call { g.store.joinWaitlist(lotteryId, g.id, g.name, System.currentTimeMillis()) } }
         while (System.currentTimeMillis() < closes + 1_500) Thread.sleep(250)
         call { owner.store.runDrawIfDue(lotteryId, System.currentTimeMillis()) }
@@ -88,7 +88,8 @@ class SlotsNoticeFirestorePersistenceTest {
         step("Maya books 4 guests for 2 nights", booked.isSuccess, booked.exceptionOrNull()?.message ?: "")
         for (who in listOf(maya, sam, owner)) {
             val n = call { who.store.observeNotifications(who.id).first { list -> list.any { it.type == NotificationType.SLOTS } } }.single { it.type == NotificationType.SLOTS }
-            step("${who.name} is told 8 slots booked · 76 left", n.body == "8 slots booked · 76 left.", n.body)
+            // A slot is one campsite place for one night: 2 nights out of 2 spots × 14 nights.
+            step("${who.name} is told 2 slots booked · 26 left", n.body == "2 slots booked · 26 left.", n.body)
         }
 
         val forged = attempt {

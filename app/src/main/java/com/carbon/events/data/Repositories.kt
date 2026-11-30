@@ -252,13 +252,28 @@ interface LotteryRepository {
 
     /**
      * The invited owner ([ownerId]) answers an invitation. Accepting adds a lottery for their
-     * campsite to the shared group, with the shared settings ([LotteryInvites.lotteryFor]); the
-     * inviting owner is told either way.
+     * campsite to the shared group, with the shared settings and the [spots] a night they chose
+     * ([LotteryInvites.lotteryFor]); the inviting owner is told either way.
      *
      * @return the new lottery's ID when accepted, else null.
      * @throws LotteryEditException when it can't be accepted ([LotteryInvites.checkAccept]).
      */
-    suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long): String?
+    suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long, spots: Int = 1): String?
+
+    /**
+     * The invited owner puts an invitation aside to answer later; it can still be accepted or
+     * declined until its lottery closes.
+     * @throws LotteryEditException when it was already answered or its lottery has closed.
+     */
+    suspend fun postponeInvite(inviteId: String, ownerId: String, now: Long)
+
+    /**
+     * Close lottery: the host closes [lotteryId]'s waitlist now, and the draw then runs as if its
+     * closing time had come. The other owners' campsites in the lottery follow on their phones
+     * ([DrawScheduler]).
+     * @throws LotteryEditException when it isn't open for joining.
+     */
+    suspend fun closeEarly(lotteryId: String, now: Long)
 }
 
 /** Reads user notifications. Notifications are written by [LotteryRepository.runDrawIfDue]. */

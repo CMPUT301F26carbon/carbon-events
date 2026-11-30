@@ -90,44 +90,51 @@ class BookingRulesTest {
         assertNull(LotteryEditPolicy.check(open, open.copy(waitlistCap = 4), now))
     }
 
-    // ---- One campsite's lotteries can't offer the same nights ----
+    // ---- One campsite's lotteries share its places a night (spots) ----
 
-    private val nov = TestData.lottery().copy(id = "two-jack/nov-2026", bookingStartDay = 100, bookingEndDay = 110)
+    private val nov = TestData.lottery().copy(id = "two-jack/nov-2026", bookingStartDay = 100, bookingEndDay = 110, spots = 4)
 
-    @Test fun staysThatShareANight_clash() {
-        assertEquals(nov, StayPeriods.clash(nov.copy(id = "new", bookingStartDay = 105, bookingEndDay = 115), listOf(nov)))
-        assertEquals(nov, StayPeriods.clash(nov.copy(id = "new", bookingStartDay = 90, bookingEndDay = 120), listOf(nov)))
+    @Test fun spotsTaken_countsOnlyLotteriesSharingANight_atTheSameCampsite() {
+        val others = listOf(nov, nov.copy(id = "dec", bookingStartDay = 108, bookingEndDay = 120, spots = 1), nov.copy(id = "elsewhere", campsiteId = "tunnel"))
+        // Nights 105-109 share with nov (4); nights 108-109 also share with dec (1).
+        assertEquals(5, StayPeriods.spotsTaken(nov.copy(id = "new", bookingStartDay = 105, bookingEndDay = 115), others))
+        // Touching check-out days share no night.
+        assertEquals(0, StayPeriods.spotsTaken(nov.copy(id = "new", bookingStartDay = 90, bookingEndDay = 100), others))
+        assertEquals(0, StayPeriods.spotsTaken(nov.copy(id = "new", bookingStartDay = null, bookingEndDay = null), others))
     }
 
-    @Test fun staysThatOnlyTouch_dontClash() {
-        // The other lottery's last guests check out on day 110, the day the new stays begin.
-        assertNull(StayPeriods.clash(nov.copy(id = "new", bookingStartDay = 110, bookingEndDay = 120), listOf(nov)))
-        assertNull(StayPeriods.clash(nov.copy(id = "new", bookingStartDay = 90, bookingEndDay = 100), listOf(nov)))
+    @Test fun overlappingLotteries_fit_whileTheirSpotsStayWithinTheCampsiteSize() {
+        val new = nov.copy(id = "new", bookingStartDay = 105, bookingEndDay = 115, spots = 2)
+        assertNull("4 + 2 fit in 6", StayPeriods.problem(new, listOf(nov), 6))
+        val msg = StayPeriods.problem(new.copy(spots = 3), listOf(nov), 6)
+        assertEquals("Two Jack Lakeside has 6 spots a night and other lotteries already take 4 on some of these nights, so this lottery can have at most 2 there.", msg)
+        assertTrue(StayPeriods.problem(new, listOf(nov.copy(spots = 6)), 6)!!.contains("already full"))
+        assertNull("an unknown campsite isn't checked", StayPeriods.problem(new.copy(spots = 9), listOf(nov), null))
     }
 
-    @Test fun anotherCampsite_orTheSameLottery_orNoStaysYet_neverClash() {
-        assertNull(StayPeriods.clash(nov.copy(id = "new", campsiteId = "tunnel"), listOf(nov)))
-        assertNull(StayPeriods.clash(nov.copy(bookingEndDay = 120), listOf(nov)))
-        assertNull(StayPeriods.clash(nov.copy(id = "new", bookingStartDay = null, bookingEndDay = null), listOf(nov)))
-        assertNull(StayPeriods.clash(nov.copy(id = "new"), listOf(nov.copy(bookingStartDay = null, bookingEndDay = null))))
-    }
-
-    @Test fun aClash_isRefused_withTheOtherLotterysStays() {
-        val e = runCatching { StayPeriods.requireApart(nov.copy(id = "new", bookingStartDay = 105), listOf(nov)) }.exceptionOrNull()
-        assertTrue(e is LotteryEditException)
-        assertTrue(e!!.message!!.startsWith("Two Jack Lakeside already has a lottery for stays"))
-        assertTrue(e.message!!.endsWith("Pick stay dates that don't overlap it."))
-    }
-
-    @Test fun theStore_refusesAnOverlappingLottery_andAnEditIntoOne() = kotlinx.coroutines.runBlocking {
+    @Test fun theStore_refusesALotteryThatOverfillsTheCampsite_andAnEditIntoOne() = kotlinx.coroutines.runBlocking {
         val store = InMemoryEventsStore()
+        val siteId = store.createCampsite(TestData.campsite()) // 6 places a night
+        val nov = nov.copy(campsiteId = siteId)
         val first = store.createLottery(nov)
-        assertTrue(runCatching { store.createLottery(nov.copy(bookingStartDay = 108, bookingEndDay = 112)) }.exceptionOrNull() is LotteryEditException)
-        val second = store.createLottery(nov.copy(bookingStartDay = 110, bookingEndDay = 120))
-        val edit = store.snapshot.lotteries.getValue(second).copy(bookingStartDay = 105)
+        assertTrue(runCatching { store.createLottery(nov.copy(bookingStartDay = 108, bookingEndDay = 112, spots = 3)) }.exceptionOrNull() is LotteryEditException)
+        val second = store.createLottery(nov.copy(bookingStartDay = 108, bookingEndDay = 112, spots = 2))
+        val edit = store.snapshot.lotteries.getValue(second).copy(spots = 3)
         assertTrue(runCatching { store.updateLottery(edit, TestData.NOW) }.exceptionOrNull() is LotteryEditException)
         assertEquals(2, store.snapshot.lotteries.size)
-        assertEquals(110L, store.snapshot.lotteries.getValue(second).bookingStartDay)
+        assertEquals(2, store.snapshot.lotteries.getValue(second).spots)
         assertTrue(first != second)
+    }
+
+    // ---- A lottery's winners book within its spots ----
+
+    private fun booked(id: String, inDay: Long, outDay: Long) =
+        WaitlistEntry("lot", id, id, 0L, EntryStatus.WON, checkInDay = inDay, checkOutDay = outDay, bookedAt = 1L)
+
+    @Test fun aNight_isTaken_onlyOnceEverySpotIsBooked() {
+        val others = listOf(booked("a", 100, 103), booked("b", 102, 104))
+        assertEquals(setOf(100L, 101L, 102L, 103L), BookingPolicy.takenNights(others, 1))
+        assertEquals(setOf(102L), BookingPolicy.takenNights(others, 2))
+        assertEquals(emptySet<Long>(), BookingPolicy.takenNights(others, 3))
     }
 }
