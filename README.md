@@ -139,5 +139,6 @@ The Part 4 CRC cards and Product Backlog were completed manually without the use
 | Claude (Claude Opus 5.5), Anthropic | November 6, 2026 | "Add the purpose and any outstanding issues to the header comment of every source file." | Source file header comments |
 | Claude (Claude Opus 5.5), Anthropic, with the Figma connector | November 5–6, 2026 | "Take our Figma screens and download the pictures so we can push them onto GitHub." | Exporting the UI mockup and storyboard images in `images/part3` |
 | Codex, OpenAI | November 29, 2026 | "Help update the README for Part 4 and verify setup, dependencies and project references" | Source review, documentation checks and drafting of the Part 4 README |
+| Codex, OpenAI | November 30, 2026 | "Assist me with the storyboard sequences based on the UI screens present on figma currently" | Exporting Storyboard |
 
 Team Carbon is responsible for reviewing and validating AI-assisted work and for everything submitted.
