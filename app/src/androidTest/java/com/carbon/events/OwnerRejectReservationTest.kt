@@ -115,7 +115,7 @@ class OwnerRejectReservationTest {
 
     @Test fun reject_asksForAReason_beforeAnythingChanges() {
         openReject(2)
-        compose.onNodeWithText("Nothing has been paid, so there's nothing to refund. The spot is offered to the next entrant.").assertExists()
+        compose.onNodeWithText("The guest is refunded in full to CarbonPay. The spot is offered to the next entrant.").assertExists()
         assertEquals(EntryStatus.WON, entry(2).status)
     }
 

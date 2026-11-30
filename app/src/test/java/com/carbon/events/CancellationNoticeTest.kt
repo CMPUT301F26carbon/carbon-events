@@ -54,19 +54,19 @@ class CancellationNoticeTest {
 
     @Test fun theNotice_withoutTheCampsite_saysNothingWasCharged() {
         val n = LotteryDrawer.cancelledNotice(lot, "maya", today + 4, today + 6, now)
-        assertTrue(n.body.contains("Nothing was charged"))
+        assertTrue(n.body.contains("refunded in full to CarbonPay"))
     }
 
     @Test fun theNotice_beforeTheFreeCancellationDate_saysNothingIsCharged() {
         val site = TestData.campsite().copy(cancellation = CancellationPolicy.MODERATE, pricePerNight = 65)
         val n = LotteryDrawer.cancelledNotice(lot, "maya", today + 10, today + 12, now, site)
-        assertTrue(n.body.endsWith("Free cancellation: nothing is charged."))
+        assertTrue(n.body.endsWith("Free cancellation: you’re refunded in full to CarbonPay."))
     }
 
     @Test fun theNotice_afterTheFreeCancellationDate_saysTheFirstNightIsntRefunded() {
         val site = TestData.campsite().copy(cancellation = CancellationPolicy.MODERATE, pricePerNight = 65)
         val n = LotteryDrawer.cancelledNotice(lot, "maya", today + 4, today + 6, now, site)
-        assertTrue(n.body.endsWith("Under the Moderate cancellation policy, the first night ($65) isn't refunded."))
+        assertTrue(n.body.endsWith("Under the Moderate cancellation policy, the first night ($65) isn't refunded; the rest goes back to CarbonPay."))
     }
 
     @Test fun theStore_judgesTheChargeByTheCampsitesPolicy() = runTest {

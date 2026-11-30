@@ -67,7 +67,7 @@ class CampsiteRemovalTest {
         assertEquals(setOf("waiting", "upcoming", "staying", "unbooked"), told.map { it.recipientId }.toSet())
         assertTrue(told.all { it.type == NotificationType.REMOVED && it.title == "Two Jack Lakeside was removed" && it.lotteryId == lot.id })
         assertEquals("Its lottery is cancelled, so you're no longer on its waitlist.", told.single { it.recipientId == "waiting" }.body)
-        assertTrue(told.single { it.recipientId == "upcoming" }.body.endsWith("is cancelled. Nothing is charged."))
+        assertTrue(told.single { it.recipientId == "upcoming" }.body.endsWith("is cancelled and refunded in full to CarbonPay."))
         assertEquals(4, CampsiteRemoval.affected(site, everyone, today))
     }
 

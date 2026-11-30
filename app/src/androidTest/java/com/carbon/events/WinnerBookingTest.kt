@@ -168,8 +168,9 @@ class WinnerBookingTest {
         tap("book_confirm")
         waitFor("book_done")
         compose.onNodeWithTag("book_done").assertTextEquals("You're Booked!")
+        compose.onNodeWithText("Paid with CarbonPay · your confirmation is in Bookings.").assertExists()
         compose.onNodeWithText("Johnston Canyon").assertExists()
-        compose.onNodeWithText("Due at check-in").assertExists()
+        compose.onNodeWithText("Paid").assertExists()
         compose.onNodeWithText(reservationCode(lot, me.id)).assertExists()
     }
 

@@ -51,7 +51,7 @@ class BookingTest {
         assertTrue("Reservation code,EV-NOV26-AB3C" in csv)
         assertTrue("Location,\"Banff, AB\"" in csv)
         assertTrue("Nights,3" in csv)
-        assertTrue("Total due at check-in (CAD),205" in csv)
+        assertTrue("Paid with CarbonPay (CAD),205" in csv)
     }
 
     @Test fun rejectedReceipt_chargesNothingAndGivesTheReason() {
