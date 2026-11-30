@@ -231,7 +231,7 @@ fun BookingCancelledScreen(r: Reservation, site: Campsite?, code: String, onBack
         DuskCard(Modifier.fillMaxWidth(), spacing = 10.dp) {
             r.endedAt?.let { SummaryRow("Cancelled on", formatDay(it)) }
             val owed = cancellationCharge(r, site)
-            if (owed == 0) SummaryRow("Refund", "Nothing charged", EventsColors.Green)
+            if (owed == 0) SummaryRow("Refund", "Full refund to CarbonPay", EventsColors.Green)
             else SummaryRow("First night not refunded", "$$owed", EventsColors.Amber)
             SummaryRow("Reservation code", code)
         }

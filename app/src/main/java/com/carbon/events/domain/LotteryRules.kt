@@ -180,7 +180,7 @@ object LotteryDrawer {
         id = "", recipientId = entrantId, type = NotificationType.CANCELLED,
         title = "Booking at ${lottery.campsiteName} cancelled",
         body = "Your stay ${formatStay(checkInDay, checkOutDay).substringBefore(" ·")} is cancelled and your spot goes to the next person on the waitlist. " +
-            (site?.cancellation?.chargeLine(checkInDay, dayOf(now), site.pricePerNight) ?: "Nothing was charged."),
+            (site?.cancellation?.chargeLine(checkInDay, dayOf(now), site.pricePerNight) ?: "You're refunded in full to CarbonPay."),
         lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
     )
 
@@ -188,7 +188,7 @@ object LotteryDrawer {
     fun rejectedNotice(lottery: Lottery, entrantId: String, reason: String, now: Long) = AppNotification(
         id = "", recipientId = entrantId, type = NotificationType.REJECTED,
         title = "Reservation at ${lottery.campsiteName} rejected",
-        body = "The owner rejected your reservation: ${reason.ifBlank { "no reason given" }}. No payment was taken.",
+        body = "The owner rejected your reservation: ${reason.ifBlank { "no reason given" }}. You're refunded in full to CarbonPay.",
         lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
     )
 }

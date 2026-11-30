@@ -23,7 +23,7 @@ object CampsiteRemoval {
                 e.status == EntryStatus.WAITING ->
                     "Its lottery is cancelled, so you're no longer on its waitlist."
                 e.status == EntryStatus.WON && e.isBooked && e.checkOutDay!! > today ->
-                    "Your stay ${formatStay(e.checkInDay!!, e.checkOutDay).substringBefore(" ·")} is cancelled. Nothing is charged."
+                    "Your stay ${formatStay(e.checkInDay!!, e.checkOutDay).substringBefore(" ·")} is cancelled and refunded in full to CarbonPay."
                 e.status == EntryStatus.WON && !e.isBooked ->
                     "The spot you won there is cancelled, so there are no nights to book."
                 else -> null
