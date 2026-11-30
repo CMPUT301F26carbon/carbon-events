@@ -212,7 +212,6 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
     var confirm by rememberSaveable { mutableStateOf(false) }
     // The rating (by user ID) whose rating or review the admin is about to remove.
     var removingRating by rememberSaveable { mutableStateOf<String?>(null) }
-    var removingReview by rememberSaveable { mutableStateOf<String?>(null) }
     val ratings by vm.ratings.collectAsStateWithLifecycle()
     var name by remember { mutableStateOf("") }
     LaunchedEffect(site) { site?.let { name = it.name } }
@@ -233,7 +232,7 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
             if (c.description.isNotBlank()) Text(c.description, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             val reports by vm.reports.collectAsStateWithLifecycle()
             CampsiteReportsCard(reports) { vm.dismissReports() }
-            AdminRatingsCard(ratings, c.rating, c.ratingCount, onRemoveRating = { removingRating = it.userId }, onRemoveReview = { removingReview = it.userId })
+            AdminRatingsCard(ratings, c.rating, c.ratingCount, onRemoveRating = { removingRating = it.userId })
             if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
         }
         ActionBar {
@@ -243,16 +242,9 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
     removingRating?.let { userId ->
         val r = ratings.firstOrNull { it.userId == userId }
         ConfirmDialog(
-            R.drawable.ic_star, "Remove this rating?",
-            "${r?.userName?.ifBlank { null } ?: "This guest"}'s ${r?.stars ?: ""}-star rating${if (r?.comment.isNullOrBlank()) "" else " and review"} will be deleted and the campsite's average worked out again. This can’t be undone.",
-            "Remove rating", onConfirm = { removingRating = null; vm.removeRating(userId) }, onDismiss = { removingRating = null }, destructive = true,
-        )
-    }
-    removingReview?.let { userId ->
-        ConfirmDialog(
-            R.drawable.ic_delete, "Remove this review?",
-            "The written review will be deleted. The guest's stars stay, so the average doesn't change. This can’t be undone.",
-            "Remove review", onConfirm = { removingReview = null; vm.removeReview(userId) }, onDismiss = { removingReview = null }, destructive = true,
+            R.drawable.ic_star, "Remove this rating and review?",
+            "${r?.userName?.ifBlank { null } ?: "This guest"}'s ${r?.stars ?: ""}-star rating and review will both be deleted and the campsite's average worked out again. This can’t be undone.",
+            "Remove both", onConfirm = { removingRating = null; vm.removeRating(userId) }, onDismiss = { removingRating = null }, destructive = true,
         )
     }
     if (confirm) {
@@ -318,7 +310,6 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
     fun removeRating(userId: String) = moderate { container.social.removeRating(campsiteId, userId) }
 
     /** Removes just the written review of a rating that breaks the app policy (US 03.10.01). */
-    fun removeReview(userId: String) = moderate { container.social.removeReview(campsiteId, userId) }
 
     private fun moderate(block: suspend () -> Unit) {
         viewModelScope.launch {
@@ -353,7 +344,7 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
  * the review, and buttons to remove the review or the whole rating.
  */
 @Composable
-fun AdminRatingsCard(ratings: List<Rating>, average: Double, count: Int, onRemoveRating: (Rating) -> Unit, onRemoveReview: (Rating) -> Unit) {
+fun AdminRatingsCard(ratings: List<Rating>, average: Double, count: Int, onRemoveRating: (Rating) -> Unit) {
     DuskCard(Modifier.fillMaxWidth().testTag("admin_ratings"), spacing = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Ratings & reviews", style = EventsType.TitleSmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
@@ -373,8 +364,7 @@ fun AdminRatingsCard(ratings: List<Rating>, average: Double, count: Int, onRemov
                 if (r.comment.isNotBlank()) Text(r.comment, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                 Text(formatDay(r.createdAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (r.comment.isNotBlank()) SecondaryButton("Remove review", { onRemoveReview(r) }, Modifier.weight(1f).testTag("admin_remove_review_${r.userId}"), size = ButtonSize.SMALL)
-                    DangerButton("Remove rating", { onRemoveRating(r) }, Modifier.weight(1f).testTag("admin_remove_rating_${r.userId}"), size = ButtonSize.SMALL)
+                    DangerButton("Remove rating & review", { onRemoveRating(r) }, Modifier.weight(1f).testTag("admin_remove_rating_${r.userId}"), size = ButtonSize.SMALL)
                 }
             }
         }

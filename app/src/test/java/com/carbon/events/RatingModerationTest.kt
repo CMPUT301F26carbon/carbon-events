@@ -96,8 +96,6 @@ class RatingModerationTest {
         observe(vm.ratings)
         assertEquals(2, vm.ratings.value.size)
 
-        vm.removeReview("b")
-        assertEquals("", vm.ratings.value.single { it.userId == "b" }.comment)
         vm.removeRating("b")
         assertEquals(listOf("a"), vm.ratings.value.map { it.userId })
         assertEquals(1, site().ratingCount)

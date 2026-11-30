@@ -1,7 +1,7 @@
 /*
  * AdminTest.kt (Tausif)
  *
- * Purpose: Compose UI (intent) tests for the admin screens in Admin.kt and Moderation.kt that no other test covers: the Flagged filter on Campsites, reading and dismissing the reports about a campsite (US 03.01.01), and sending a profile a warning (US 03.07.01).
+ * Purpose: Compose UI (intent) tests for the admin screens in Admin.kt and Moderation.kt that no other test covers: the Flagged filter on Campsites, reading and dismissing the reports about a campsite (US 03.01.01), sending a profile a warning (US 03.07.01), and removing a rating together with its review (US 03.10.01).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for every part of the admin screens that isn't tested yet."
  * Reviewed, edited and run by Team Carbon.
@@ -126,6 +126,16 @@ class AdminTest {
         compose.onNodeWithTag("warn_send").assertIsNotEnabled()
         field("warn_text").performTextInput("   ")
         compose.onNodeWithTag("warn_send").assertIsNotEnabled()
+    }
+
+    @Test fun aRating_isRemovedTogetherWithItsReview() {
+        var removed: Rating? = null
+        val r = Rating("two-jack", "b", "campdeals99", 1, "Cheap deals at my site instead!", "lot", NOW)
+        compose.setContent { EventsTheme { AdminRatingsCard(listOf(r), 1.0, 1, onRemoveRating = { removed = it }) } }
+        compose.onNodeWithText("Remove rating & review").assertExists()
+        compose.onNodeWithText("Remove review").assertDoesNotExist()
+        compose.onNodeWithTag("admin_remove_rating_b").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(r, removed)
     }
 
     private companion object { const val NOW = 1_792_162_800_000L }

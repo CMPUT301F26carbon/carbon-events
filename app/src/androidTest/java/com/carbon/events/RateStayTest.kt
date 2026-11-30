@@ -37,16 +37,19 @@ class RateStayTest {
         assertEquals(4, stars)
     }
 
-    @Test fun ratingCard_canOnlyBeSent_afterPickingAStar() {
+    @Test fun ratingCard_canOnlyBeSent_withStarsAndAReview() {
         var stars by mutableIntStateOf(0)
+        var text by mutableStateOf("")
         var sent = 0
         var later = 0
-        compose.setContent { EventsTheme { RateCard("Two Jack Lakeside", "Oct 11 – 14", stars, { stars = it }, { sent++ }, { later++ }) } }
+        compose.setContent { EventsTheme { RateCard("Two Jack Lakeside", "Oct 11 – 14", stars, { stars = it }, { sent++ }, { later++ }, text, { text = it }) } }
         compose.onNodeWithText("Rate Two Jack Lakeside").assertExists()
         compose.onNodeWithText("Tap a star to rate").assertExists()
         compose.onNodeWithTag("rate_submit").assertIsNotEnabled()
         compose.onNodeWithTag("star_5").performClick()
         compose.onNodeWithText("5 of 5 stars · tap a star to change").assertExists()
+        compose.onNodeWithTag("rate_submit").assertIsNotEnabled()
+        review().performTextInput("Lovely lake.")
         compose.onNodeWithTag("rate_submit").performClick()
         assertEquals(1, sent)
     }
