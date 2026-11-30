@@ -173,6 +173,27 @@ object LotteryDrawer {
     }
 
     /**
+     * After a winner books, the lottery's slots so far: one slot is one guest for one night, out of
+     * [site]'s guests times the nights in the booking period. Every winner and the owner are told.
+     * Empty if there's no booking period or campsite to count against.
+     */
+    fun slotsNotices(lottery: Lottery, site: Campsite?, entries: List<WaitlistEntry>, now: Long): List<AppNotification> {
+        val start = lottery.bookingStartDay ?: return emptyList()
+        val end = lottery.bookingEndDay ?: return emptyList()
+        if (site == null || end <= start) return emptyList()
+        val winners = entries.filter { it.lotteryId == lottery.id && it.status == EntryStatus.WON }
+        val booked = winners.filter { it.isBooked }.sumOf { (it.guests ?: 1) * (it.checkOutDay!! - it.checkInDay!!).toInt() }
+        val total = site.maxOccupancy * (end - start).toInt()
+        val body = "$booked slots booked · ${(total - booked).coerceAtLeast(0)} left."
+        return (winners.map { it.entrantId } + lottery.ownerId).distinct().map { to ->
+            AppNotification(
+                id = "", recipientId = to, type = NotificationType.SLOTS, title = "${lottery.campsiteName} · bookings",
+                body = body, lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
+            )
+        }
+    }
+
+    /**
      * The confirmation a guest gets after cancelling their booked nights (US 01.07.02), saying what
      * it costs under [site]'s cancellation policy (nothing before the free-cancellation date).
      */

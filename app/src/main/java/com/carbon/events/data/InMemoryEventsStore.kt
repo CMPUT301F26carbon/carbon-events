@@ -297,13 +297,15 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             val winners = s.entries.filter { it.lotteryId == lotteryId && it.status == EntryStatus.WON }
             val mine = winners.firstOrNull { it.entrantId == entrantId }
             BookingPolicy.check(lottery, mine, checkInDay, checkOutDay, winners)?.let { throw BookingException(it) }
-            s.copy(entries = s.entries.map {
+            val entries = s.entries.map {
                 if (it.lotteryId == lotteryId && it.entrantId == entrantId) it.copy(
                     checkInDay = checkInDay, checkOutDay = checkOutDay, bookedAt = now,
                     campsiteId = lottery.campsiteId, campsiteName = lottery.campsiteName, ownerId = lottery.ownerId,
                     guests = guests, agreedToRules = agreedToRules,
                 ) else it
-            })
+            }
+            val notices = LotteryDrawer.slotsNotices(lottery, s.campsites[lottery.campsiteId], entries, now)
+            s.copy(entries = entries, notifications = s.notifications + notices.map { it.copy(id = newId("note")) })
         }
     }
 
