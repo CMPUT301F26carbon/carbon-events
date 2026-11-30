@@ -17,9 +17,9 @@ class HelpTest {
     @Test fun blankQuery_returnsEveryArticle() = assertEquals(HELP_ARTICLES, searchHelp(HELP_ARTICLES, "   "))
 
     @Test fun search_matchesEveryWordInAnyField() {
-        val hits = searchHelp(HELP_ARTICLES, "pay check-in")
+        val hits = searchHelp(HELP_ARTICLES, "pay carbonpay")
         assertTrue(hits.isNotEmpty())
-        assertTrue(hits.all { "pay" in "${it.question} ${it.answer}".lowercase() && "check-in" in "${it.question} ${it.answer}".lowercase() })
+        assertTrue(hits.all { "pay" in "${it.question} ${it.answer}".lowercase() && "carbonpay" in "${it.question} ${it.answer}".lowercase() })
         assertEquals("How do I pay?", searchHelp(HELP_ARTICLES, "HOW DO I PAY").first().question)
     }
 

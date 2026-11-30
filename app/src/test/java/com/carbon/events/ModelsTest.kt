@@ -161,8 +161,8 @@ class ModelsTest {
     }
 
     @Test fun theChargeLine_tellsTheGuest() {
-        assertEquals("Free cancellation: nothing is charged.", CancellationPolicy.STRICT.chargeLine(20_500, 20_480, 65))
-        assertEquals("Under the Strict cancellation policy, the first night ($65) isn't refunded.", CancellationPolicy.STRICT.chargeLine(20_500, 20_490, 65))
+        assertEquals("Free cancellation: you’re refunded in full to CarbonPay.", CancellationPolicy.STRICT.chargeLine(20_500, 20_480, 65))
+        assertEquals("Under the Strict cancellation policy, the first night ($65) isn't refunded; the rest goes back to CarbonPay.", CancellationPolicy.STRICT.chargeLine(20_500, 20_490, 65))
     }
 
     @Test fun everyPolicy_saysTheFirstNightIsntRefundedAfterItsDate() {

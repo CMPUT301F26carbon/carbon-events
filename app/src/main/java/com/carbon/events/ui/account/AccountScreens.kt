@@ -198,7 +198,7 @@ private val TERMS = listOf(
     "3. Reservations" to "Winners pick their nights inside the owner's booking period. Owners can see who booked and when.",
     "4. Community guidelines" to "Be respectful, leave no trace and follow park regulations. Listings or profiles that break policy may be removed.",
     "5. Notifications" to "Events tells you about lottery results, spots that open up, messages from owners and new lotteries at campsites you follow. Turn them off any time in Profile.",
-    "6. Payments" to "Events doesn't take payments. You pay the owner at check-in; a rejected or cancelled reservation costs nothing.",
+    "6. Payments" to "You pay with CarbonPay when you confirm your dates. Cancellations are refunded under the campsite's cancellation policy; owner rejections and removed campsites are always refunded in full.",
 )
 
 /** Figma S-TRUST / S-TRUST-OWNER (step 4): trust this phone to stay signed in, or ask for the password next time. */

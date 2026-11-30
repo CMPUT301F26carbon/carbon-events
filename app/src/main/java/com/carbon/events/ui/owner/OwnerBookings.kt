@@ -158,7 +158,7 @@ private fun GuestReservationDialog(r: Reservation, site: Campsite?, today: Long,
             if (r.status == EntryStatus.REJECTED) Text("Rejected: ${r.note.ifBlank { "no reason given" }}", style = EventsType.BodySmall, color = EventsColors.Danger)
             if (rejecting) {
                 EventsTextField(reason, { if (it.length <= 200) reason = it }, "Reason (sent to the guest)", Modifier.testTag("reject_reason"), "e.g. The site is closed for repairs that week", singleLine = false, minLines = 2)
-                Text("Nothing has been paid, so there's nothing to refund. The spot is offered to the next entrant.", style = EventsType.Caption, color = EventsColors.TextTertiary)
+                Text("The guest is refunded in full to CarbonPay. The spot is offered to the next entrant.", style = EventsType.Caption, color = EventsColors.TextTertiary)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SecondaryButton("Back", { rejecting = false }, Modifier.weight(1f), size = ButtonSize.SMALL)
                     DangerButton("Reject", { onReject(reason.trim()) }, Modifier.weight(1f).testTag("reject_confirm"), size = ButtonSize.SMALL, loading = working)

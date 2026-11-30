@@ -40,7 +40,7 @@ class ReceiptsTest {
         assertEquals("3", rows["Nights"])
         assertEquals("195", rows["Subtotal (CAD)"])
         assertEquals("10", rows["GST 5% (CAD)"])
-        assertEquals("205", rows["Total due at check-in (CAD)"])
+        assertEquals("205", rows["Paid with CarbonPay (CAD)"])
         assertFalse(csv.contains("Reason"))
     }
 

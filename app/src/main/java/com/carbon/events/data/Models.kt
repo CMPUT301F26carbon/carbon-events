@@ -155,8 +155,8 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
     /** One line for the guest about what cancelling on [today] costs. */
     fun chargeLine(checkInDay: Long, today: Long, pricePerNight: Int): String {
         val owed = charge(checkInDay, today, pricePerNight)
-        return if (owed == 0) "Free cancellation: nothing is charged."
-        else "Under the $label cancellation policy, the first night ($$owed) isn't refunded."
+        return if (owed == 0) "Free cancellation: you’re refunded in full to CarbonPay."
+        else "Under the $label cancellation policy, the first night ($$owed) isn't refunded; the rest goes back to CarbonPay."
     }
 
     companion object {

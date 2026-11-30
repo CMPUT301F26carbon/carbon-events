@@ -167,7 +167,7 @@ class CancelReservationTest {
         compose.onNodeWithText("Tunnel Mountain Village", substring = true).assertExists()
         compose.onNodeWithText("next person on the waitlist", substring = true).assertExists()
         compose.onNodeWithText("Cancelled on").assertExists()
-        compose.onNodeWithText("Nothing charged").assertExists()
+        compose.onNodeWithText("Full refund to CarbonPay").assertExists()
         compose.onNodeWithText(reservationCode(UPCOMING, me.id)).assertExists()
     }
 
@@ -221,7 +221,7 @@ class CancelReservationTest {
     @Test fun cancellingBeforeTheFreeDate_saysItsFree() {
         openUpcomingDetails()
         tap("reservation_cancel")
-        compose.onNodeWithText("Free cancellation: nothing is charged.", substring = true).assertExists()
+        compose.onNodeWithText("Free cancellation: you’re refunded in full to CarbonPay.", substring = true).assertExists()
     }
 
     private companion object {

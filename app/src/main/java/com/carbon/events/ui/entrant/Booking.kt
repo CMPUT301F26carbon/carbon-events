@@ -387,7 +387,7 @@ const val CANCELLATION_POLICY = "You pay the owner at check-in. If the owner rej
 /** Rules shown when an owner hasn't written their own. */
 const val DEFAULT_RULES = "Quiet hours 10 PM – 7 AM. Fires only in the fire pit. Pack out what you pack in. Pets on a leash. No more guests than booked."
 
-/** Figma E-CONFIRMED: "You're Booked!" with the stay, guests, amount due and free cancellation. */
+/** Figma E-CONFIRMED: "You're Booked!" with the stay, guests, amount paid with CarbonPay and free cancellation. */
 @Composable
 private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry, profile: UserProfile, onBooked: () -> Unit, onReservation: () -> Unit) {
     val code = reservationCode(lot.id, profile.id)
@@ -400,7 +400,7 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
                 EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 32.dp)
             }
             Text("You're Booked!", style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("book_done"))
-            Text("Pay at check-in · your confirmation is in Bookings.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+            Text("Paid with CarbonPay · your confirmation is in Bookings.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
                 Box(Modifier.fillMaxWidth().height(110.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
                     CampsiteImage(lot.campsiteId, site?.imageBase64)
@@ -411,7 +411,7 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
                     SummaryRow("Guests", "${entry.guests ?: 1}")
                     if (site != null) {
                         val price = StayPrice(entry.checkOutDay - entry.checkInDay, site.pricePerNight)
-                        SummaryRow("Due at check-in", "$${price.perNight} × ${price.nights} nights + GST = $${price.total}")
+                        SummaryRow("Paid", "$${price.perNight} × ${price.nights} nights + GST = $${price.total}")
                     }
                     SummaryRow("Free cancellation", "Until ${formatDayNum((site?.cancellation ?: CancellationPolicy.FLEXIBLE).freeUntil(entry.checkInDay))}", valueColor = EventsColors.Green)
                     SummaryRow("Code", code, valueColor = EventsColors.Coral)
