@@ -141,6 +141,20 @@ class WinnerChoosesSiteTest {
         compose.onAllNodesWithText("Campsite owner", substring = true).assertCountEquals(2)
     }
 
+    @Test fun afterBooking_messagingGoesStraightToTheBookedCampsitesOwner() {
+        store = storeWith(LotteryStatus.DRAWN, listOf(
+            won(TUNNEL, "tunnel-mountain", "Tunnel Mountain Village").copy(checkInDay = today + 3, checkOutDay = today + 5, bookedAt = NOW - DAY),
+            won(WATERFOWL, "waterfowl-lakes", "Waterfowl Lakes"),
+        ))
+        launchEntrant(me)
+        compose.onNodeWithTag("nav_Lotteries").performClick()
+        compose.onNodeWithText("Results", substring = true).performClick()
+        waitFor("lottery_chat_$TUNNEL")
+        tap("lottery_chat_$TUNNEL")
+        waitFor("chat_screen")
+        compose.onNodeWithTag("owner_picker").assertDoesNotExist()
+    }
+
     @Test fun leaving_leavesTheWholeLottery() {
         store = storeWith(LotteryStatus.OPEN)
         runBlocking { listOf(TUNNEL, WATERFOWL).forEach { store.joinWaitlist(it, me.id, me.name, NOW) } }
