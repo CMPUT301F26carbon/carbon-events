@@ -56,6 +56,13 @@ class SocialDataTest {
         assertThrows(IllegalArgumentException::class.java) { RatingPolicy.aggregate(4.0, 1, 6, null) }
     }
 
+    @Test fun aRating_needsBothStarsAndAReview() {
+        assertTrue(RatingPolicy.isComplete(4, "Lovely lake."))
+        assertFalse(RatingPolicy.isComplete(4, ""))
+        assertFalse(RatingPolicy.isComplete(4, "   "))
+        assertFalse(RatingPolicy.isComplete(0, "Lovely lake."))
+    }
+
     @Test fun onlyAWinnerWhoBookedNights_mayRate() {
         val won = WaitlistEntry(lot.id, "e", "E", now, status = EntryStatus.WON)
         assertFalse("won but not booked", RatingPolicy.canRate(won))
