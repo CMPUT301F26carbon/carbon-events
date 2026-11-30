@@ -223,7 +223,8 @@ service cloud.firestore {
           return data().closesAt is timestamp && data().opensAt is timestamp && data().closesAt > data().opensAt
             && data().winnerCount is int && data().winnerCount >= 0
             && isDay(data().get('stayFrom', null)) && isDay(data().get('stayUntil', null))
-            && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1));
+            && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1))
+            && data().get('name', '') is string && data().get('name', '').size() <= 60;
         }
         function entry() { return entrantDoc(campsiteId, lotteryId, me()); }
         // An entrant joining or leaving moves the count by one, together with their own entry.

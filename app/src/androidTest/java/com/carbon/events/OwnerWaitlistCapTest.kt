@@ -40,6 +40,7 @@ class OwnerWaitlistCapTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -83,7 +84,7 @@ class OwnerWaitlistCapTest {
     private fun tapCap(direction: String, times: Int = 1) = repeat(times) {
         compose.onNodeWithContentDescription("$direction Waitlist cap").performSemanticsAction(SemanticsActions.OnClick)
     }
-    private fun save() { tap("lottery_publish"); compose.waitForIdle() }
+    private fun save() { nameLottery(); tap("lottery_publish"); compose.waitForIdle() }
 
     @Test fun theCapRow_isAlwaysShown_andStartsAtNoLimit() {
         openEditLottery()

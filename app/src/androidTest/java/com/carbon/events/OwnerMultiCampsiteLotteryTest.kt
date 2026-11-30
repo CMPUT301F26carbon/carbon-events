@@ -40,6 +40,7 @@ class OwnerMultiCampsiteLotteryTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -101,7 +102,7 @@ class OwnerMultiCampsiteLotteryTest {
         choose("lottery_site_tunnel-mountain")
         choose("lottery_site_waterfowl-lakes")
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { newLotteries().size == 2 }
         val (a, b) = newLotteries()
         assertTrue(a.groupId.isNotBlank())
@@ -118,7 +119,7 @@ class OwnerMultiCampsiteLotteryTest {
         openNewLottery()
         choose("lottery_site_tunnel-mountain")
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { newLotteries().isNotEmpty() }
         assertEquals("", newLotteries().single().groupId)
     }
@@ -130,7 +131,7 @@ class OwnerMultiCampsiteLotteryTest {
         choose("lottery_site_waterfowl-lakes")
         compose.onNodeWithTag("lottery_sites_note").assertDoesNotExist()
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { newLotteries().isNotEmpty() }
         assertEquals(listOf("tunnel-mountain"), newLotteries().map { it.campsiteId })
     }
@@ -138,7 +139,7 @@ class OwnerMultiCampsiteLotteryTest {
     @Test fun noCampsitePicked_isNotPublished() {
         openNewLottery()
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.onNodeWithText("Choose at least one campsite for this lottery.").assertExists()
         assertTrue(newLotteries().isEmpty())
     }

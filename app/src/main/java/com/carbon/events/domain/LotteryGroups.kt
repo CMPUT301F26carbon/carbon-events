@@ -77,7 +77,7 @@ object LotteryGroups {
 
     /** [sibling] with the settings of [updated], an edit of another lottery in its group. */
     fun withEdit(sibling: Lottery, updated: Lottery): Lottery = sibling.copy(
-        registrationStart = updated.registrationStart, registrationEnd = updated.registrationEnd,
+        name = updated.name, registrationStart = updated.registrationStart, registrationEnd = updated.registrationEnd,
         winnerCount = updated.winnerCount, waitlistCap = updated.waitlistCap,
         bookingStartDay = updated.bookingStartDay, bookingEndDay = updated.bookingEndDay,
     )

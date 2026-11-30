@@ -79,7 +79,7 @@ fun MyLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onExplo
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, item.campsite?.imageBase64) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(lot.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
+                        Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                         MetaItem(
                             R.drawable.ic_clock,
                             when {

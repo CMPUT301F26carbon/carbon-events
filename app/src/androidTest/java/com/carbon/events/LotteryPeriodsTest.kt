@@ -35,6 +35,7 @@ class LotteryPeriodsTest {
     private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val owner = SampleData.OWNER_ID
 
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launch() {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -73,7 +74,7 @@ class LotteryPeriodsTest {
 
     /** Publishes the form and returns the saved lottery. */
     private fun publish(): Lottery {
-        compose.onNodeWithTag("lottery_publish").performClick()
+        nameLottery(); compose.onNodeWithTag("lottery_publish").performClick()
         compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "tunnel-mountain" } }
         return store.snapshot.lotteries.values.single { it.campsiteId == "tunnel-mountain" }
     }

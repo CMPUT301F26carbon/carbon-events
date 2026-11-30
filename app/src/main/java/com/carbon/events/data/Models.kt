@@ -248,6 +248,7 @@ enum class LotteryStatus {
  *   phone still has to offer to someone else.
  * @property groupId shared by the lotteries an owner published together for several campsites
  *   (US 02.04.02); blank for a lottery on its own. See [LotteryGroups].
+ * @property name what the owner called the lottery (US 02.01.01); several campsites in one lottery share it.
  */
 data class Lottery(
     val id: String,
@@ -265,7 +266,11 @@ data class Lottery(
     val bookingEndDay: Long? = null,
     val spotsFree: Int = 0,
     val groupId: String = "",
+    val name: String = "",
 ) {
+    /** What the lottery is called: the name its owner gave it, or its campsite's name for older lotteries. */
+    val title: String get() = name.ifBlank { campsiteName }
+
     /** Whether the owner has set a booking period winners can pick dates from. */
     val hasBookingPeriod: Boolean get() = bookingStartDay != null && bookingEndDay != null
 
