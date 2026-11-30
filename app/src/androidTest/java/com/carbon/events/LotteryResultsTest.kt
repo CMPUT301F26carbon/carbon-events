@@ -104,7 +104,7 @@ class LotteryResultsTest {
         compose.onNodeWithTag("scan_open").performClick()
         waitFor("details_name")
         compose.onNodeWithTag("details_name").assertTextContains("Two Jack Lakeside")
-        compose.onNodeWithText("Join lottery").assertExists()
+        compose.onNodeWithText("View lotteries").assertExists()
     }
 
     private companion object {

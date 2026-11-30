@@ -76,7 +76,8 @@ class CampsiteMapTest {
         compose.onNodeWithTag("explore").performScrollToNode(hasTestTag("campsite_card_two-jack"))
         compose.onNodeWithTag("campsite_card_two-jack").performClick()
         waitFor("details_map")
-        compose.onNodeWithTag("details_map").performScrollTo().performClick()
+        compose.onNodeWithTag("details_map").performScrollTo()
+        compose.onNode(hasClickAction() and hasAnyAncestor(hasTestTag("details_map"))).performSemanticsAction(SemanticsActions.OnClick)
         waitFor("campsite_map")
     }
 
