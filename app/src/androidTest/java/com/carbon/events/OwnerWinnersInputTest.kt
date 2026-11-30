@@ -39,6 +39,7 @@ class OwnerWinnersInputTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -87,7 +88,7 @@ class OwnerWinnersInputTest {
     @Test fun typingTheNumberOfWinners_savesIt() {
         openEditLottery()
         field().performTextReplacement("12")
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { lottery().winnerCount == 12 }
     }
 
@@ -101,7 +102,7 @@ class OwnerWinnersInputTest {
     @Test fun clearingTheBox_meansOneWinner() {
         openEditLottery()
         field().performTextReplacement("")
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { lottery().winnerCount == 1 }
     }
 

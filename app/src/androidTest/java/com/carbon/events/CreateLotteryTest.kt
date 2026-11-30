@@ -1,7 +1,7 @@
 /*
  * CreateLotteryTest.kt (Aditya)
  *
- * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), and stays can't overlap another lottery at the same campsite. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
+ * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), a lottery needs a name and keeps it, and stays can't overlap another lottery at the same campsite. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for creating a lottery."
  * Reviewed, edited and run by Team Carbon.
@@ -37,6 +37,7 @@ class CreateLotteryTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -83,6 +84,21 @@ class CreateLotteryTest {
 
     private fun newLotteries(before: Set<String>) = store.snapshot.lotteries.values.filter { it.id !in before }
 
+    @Test fun aLotteryNeedsAName_andKeepsIt() {
+        launchOwner()
+        val before = store.snapshot.lotteries.keys.toSet()
+        newLottery()
+        choose("lottery_site_tunnel-mountain")
+        fillPeriods()
+        tap("lottery_publish")
+        compose.onNodeWithText("Give the lottery a name").assertExists()
+        assertTrue(newLotteries(before).isEmpty())
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Fall Colours")
+        tap("lottery_publish")
+        compose.waitUntil(10_000) { newLotteries(before).isNotEmpty() }
+        assertEquals("Fall Colours", newLotteries(before).single().name)
+    }
+
     @Test fun tickingACampsiteAgain_takesItOut() {
         launchOwner()
         val before = store.snapshot.lotteries.keys.toSet()
@@ -91,7 +107,7 @@ class CreateLotteryTest {
         choose("lottery_site_waterfowl-lakes")
         choose("lottery_site_waterfowl-lakes")
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { newLotteries(before).isNotEmpty() }
         assertEquals(listOf("tunnel-mountain"), newLotteries(before).map { it.campsiteId })
         assertEquals("one campsite: no group", "", newLotteries(before).single().groupId)
@@ -102,7 +118,7 @@ class CreateLotteryTest {
         val before = store.snapshot.lotteries.keys.toSet()
         newLottery()
         choose("lottery_site_tunnel-mountain")
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitForIdle()
         assertTrue(newLotteries(before).isEmpty())
         compose.onNodeWithTag("lottery_publish").assertExists()
@@ -115,7 +131,7 @@ class CreateLotteryTest {
         choose("lottery_site_tunnel-mountain")
         fillPeriods()
         compose.onNodeWithContentDescription("Increase Number of winners").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { newLotteries(before).isNotEmpty() }
         assertEquals(CreateLotteryState().winners + 1, newLotteries(before).single().winnerCount)
     }
@@ -134,7 +150,7 @@ class CreateLotteryTest {
         newLottery()
         choose("lottery_site_tunnel-mountain")
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Pick stay dates that don't overlap it.", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(newLotteries(before).isEmpty())
     }
@@ -146,7 +162,7 @@ class CreateLotteryTest {
         choose("lottery_site_waterfowl-lakes")
         choose("lottery_site_tunnel-mountain")
         fillPeriods()
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Tunnel Mountain Village already has a lottery", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue("Waterfowl Lakes isn't published on its own either", newLotteries(before).isEmpty())
     }

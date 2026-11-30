@@ -43,6 +43,7 @@ class OwnerCampsitesTest {
 
     @After fun stopDraws() { drawScope?.cancel() }
 
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launch(startDraws: Boolean = false) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -111,7 +112,7 @@ class OwnerCampsitesTest {
         field("form_location").performTextClearance()
         field("form_location").performTextInput("Canmore, AB")
         compose.onNodeWithTag("form_next").performClick()
-        compose.onNodeWithText("Save changes").performClick()
+        nameLottery(); compose.onNodeWithText("Save changes").performClick()
         waitFor("manage_name")
         compose.onNodeWithTag("manage_name").assertTextEquals("Two Jack Main")
         val site = store.snapshot.campsites.getValue("two-jack")

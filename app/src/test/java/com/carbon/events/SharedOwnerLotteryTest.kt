@@ -64,7 +64,7 @@ class SharedOwnerLotteryTest {
 
     private val published = Lottery(
         "two-jack/may-2027", "two-jack", "Two Jack Lakeside", "parks", now - day, now + 7 * day, winnerCount = 5, waitlistCap = 40,
-        bookingStartDay = now / day + 30, bookingEndDay = now / day + 60, groupId = "grp-1",
+        bookingStartDay = now / day + 30, bookingEndDay = now / day + 60, groupId = "grp-1", name = "Summer Weekends",
     )
 
     private fun invite() = LotteryInvites.forCampsites(published, "grp-1", "Parks Lodge", twoJack, listOf(whistlers), now).single()
@@ -73,7 +73,7 @@ class SharedOwnerLotteryTest {
     private fun TestScope.publishWithInvite(): String {
         val vm = track(CreateLotteryViewModel(container("parks"), "two-jack"))
         observe(vm.state)
-        vm.setStart(now - 60_000); vm.setEnd(now + 7 * day); vm.setBooking(now / day + 30, now / day + 60); vm.setWinners(5)
+        vm.setName("Summer Weekends"); vm.setStart(now - 60_000); vm.setEnd(now + 7 * day); vm.setBooking(now / day + 30, now / day + 60); vm.setWinners(5)
         vm.setInviteQuery("jasper")
         assertEquals("other owners' campsites are found by owner", listOf("whistlers"), LotteryInvites.searchOthers(vm.state.value.others, "parks", "jasper").map { it.id })
         vm.toggleInvite("whistlers")
@@ -93,6 +93,8 @@ class SharedOwnerLotteryTest {
         assertEquals(published.registrationEnd, inv.registrationEnd)
         assertEquals(published.bookingStartDay, inv.bookingStartDay)
         assertEquals(5, inv.winnerCount)
+        assertEquals("Summer Weekends", inv.lotteryName)
+        assertEquals("accepting keeps the lottery's name", "Summer Weekends", LotteryInvites.lotteryFor(inv).name)
         assertEquals(40, inv.waitlistCap)
         assertEquals(InviteStatus.PENDING, inv.status)
     }

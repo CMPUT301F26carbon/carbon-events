@@ -37,6 +37,7 @@ class CampsiteFormTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -81,7 +82,7 @@ class CampsiteFormTest {
         tap("form_next")
         waitFor("form_rules")
         field("form_rules").performScrollTo().performTextInput("Quiet hours 10 PM to 7 AM")
-        compose.onNodeWithText("Save changes").performClick()
+        nameLottery(); compose.onNodeWithText("Save changes").performClick()
         waitFor("manage_name")
         assertTrue(site("two-jack").rules.contains("Quiet hours 10 PM to 7 AM"))
     }

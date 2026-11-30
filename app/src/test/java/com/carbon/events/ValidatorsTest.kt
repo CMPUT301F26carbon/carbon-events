@@ -21,6 +21,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ValidatorsTest {
+    @Test fun lottery_needsAName() {
+        assertEquals("Give the lottery a name", LotteryValidator.validateName("  "))
+        assertNull(LotteryValidator.validateName("Summer Weekends"))
+        assertEquals("an older lottery shows its campsite's name", "Two Jack Lakeside", TestData.lottery().copy(name = "").title)
+        assertEquals("Summer Weekends", TestData.lottery().copy(name = "Summer Weekends").title)
+    }
+
     @Test fun profile_validWithoutPhone() = assertTrue(ProfileValidator.validate("Adam Kent", "adam@example.com", "").isEmpty())
 
     @Test fun profile_requiresNameAndValidEmail() {
