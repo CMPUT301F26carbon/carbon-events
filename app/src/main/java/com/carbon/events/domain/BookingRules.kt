@@ -2,7 +2,7 @@
  * BookingRules.kt (Vaibhav)
  *
  * Rules for winners booking their nights, for owners changing a published lottery, and for
- * keeping one campsite's lotteries from offering the same nights twice.
+ * keeping one campsite's lotteries within its size: a spot is one campsite place for one night.
  *
  * Outstanding issues: none known.
  */
@@ -17,7 +17,7 @@ enum class BookingError(val message: String) {
     BAD_RANGE("Check-out must be after check-in."),
     OUTSIDE_PERIOD("Pick nights inside the booking period."),
     TOO_LONG("You can book at most ${BookingPolicy.MAX_NIGHTS} nights."),
-    TAKEN("Some of those nights are already booked by another winner."),
+    TAKEN("Some of those nights are already fully booked by other winners."),
 }
 
 /** Thrown by repositories when a booking breaks a [BookingPolicy] rule. */
@@ -51,39 +51,61 @@ object BookingPolicy {
             checkOutDay <= checkInDay -> BookingError.BAD_RANGE
             checkInDay < start || checkOutDay > end -> BookingError.OUTSIDE_PERIOD
             checkOutDay - checkInDay > MAX_NIGHTS -> BookingError.TOO_LONG
-            others.any { it.entrantId != entry.entrantId && it.isBooked && overlaps(checkInDay, checkOutDay, it.checkInDay!!, it.checkOutDay!!) } ->
+            (checkInDay until checkOutDay).any { it in takenNights(others.filter { o -> o.entrantId != entry.entrantId }, lottery.spots) } ->
                 BookingError.TAKEN
             else -> null
         }
     }
 
-    /** Day numbers of every night already booked by the given winners. */
-    fun takenNights(entries: List<WaitlistEntry>): Set<Long> =
-        entries.mapNotNull { it.toReservation() }.flatMap { it.nightDays() }.toSet()
+    /**
+     * Day numbers of the nights the given winners have fully booked: [spots] of them (the
+     * lottery's places a night) already stay that night.
+     */
+    fun takenNights(entries: List<WaitlistEntry>, spots: Int = 1): Set<Long> =
+        entries.mapNotNull { it.toReservation() }.flatMap { it.nightDays() }.groupingBy { it }.eachCount()
+            .filterValues { it >= spots.coerceAtLeast(1) }.keys
 }
 
 /**
- * One campsite's lotteries can't share stay nights. Winners of different lotteries can't see each
- * other's bookings, so if two lotteries offered the same nights, both sets of winners could book
- * them; keeping the stay periods apart means each night belongs to one lottery only.
+ * One campsite can run several lotteries at once, even for the same nights, as long as their
+ * spots fit: on any night, the spots of the lotteries offering it add up to at most the
+ * campsite's size ([Campsite.maxOccupancy]). Each lottery's winners then book within its own
+ * spots, so the campsite is never over-booked.
  */
 object StayPeriods {
-    /** Another lottery at [lottery]'s campsite whose stay period shares a night with it, or null. */
-    fun clash(lottery: Lottery, others: List<Lottery>): Lottery? {
-        if (!lottery.hasBookingPeriod) return null
-        return others.firstOrNull {
+    /**
+     * The most spots other lotteries at [lottery]'s campsite take on any one night of its stay
+     * period. A spot is one campsite place for one night: each winner books one place.
+     */
+    fun spotsTaken(lottery: Lottery, others: List<Lottery>): Int {
+        if (!lottery.hasBookingPeriod) return 0
+        val sharing = others.filter {
             it.id != lottery.id && it.campsiteId == lottery.campsiteId && it.hasBookingPeriod &&
                 BookingPolicy.overlaps(lottery.bookingStartDay!!, lottery.bookingEndDay!!, it.bookingStartDay!!, it.bookingEndDay!!)
         }
+        if (sharing.isEmpty()) return 0
+        return (lottery.bookingStartDay!! until lottery.bookingEndDay!!).maxOf { night ->
+            sharing.filter { night >= it.bookingStartDay!! && night < it.bookingEndDay!! }.sumOf { it.spots }
+        }
     }
 
-    /** What the owner is told when [lottery] at [campsiteName] would share nights with [other]. */
-    fun message(campsiteName: String, other: Lottery): String =
-        "$campsiteName already has a lottery for stays ${formatStay(other.bookingStartDay!!, other.bookingEndDay!!).substringBefore(" ·")}. Pick stay dates that don't overlap it."
+    /**
+     * Why [lottery] doesn't fit at its campsite of [size] places, or null if it does: on nights it
+     * shares with other lotteries there, their spots and its own can't add up to more than [size].
+     * A null [size] (campsite unknown) isn't checked.
+     */
+    fun problem(lottery: Lottery, others: List<Lottery>, size: Int?): String? {
+        if (size == null || !lottery.hasBookingPeriod) return null
+        val taken = spotsTaken(lottery, others)
+        if (taken + lottery.spots <= size) return null
+        val left = (size - taken).coerceAtLeast(0)
+        return if (left == 0) "${lottery.campsiteName} is already full on some of these nights: other lotteries there take all $size spots. Pick other stay dates."
+        else "${lottery.campsiteName} has $size spots a night and other lotteries already take $taken on some of these nights, so this lottery can have at most $left there."
+    }
 
-    /** Throws [LotteryEditException] if [lottery] would share nights with one of [others]. */
-    fun requireApart(lottery: Lottery, others: List<Lottery>) {
-        clash(lottery, others)?.let { throw LotteryEditException(message(lottery.campsiteName, it)) }
+    /** Throws [LotteryEditException] if [lottery] doesn't fit at its campsite of [size] places. */
+    fun requireRoom(lottery: Lottery, others: List<Lottery>, size: Int?) {
+        problem(lottery, others, size)?.let { throw LotteryEditException(it) }
     }
 }
 

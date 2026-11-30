@@ -82,7 +82,6 @@ data class BookDatesState(
     val campsite: Campsite? = null,
     val entry: WaitlistEntry? = null,
     val taken: Set<Long> = emptySet(),
-    val takenRanges: List<Pair<Long, Long>> = emptyList(),
     val checkIn: Long? = null,
     val checkOut: Long? = null,
     val guests: Int = 1,
@@ -114,7 +113,7 @@ class BookDatesViewModel(private val container: AppContainer, private val lotter
         val others = entries.filter { it.entrantId != container.userId && it.isBooked }
         f.copy(
             loading = false, lottery = lot, campsite = site, entry = mine,
-            taken = BookingPolicy.takenNights(others), takenRanges = others.map { it.checkInDay!! to it.checkOutDay!! }.sortedBy { it.first },
+            taken = BookingPolicy.takenNights(others, lot?.spots ?: 1),
         )
     }.combine(wonSites()) { s, sites -> s.copy(wonSites = sites) }.stateIn(viewModelScope, keepAlive, BookDatesState())
 
@@ -156,7 +155,7 @@ class BookDatesViewModel(private val container: AppContainer, private val lotter
         val nights = outDay - inDay
         if (inDay < dayOf(container.clock.now())) return "Those nights have already passed. Pick from today on."
         BookingPolicy.check(lot, s.entry, inDay, outDay, emptyList())?.let { return it.message }
-        if (s.takenRanges.any { (a, b) -> BookingPolicy.overlaps(inDay, outDay, a, b) }) return BookingError.TAKEN.message
+        if ((inDay until outDay).any { it in s.taken }) return BookingError.TAKEN.message
         if (site != null && nights < site.minNights) return "This campsite needs at least ${site.minNights} nights."
         if (site != null && nights > site.maxNights) return "This campsite allows at most ${site.maxNights} nights."
         if (site != null && s.guests > site.maxOccupancy) return "At most ${site.maxOccupancy} guests."

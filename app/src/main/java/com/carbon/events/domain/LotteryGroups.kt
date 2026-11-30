@@ -75,7 +75,7 @@ object LotteryGroups {
         current.registrationStart != updated.registrationStart || current.registrationEnd != updated.registrationEnd ||
             current.bookingStartDay != updated.bookingStartDay || current.bookingEndDay != updated.bookingEndDay
 
-    /** [sibling] with the settings of [updated], an edit of another lottery in its group. */
+    /** [sibling] with the settings of [updated], an edit of another lottery in its group (each keeps its own spots). */
     fun withEdit(sibling: Lottery, updated: Lottery): Lottery = sibling.copy(
         name = updated.name, registrationStart = updated.registrationStart, registrationEnd = updated.registrationEnd,
         winnerCount = updated.winnerCount, waitlistCap = updated.waitlistCap,
@@ -89,19 +89,20 @@ object LotteryGroups {
      * Saves [updated] (an edit of one lottery) to it and to every other lottery of [ownerId]'s own
      * campsites in its group, so the group keeps the same settings. If the group includes other
      * owners' campsites, its dates can't move ([SHARED_DATES_LOCKED]); the winners and cap still
-     * change for this owner's campsites. Every lottery is checked before any is saved.
+     * change for this owner's campsites. Every lottery is checked before any is saved, including
+     * that it still fits its campsite ([sizeOf]: a campsite's places a night, if known).
      *
      * @return the lotteries saved.
      * @throws LotteryEditException when the change isn't allowed for one of them.
      */
-    suspend fun saveEdit(repo: LotteryRepository, current: Lottery, updated: Lottery, ownerId: String, now: Long): List<Lottery> {
-        val all = if (current.groupId.isBlank()) listOf(current) else repo.observeLotteries().first()
+    suspend fun saveEdit(repo: LotteryRepository, current: Lottery, updated: Lottery, ownerId: String, now: Long, sizeOf: (String) -> Int? = { null }): List<Lottery> {
+        val all = repo.observeLotteries().first()
         if (sharedWithOthers(current, all) && changesDates(current, updated)) throw LotteryEditException(SHARED_DATES_LOCKED)
         val edits = listOf(updated) + ownSiblings(current, all, ownerId).map { withEdit(it, updated) }
         for (e in edits) {
             val before = all.firstOrNull { it.id == e.id } ?: current
             LotteryEditPolicy.check(before, e, now)?.let { throw LotteryEditException("${e.campsiteName}: $it") }
-            StayPeriods.clash(e, all)?.let { throw LotteryEditException(StayPeriods.message(e.campsiteName, it)) }
+            StayPeriods.problem(e, all, sizeOf(e.campsiteId))?.let { throw LotteryEditException(it) }
         }
         edits.forEach { repo.updateLottery(it, now) }
         return edits
@@ -109,4 +110,41 @@ object LotteryGroups {
 
     private suspend fun others(repo: LotteryRepository, lottery: Lottery): List<Lottery> =
         if (lottery.groupId.isBlank()) emptyList() else members(lottery, repo.observeLotteries().first()).filter { it.id != lottery.id }
+}
+
+/**
+ * Close lottery (Figma O-WAITLIST "Close lottery"): the owner who created a lottery closes its
+ * waitlist now, for every campsite in it, and the draw runs as if the closing time had come.
+ * Other owners' campsites in a shared lottery follow on their own owners' phones, since each
+ * owner draws their own campsite (US 02.05.01). Unanswered invitations stop working.
+ */
+object LotteryClosing {
+    /** Why a lottery can't be closed now. */
+    const val NOT_OPEN = "Only a lottery whose waitlist is open can be closed."
+
+    /** Whether [ownerId] can close [lottery] at [now]: they created it and its waitlist is open. */
+    fun canClose(lottery: Lottery, ownerId: String, now: Long): Boolean =
+        lottery.host == ownerId && lottery.isRegistrationOpen(now)
+
+    /**
+     * Closes [lottery] and the host's other campsites in its group ([all]: every lottery).
+     * @return how many lotteries were closed.
+     * @throws LotteryEditException when it isn't open, or [ownerId] didn't create it.
+     */
+    suspend fun close(repo: LotteryRepository, lottery: Lottery, all: List<Lottery>, ownerId: String, now: Long): Int {
+        if (lottery.host != ownerId) throw LotteryEditException("Only the owner who created this lottery can close it.")
+        if (!lottery.isRegistrationOpen(now)) throw LotteryEditException(NOT_OPEN)
+        val mine = LotteryGroups.members(lottery, all).filter { it.ownerId == ownerId && it.isRegistrationOpen(now) }
+        mine.forEach { repo.closeEarly(it.id, now) }
+        return mine.size
+    }
+
+    /**
+     * The lotteries of [own] (one owner's) that must close because their host closed the shared
+     * lottery they're in ([all]: every lottery).
+     */
+    fun toFollow(own: List<Lottery>, all: List<Lottery>, now: Long): List<Lottery> = own.filter { mine ->
+        mine.groupId.isNotBlank() && mine.isRegistrationOpen(now) && mine.host != mine.ownerId &&
+            all.any { it.groupId == mine.groupId && it.ownerId == mine.host && it.closedAt != null }
+    }
 }

@@ -224,7 +224,10 @@ service cloud.firestore {
             && data().winnerCount is int && data().winnerCount >= 0
             && isDay(data().get('stayFrom', null)) && isDay(data().get('stayUntil', null))
             && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1))
-            && data().get('name', '') is string && data().get('name', '').size() <= 60;
+            && data().get('name', '') is string && data().get('name', '').size() <= 60
+            && data().get('hostId', '') is string && data().get('hostId', '').size() <= 128
+            && data().get('spots', 1) is int && data().get('spots', 1) >= 1 && data().get('spots', 1) <= 50
+            && (data().get('closedAt', null) == null || data().closedAt is timestamp);
         }
         function entry() { return entrantDoc(campsiteId, lotteryId, me()); }
         // An entrant joining or leaving moves the count by one, together with their own entry.
@@ -245,12 +248,13 @@ service cloud.firestore {
           && data().get('spotsFree', 0) == 0 && data().ownerId == ownerOf(campsiteId)
           && (ownsCampsite(campsiteId) || isAdmin());
         // The draw goes by the server's clock, not the phone's: only once registration has closed,
-        // and a drawn lottery stays drawn. A new closing time must still be ahead.
+        // and a drawn lottery stays drawn. A new closing time can't be in the past; Close lottery
+        // sets it to the server's time now.
         function ownerChange() {
           return ownsCampsite(campsiteId)
             && !(resource.data.status == 'drawn' && data().status != 'drawn')
             && (resource.data.status == data().status || (data().closesAt == resource.data.closesAt && request.time >= resource.data.closesAt))
-            && (data().closesAt == resource.data.closesAt || data().closesAt > request.time);
+            && (data().closesAt == resource.data.closesAt || data().closesAt >= request.time);
         }
         // Owner edits (US 02.04.06) and draws, or an entrant's join / leave / give back. Admins
         // can change a lottery but never draw it: the draw is the owner's (US 02.05.01).
@@ -379,10 +383,12 @@ service cloud.firestore {
         && data().closesAt is timestamp && data().opensAt is timestamp && data().closesAt > data().opensAt
         && data().winnerCount is int && data().winnerCount >= 1
         && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1));
-      // Only the invited owner answers, once: accepting records the lottery it added.
-      allow update: if isMe(resource.data.toOwnerId) && notBlocked(me()) && resource.data.status == 'pending'
-        && data().status in ['accepted', 'declined'] && changed().hasOnly(['status', 'lotteryId', 'answeredAt'])
-        && (data().status == 'declined' || existsAfter(lotteryDoc(resource.data.campsiteId, data().lotteryId.split('/')[1])));
+      // Only the invited owner answers, once (or first puts it aside to answer later): accepting
+      // records the lottery it added. Nothing can be answered once the waitlist has closed.
+      allow update: if isMe(resource.data.toOwnerId) && notBlocked(me()) && resource.data.status in ['pending', 'later']
+        && request.time < resource.data.closesAt
+        && data().status in ['accepted', 'declined', 'later'] && changed().hasOnly(['status', 'lotteryId', 'answeredAt'])
+        && (data().status in ['declined', 'later'] || existsAfter(lotteryDoc(resource.data.campsiteId, data().lotteryId.split('/')[1])));
       allow delete: if isAdmin();
     }
 

@@ -141,7 +141,7 @@ class OwnerWaitlistCapTest {
         typeCap("50")
         save()
         compose.waitUntil(10_000) { lottery().waitlistCap == 50 }
-        assertEquals(before.copy(waitlistCap = 50), lottery())
+        assertEquals("only the cap changes, and the name typed in", before.copy(waitlistCap = 50, name = "Summer Weekends"), lottery())
     }
 
     @Test fun onceTheListIsFull_nobodyElseCanJoin() {

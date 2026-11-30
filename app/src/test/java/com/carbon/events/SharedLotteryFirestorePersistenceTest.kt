@@ -105,11 +105,15 @@ class SharedLotteryFirestorePersistenceTest {
         step("a third owner can't answer it", attempt { other.store.answerInvite(inviteId, other.id, true, System.currentTimeMillis()) }.isFailure)
         step("the inviting owner can't accept for them", attempt { parks.store.answerInvite(inviteId, parks.id, true, System.currentTimeMillis()) }.isFailure)
 
-        val accepted = attempt { jasper.store.answerInvite(inviteId, jasper.id, true, System.currentTimeMillis()) }
-        step("the invited owner accepts", accepted.isSuccess, accepted.exceptionOrNull()?.message ?: "")
+        val later = attempt { jasper.store.postponeInvite(inviteId, jasper.id, System.currentTimeMillis()) }
+        step("the invited owner puts it aside to answer later", later.isSuccess, later.exceptionOrNull()?.message ?: "")
+        step("it waits under Answer later", call { jasper.store.observeInvitesTo(jasper.id).first { l -> l.any { it.status == InviteStatus.LATER } } }.isNotEmpty())
+        val accepted = attempt { jasper.store.answerInvite(inviteId, jasper.id, true, System.currentTimeMillis(), spots = 2) }
+        step("the invited owner accepts later, with 2 spots a night", accepted.isSuccess, accepted.exceptionOrNull()?.message ?: "")
         val theirs = call { jasper.store.observeLottery(accepted.getOrThrow()!!).first { it != null } }!!
-        step("their campsite's lottery joins the group with the same settings",
-            theirs.groupId == group && theirs.ownerId == jasper.id && theirs.registrationEnd / 1000 == lottery.registrationEnd / 1000 && theirs.winnerCount == 2)
+        step("their campsite's lottery joins the group with the same settings, their spots and the host",
+            theirs.groupId == group && theirs.ownerId == jasper.id && theirs.registrationEnd / 1000 == lottery.registrationEnd / 1000 && theirs.winnerCount == 2 &&
+                theirs.spots == 2 && theirs.host == parks.id)
         step("the inviting owner is told", call { parks.store.observeNotifications(parks.id).first { it.isNotEmpty() } }.any { "joined your lottery" in it.title })
         step("it can't be answered again", attempt { jasper.store.answerInvite(inviteId, jasper.id, true, System.currentTimeMillis()) }.isFailure)
 
@@ -118,5 +122,17 @@ class SharedLotteryFirestorePersistenceTest {
         step("an entrant joins once", joined.isSuccess, joined.exceptionOrNull()?.message ?: "")
         val entries = call { maya.store.observeEntriesForEntrant(maya.id).first { it.size == 2 } }
         step("and is on both owners' waitlists", entries.map { it.lotteryId }.toSet() == setOf(mine, theirs.id))
+
+        // Close lottery: only the host can close it; the other owner's campsite then follows.
+        step("the invited owner can't close the host's lottery", attempt { jasper.store.closeEarly(mine, System.currentTimeMillis()) }.isFailure)
+        val all = call { parks.store.observeLotteries().first { l -> l.count { it.groupId == group } == 2 } }
+        val closed = attempt { LotteryClosing.close(parks.store, all.single { it.id == mine }, all, parks.id, System.currentTimeMillis()) }
+        step("the host closes the lottery", closed.isSuccess, closed.exceptionOrNull()?.message ?: "")
+        val after = call { jasper.store.observeLotteries().first { l -> l.any { it.id == mine && it.closedAt != null } } }
+        val follow = LotteryClosing.toFollow(after.filter { it.ownerId == jasper.id }, after, System.currentTimeMillis())
+        step("the invited owner's campsite has to follow", follow.map { it.id } == listOf(theirs.id))
+        val followed = attempt { jasper.store.closeEarly(theirs.id, System.currentTimeMillis()) }
+        step("and closes on their phone", followed.isSuccess, followed.exceptionOrNull()?.message ?: "")
+        step("nobody can join any more", attempt { LotteryGroups.joinAll(Who("Sam Park").signUp(device = "dev-sam-$tag").store, call { parks.store.observeLottery(mine).first() }!!, "x", "Sam", System.currentTimeMillis()) }.isFailure)
     }
 }

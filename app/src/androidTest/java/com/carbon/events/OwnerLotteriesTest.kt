@@ -90,5 +90,17 @@ class OwnerLotteriesTest {
         waitFor("notify_send")
     }
 
+    @Test fun closeLottery_asksFirst_thenClosesTheWaitlistAndDraws() {
+        launchOwner()
+        openCampsite("Two Jack Lakeside")
+        tap("manage_waitlist")
+        waitFor("waitlist_close")
+        tap("waitlist_close")
+        compose.onNodeWithText("The waitlist closes now", substring = true).assertExists()
+        compose.onAllNodesWithText("Close lottery").filterToOne(hasClickAction() and hasAnyAncestor(isDialog())).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "two-jack" && it.closedAt != null } }
+        compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "two-jack" && it.status == LotteryStatus.DRAWN } }
+    }
+
     private companion object { const val NOW = 1_792_162_800_000L }
 }

@@ -309,7 +309,8 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
 
     override suspend fun createLottery(lottery: Lottery): String {
         val parent = lotteriesOf(lottery.campsiteId)
-        StayPeriods.requireApart(lottery, parent.get().await().documents.map { it.toLottery() })
+        val size = campsites.document(lottery.campsiteId).get().await().takeIf { it.exists() }?.toCampsite()?.maxOccupancy
+        StayPeriods.requireRoom(lottery, parent.get().await().documents.map { it.toLottery() }, size)
         return db.runTransaction { t ->
             // "nov-2026", or "nov-2026-2" if that campsite already has a November lottery.
             val key = generateSequence(1) { it + 1 }.take(50)
@@ -374,15 +375,17 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
     override suspend fun updateLottery(updated: Lottery, now: Long) {
         val lotRef = lotteryRef(updated.id)
         val siblings = lotteriesOf(Paths.campsiteOf(updated.id)).get().await().documents.map { it.toLottery() }
+        val size = campsites.document(Paths.campsiteOf(updated.id)).get().await().takeIf { it.exists() }?.toCampsite()?.maxOccupancy
         db.runTransaction { t ->
             val current = t.get(lotRef).toLottery()
             LotteryEditPolicy.check(current, updated, now)?.let { throw LotteryEditException(it) }
-            StayPeriods.requireApart(current.copy(bookingStartDay = updated.bookingStartDay, bookingEndDay = updated.bookingEndDay), siblings)
+            StayPeriods.requireRoom(current.copy(bookingStartDay = updated.bookingStartDay, bookingEndDay = updated.bookingEndDay, spots = updated.spots), siblings, size)
             t.update(
                 lotRef, mapOf(
                     "opensAt" to updated.registrationStart.toTimestamp(), "closesAt" to updated.registrationEnd.toTimestamp(),
                     "winnerCount" to updated.winnerCount, "waitlistCap" to updated.waitlistCap,
                     "stayFrom" to updated.bookingStartDay?.toIsoDay(), "stayUntil" to updated.bookingEndDay?.toIsoDay(),
+                    "spots" to updated.spots, "name" to updated.name.ifBlank { current.name },
                 ),
             )
         }.await()
@@ -501,26 +504,29 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
     override fun observeInvitesFrom(ownerId: String): Flow<List<LotteryInvite>> =
         invites.whereEqualTo("fromOwnerId", ownerId).listen { docs -> docs.map { it.toInvite() }.sortedByDescending { it.createdAt } }
 
-    override suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long): String? {
+    override suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long, spots: Int): String? {
         val ref = invites.document(inviteId)
-        // The invited campsite's own lotteries, so accepting can't offer nights one of them already offers.
-        val campsiteOf = ref.get().await().getString("campsiteId").orEmpty()
-        val siblings = if (accept && campsiteOf.isNotBlank()) lotteriesOf(campsiteOf).get().await().documents.map { it.toLottery() } else emptyList()
+        val before = ref.get().await().takeIf { it.exists() }?.toInvite() ?: throw LotteryEditException("This invitation no longer exists.")
+        // The lotteries already in its group (closed early or drawn means the invitation is over),
+        // and the invited campsite's own lotteries, so accepting can't over-fill its nights.
+        val group = groupOf(before.groupId)
+        val siblings = if (accept) lotteriesOf(before.campsiteId).get().await().documents.map { it.toLottery() } else emptyList()
         return db.runTransaction { t ->
             val snap = t.get(ref)
             if (!snap.exists()) throw LotteryEditException("This invitation no longer exists.")
             val invite = snap.toInvite()
             if (!accept) {
-                if (invite.toOwnerId != ownerId || invite.status != InviteStatus.PENDING) throw LotteryEditException("This invitation has already been answered.")
+                if (invite.toOwnerId != ownerId || !LotteryInvites.isUnanswered(invite)) throw LotteryEditException("This invitation has already been answered.")
+                if (LotteryInvites.isClosed(invite, group, now)) throw LotteryEditException(LotteryInvites.CLOSED)
                 t.update(ref, mapOf("status" to InviteStatus.DECLINED.word(), "answeredAt" to now.toTimestamp()))
                 t.set(notificationsOf(invite.fromOwnerId).document(), LotteryInvites.answeredNotice(invite, false, now).toMap() + ("inviteId" to inviteId))
                 return@runTransaction null
             }
             val site = t.get(campsites.document(invite.campsiteId)).takeIf { it.exists() }?.toCampsite()
-            LotteryInvites.checkAccept(invite, ownerId, site, now)?.let { throw LotteryEditException(it) }
+            LotteryInvites.checkAccept(invite, ownerId, site, now, group)?.let { throw LotteryEditException(it) }
             // Same naming as createLottery: "nov-2026", or "nov-2026-2" if that campsite already has one.
-            val lottery = LotteryInvites.lotteryFor(invite)
-            StayPeriods.requireApart(lottery, siblings)
+            val lottery = LotteryInvites.lotteryFor(invite, spots)
+            StayPeriods.requireRoom(lottery, siblings, site?.maxOccupancy)
             val parent = lotteriesOf(invite.campsiteId)
             val key = generateSequence(1) { it + 1 }.take(50)
                 .map { Ids.lotteryKey(lottery.bookingStartDay, lottery.registrationEnd, it) }
@@ -530,6 +536,29 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
             t.update(ref, mapOf("status" to InviteStatus.ACCEPTED.word(), "lotteryId" to id, "answeredAt" to now.toTimestamp()))
             t.set(notificationsOf(invite.fromOwnerId).document(), LotteryInvites.answeredNotice(invite.copy(lotteryId = id), true, now).toMap() + ("inviteId" to inviteId))
             id
+        }.await()
+    }
+
+    // Every lottery is read and filtered here (no index on groupId), as observeLotteries does.
+    private suspend fun groupOf(groupId: String): List<Lottery> =
+        if (groupId.isBlank()) emptyList() else allLotteries.get().await().documents.map { it.toLottery() }.filter { it.groupId == groupId }
+
+    override suspend fun postponeInvite(inviteId: String, ownerId: String, now: Long) {
+        val ref = invites.document(inviteId)
+        val invite = ref.get().await().takeIf { it.exists() }?.toInvite() ?: throw LotteryEditException("This invitation no longer exists.")
+        if (invite.toOwnerId != ownerId || invite.status != InviteStatus.PENDING) throw LotteryEditException("This invitation has already been answered.")
+        val group = groupOf(invite.groupId)
+        if (LotteryInvites.isClosed(invite, group, now)) throw LotteryEditException(LotteryInvites.CLOSED)
+        ref.update(mapOf("status" to InviteStatus.LATER.word())).await()
+    }
+
+    override suspend fun closeEarly(lotteryId: String, now: Long) {
+        val lotRef = lotteryRef(lotteryId)
+        db.runTransaction { t ->
+            val lot = t.get(lotRef).takeIf { it.exists() }?.toLottery() ?: throw LotteryEditException("This lottery no longer exists.")
+            if (!lot.isRegistrationOpen(now)) throw LotteryEditException(LotteryClosing.NOT_OPEN)
+            // The server's time, so the draw that follows goes by the same clock as the rules.
+            t.update(lotRef, mapOf("closesAt" to FieldValue.serverTimestamp(), "closedAt" to FieldValue.serverTimestamp()))
         }.await()
     }
 

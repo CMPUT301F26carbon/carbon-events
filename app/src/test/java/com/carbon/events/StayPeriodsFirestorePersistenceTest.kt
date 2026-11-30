@@ -1,12 +1,12 @@
 /*
  * StayPeriodsFirestorePersistenceTest.kt (Vaibhav)
  *
- * Purpose: One campsite's lotteries never offering the same nights, on the local Firebase
+ * Purpose: One campsite's lotteries sharing nights within its size, on the local Firebase
  * emulators, never the production project (enabled only when FIRESTORE_EMULATOR and AUTH_EMULATOR
- * are set): a second lottery whose stays overlap the first is refused, one that starts as the
- * first ends is fine, and an edit can't move its stays into the other's.
+ * are set): a second lottery on the same nights is refused when their spots add up to more than
+ * the campsite's 6, accepted when they fit, and an edit can't push it over.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write emulator tests for keeping lottery stay periods apart."
+ * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write emulator tests for lotteries sharing a campsite's nights within its size."
  * Reviewed, edited and run by Team Carbon.
  *
  * Outstanding issues: none known.
@@ -69,25 +69,25 @@ class StayPeriodsFirestorePersistenceTest {
 
     private fun denied(r: Result<*>) = (r.exceptionOrNull() as? FirebaseFirestoreException)?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
 
-    @Test fun aCampsitesLotteries_cantOfferTheSameNights() {
+    @Test fun aCampsitesLotteries_shareNights_onlyWithinItsSize() {
         assumeTrue(System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
         val now = System.currentTimeMillis()
         val today = dayOf(now)
         val owner = Who("Parks Lodge").signUp(Role.OWNER, "dev-owner-$tag")
         val site = call { owner.store.createCampsite(Campsite("", owner.id, "Parks Lodge", "Bow River $tag", "Banff, AB", maxOccupancy = 6, createdAt = now)) }
-        fun lottery(from: Long, until: Long) = Lottery("", site, "Bow River $tag", owner.id, now - 1_000, now + 86_400_000L, 2, bookingStartDay = from, bookingEndDay = until)
-        val first = attempt { owner.store.createLottery(lottery(today + 10, today + 20)) }
+        fun lottery(from: Long, until: Long, spots: Int) = Lottery("", site, "Bow River $tag", owner.id, now - 1_000, now + 86_400_000L, 2, bookingStartDay = from, bookingEndDay = until, spots = spots)
+        val first = attempt { owner.store.createLottery(lottery(today + 10, today + 20, 4)) }
         step("the first lottery is saved", first.isSuccess, first.exceptionOrNull()?.message ?: "")
-        val overlapping = attempt { owner.store.createLottery(lottery(today + 15, today + 25)) }
-        step("a second lottery sharing nights is refused", overlapping.exceptionOrNull() is LotteryEditException, overlapping.exceptionOrNull()?.toString() ?: "allowed!")
-        val after = attempt { owner.store.createLottery(lottery(today + 20, today + 30)) }
-        step("one starting as the first ends is fine", after.isSuccess, after.exceptionOrNull()?.message ?: "")
-        val moved = attempt {
-            val second = owner.store.observeLottery(after.getOrThrow()).first { it != null }!!
-            owner.store.updateLottery(second.copy(bookingStartDay = today + 18), System.currentTimeMillis())
+        val tooMany = attempt { owner.store.createLottery(lottery(today + 15, today + 25, 3)) }
+        step("a second lottery whose spots overfill shared nights is refused", tooMany.exceptionOrNull() is LotteryEditException, tooMany.exceptionOrNull()?.toString() ?: "allowed!")
+        val fits = attempt { owner.store.createLottery(lottery(today + 15, today + 25, 2)) }
+        step("one whose spots fit is saved, on the same nights", fits.isSuccess, fits.exceptionOrNull()?.message ?: "")
+        val grown = attempt {
+            val second = owner.store.observeLottery(fits.getOrThrow()).first { it != null }!!
+            owner.store.updateLottery(second.copy(spots = 3), System.currentTimeMillis())
         }
-        step("an edit can't move its stays into the other lottery's", moved.exceptionOrNull() is LotteryEditException, moved.exceptionOrNull()?.toString() ?: "allowed!")
+        step("an edit can't push the shared nights over the campsite's size", grown.exceptionOrNull() is LotteryEditException, grown.exceptionOrNull()?.toString() ?: "allowed!")
         val saved = call { owner.store.observeLotteriesForCampsite(site).first { it.size == 2 } }
-        step("only the two lotteries that don't overlap are saved", saved.map { it.bookingStartDay }.toSet() == setOf(today + 10, today + 20))
+        step("both lotteries that fit are saved, with their spots", saved.map { it.spots }.toSet() == setOf(4, 2))
     }
 }
