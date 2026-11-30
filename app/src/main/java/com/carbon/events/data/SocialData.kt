@@ -47,6 +47,9 @@ object RatingPolicy {
         return (Math.round(sum / n * 10) / 10.0) to n
     }
 
+    /** Whether a rating can be sent: both the [stars] and a written [review] are required. */
+    fun isComplete(stars: Int, review: String): Boolean = stars in 1..5 && review.isNotBlank()
+
     /** Whether [entry] lets its entrant rate the campsite: they won and booked nights. */
     fun canRate(entry: WaitlistEntry): Boolean = entry.status == EntryStatus.WON && entry.checkInDay != null
 
