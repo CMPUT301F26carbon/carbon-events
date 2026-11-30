@@ -2,10 +2,10 @@
  * AccountScreensTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for the account screens in AccountScreens.kt that no other test
- * covers: signing in with email and password (US 01.09.01) with and without "Remember me"
- * (US 01.09.01), Google sign-in being on hold, creating an account by email as a user or a
- * campsite owner and going straight in, "Trust this device" and "Not now", declining the terms,
- * and an email that is already used.
+ * covers: signing in with email and password (US 01.09.01), then trusting the phone or not, no
+ * Google or forgot-password options, creating an account by email as a user or a campsite owner
+ * and going straight in, "Trust this device" and "Not now", declining the terms, and an email
+ * that is already used.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
  * UI (intent) tests for every part of the account screens that isn't tested yet." Reviewed, edited
@@ -96,12 +96,11 @@ class AccountScreensTest {
     private fun trustedFor(): String? = store.snapshot.devices[phone]?.userId
     private fun adam() = store.snapshot.profiles.values.single { it.email == adamEmail }
 
-    private fun signIn(email: String, pw: String, remember: Boolean = true) {
+    private fun signIn(email: String, pw: String) {
         tap("welcome_sign_in")
         waitFor("sign_in")
         field("sign_in_email").performTextInput(email)
         field("sign_in_password").performTextInput(pw)
-        if (!remember) tap("sign_in_remember")
         tap("sign_in_submit")
     }
 
@@ -131,7 +130,21 @@ class AccountScreensTest {
         waitFor("sign_in")
         compose.onNodeWithTag("sign_in_email").assertExists()
         compose.onNodeWithTag("sign_in_password").assertExists()
-        compose.onNodeWithTag("sign_in_remember").assertExists()
+        compose.onNodeWithTag("sign_in_switch").assertExists()
+        compose.onNodeWithTag("sign_in_remember").assertDoesNotExist()
+        compose.onNodeWithTag("sign_in_forgot").assertDoesNotExist()
+        compose.onNodeWithText("Continue with Google").assertDoesNotExist()
+    }
+
+    @Test fun phoneNumber_switchesTheField() {
+        launch()
+        tap("welcome_sign_in")
+        waitFor("sign_in")
+        tap("sign_in_switch")
+        compose.onNodeWithTag("sign_in_phone").assertExists()
+        compose.onNodeWithTag("sign_in_email").assertDoesNotExist()
+        tap("sign_in_submit")
+        compose.onNodeWithTag("sign_in_error").assertTextEquals("Enter your phone number and password.")
     }
 
     @Test fun aWrongPassword_saysSo_andStaysOnSignIn() {
@@ -150,9 +163,12 @@ class AccountScreensTest {
         compose.onNodeWithTag("sign_in_error").assertTextEquals("Enter your email and password.")
     }
 
-    @Test fun signingIn_withRememberMe_trustsThisPhone_andTheNextLaunchGoesStraightIn() {
+    @Test fun signingIn_thenTrusting_trustsThisPhone_andTheNextLaunchGoesStraightIn() {
         launch()
         signIn(adamEmail, password)
+        waitFor("trust_yes")
+        compose.onNodeWithTag("entrant_area").assertDoesNotExist()
+        tap("trust_yes")
         waitFor("entrant_area")
         assertEquals(adam().id, trustedFor())
         launches++
@@ -160,31 +176,16 @@ class AccountScreensTest {
         compose.onNodeWithTag("welcome").assertDoesNotExist()
     }
 
-    @Test fun signingIn_withoutRememberMe_asksAgainNextLaunch() {
+    @Test fun signingIn_withNotNow_asksAgainNextLaunch() {
         launch()
-        signIn(adamEmail, password, remember = false)
+        signIn(adamEmail, password)
+        waitFor("trust_no")
+        tap("trust_no")
         waitFor("entrant_area")
         assertNull(trustedFor())
         launches++
         waitFor("welcome")
         compose.onNodeWithTag("entrant_area").assertDoesNotExist()
-    }
-
-    @Test fun forgotPassword_isOnHold_andLeavesYouOnSignIn() {
-        launch()
-        tap("welcome_sign_in")
-        waitFor("sign_in")
-        tap("sign_in_forgot")
-        compose.onNodeWithTag("sign_in").assertExists()
-    }
-
-    @Test fun google_isOnHold_andSaysSo() {
-        launch()
-        tap("welcome_sign_in")
-        waitFor("google_button")
-        tap("google_button")
-        waitFor("account_note")
-        compose.onNodeWithText(GOOGLE_ON_HOLD_NOTE).assertExists()
     }
 
     // ---- Creating an account by email ----

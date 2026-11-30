@@ -119,7 +119,7 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
                 if (!profile.isAdmin) SecondaryButton("Edit", onEdit, Modifier.testTag("profile_edit"), icon = R.drawable.ic_edit, size = ButtonSize.SMALL)
             }
             CardDivider()
-            MetaItem(R.drawable.ic_mail, profile.email.ifBlank { "Signed in with this phone" }, iconTint = EventsColors.Primary)
+            MetaItem(R.drawable.ic_mail, profile.email.ifBlank { "No email · signs in with phone number" }, iconTint = EventsColors.Primary)
             if (profile.phone.isNotBlank()) MetaItem(R.drawable.ic_phone, profile.phone, iconTint = EventsColors.Primary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -156,13 +156,12 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
     }
     if (confirmSignOut) ConfirmDialog(
         R.drawable.ic_logout, "Sign out?",
-        if (profile.email.isBlank()) "This profile only lives on this phone. Add an email in Edit profile first, or you won't be able to sign back in."
-        else "You'll need your email and password to sign in on this phone again.",
+        "You'll need your email or phone number and password to sign in on this phone again.",
         "Sign out", onConfirm = { confirmSignOut = false; vm.signOut() }, onDismiss = { confirmSignOut = false },
     )
     if (confirmSignOutAll) ConfirmDialog(
         R.drawable.ic_smartphone, "Log out of all devices?",
-        "Every phone signed in as you, including this one, signs out and stops being trusted. You'll need your email and password to sign in again.",
+        "Every phone signed in as you, including this one, signs out and stops being trusted. You'll need your email or phone number and password to sign in again.",
         "Log out all", onConfirm = { confirmSignOutAll = false; vm.logOutEverywhere() }, onDismiss = { confirmSignOutAll = false }, destructive = true,
     )
     if (confirmDelete) DeleteProfileDialog(profile, vm) { confirmDelete = false }

@@ -1,12 +1,13 @@
 /*
  * PhoneSignInTest.kt (Rayner)
  *
- * Purpose: Compose UI (intent) tests for signing in with the phone itself, no email or
- * password: Welcome > Create an Account > Continue with this phone > Your details > Terms,
- * then opening the app again on the same phone (US 01.09.01).
+ * Purpose: Compose UI (intent) tests for signing up and in with a phone number instead of an
+ * email: Welcome > Create an Account > Continue with phone number > Your details > Terms > Trust
+ * this device, then opening the app again on the same trusted phone (US 01.09.01), and signing
+ * in with the phone number on a phone that isn't trusted yet.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * a UI (intent) test for Continue with this phone followed by opening the app again." Reviewed,
+ * a UI (intent) test for signing up with a phone number followed by opening the app again." Reviewed,
  * edited and run by Team Carbon.
  *
  * Outstanding issues: none known.
@@ -80,40 +81,55 @@ class PhoneSignInTest {
 
     private fun field(tag: String) = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)) or (hasSetTextAction() and hasTestTag(tag)))
 
-    private fun signUpWithThisPhone(name: String) {
+    private fun signUpWithPhoneNumber(name: String, trust: Boolean = true) {
         tap("welcome_create")
-        tap("account_device")
+        tap("account_phone")
         field("details_name").performTextInput(name)
+        field("details_phone").performTextInput("+1 780 555 0142")
+        field("details_password").performTextInput("campfire8")
         field("details_age").performTextInput("24")
         tap("details_continue")
         waitFor("terms_agree")
         tap("terms_agree")
         tap("terms_accept")
+        waitFor("trust_yes")
+        tap(if (trust) "trust_yes" else "trust_no")
         waitFor("explore")
     }
 
-    @Test fun continueWithThisPhone_asksForNoEmailOrPassword() {
+    @Test fun continueWithPhoneNumber_makesThePhoneRequired_andTheEmailOptional() {
         launch()
         tap("welcome_create")
-        tap("account_device")
-        compose.onNodeWithTag("details_name").assertExists()
-        compose.onNodeWithTag("details_password").assertDoesNotExist()
-        compose.onNodeWithTag("details_age").assertExists()
+        tap("account_phone")
+        compose.onNodeWithText("Email (optional)").assertExists()
+        compose.onNodeWithText("Phone").assertExists()
+        compose.onNodeWithText("Phone (optional)").assertDoesNotExist()
+        compose.onNodeWithTag("details_password").assertExists()
     }
 
-    @Test fun continueWithThisPhone_createsTheProfileAndOpensExplore() {
+    @Test fun continueWithEmail_keepsTheSameForm_withThePhoneOptional() {
         launch()
-        signUpWithThisPhone("Maya Chen")
+        tap("welcome_create")
+        tap("account_email")
+        compose.onNodeWithText("Email").assertExists()
+        compose.onNodeWithText("Phone (optional)").assertExists()
+        compose.onNodeWithText("Email (optional)").assertDoesNotExist()
+    }
+
+    @Test fun continueWithPhoneNumber_createsTheProfileAndOpensExplore() {
+        launch()
+        signUpWithPhoneNumber("Maya Chen")
         compose.onNodeWithTag("explore").assertIsDisplayed()
         val profile = store.snapshot.profiles.values.single { it.name == "Maya Chen" }
         assertEquals(Role.ENTRANT, profile.activeRole)
         assertEquals("", profile.email)
-        assertEquals("the phone is trusted without asking", profile.id, store.snapshot.devices.getValue(phone).userId)
+        assertEquals("+1 780 555 0142", profile.phone)
+        assertEquals(profile.id, store.snapshot.devices.getValue(phone).userId)
     }
 
-    @Test fun openingTheAppAgain_onTheSamePhone_goesStraightIn() {
+    @Test fun openingTheAppAgain_onTheSameTrustedPhone_goesStraightIn() {
         launch()
-        signUpWithThisPhone("Maya Chen")
+        signUpWithPhoneNumber("Maya Chen")
         launches++ // close and open the app
         waitFor("explore")
         compose.onNodeWithTag("welcome").assertDoesNotExist()
@@ -122,14 +138,34 @@ class PhoneSignInTest {
         assertEquals("no second profile is made", 1, store.snapshot.profiles.values.count { it.name == "Maya Chen" })
     }
 
-    @Test fun detailsWithoutAName_staysOnYourDetails() {
+    @Test fun signingInWithThePhoneNumber_onAnUntrustedPhone_asksToTrustIt_thenOpensHome() {
+        launch()
+        signUpWithPhoneNumber("Maya Chen", trust = false)
+        auth.signOut()
+        waitFor("welcome")
+        tap("welcome_sign_in")
+        tap("sign_in_switch")
+        field("sign_in_phone").performTextInput("780 555 0142")
+        field("sign_in_password").performTextInput("campfire8")
+        tap("sign_in_submit")
+        waitFor("trust_yes")
+        compose.onNodeWithTag("explore").assertDoesNotExist()
+        tap("trust_yes")
+        waitFor("explore")
+        val maya = store.snapshot.profiles.values.single { it.name == "Maya Chen" }
+        assertEquals(maya.id, store.snapshot.devices.getValue(phone).userId)
+    }
+
+    @Test fun detailsWithoutAPhoneNumber_staysOnYourDetails() {
         launch()
         tap("welcome_create")
-        tap("account_device")
+        tap("account_phone")
+        field("details_name").performTextInput("Maya Chen")
+        field("details_password").performTextInput("campfire8")
         field("details_age").performTextInput("24")
         tap("details_continue")
+        compose.onNodeWithText("Phone number is required").assertExists()
         compose.onNodeWithTag("terms_agree").assertDoesNotExist()
-        assertTrue(store.snapshot.profiles.values.none { it.age == 24 })
     }
 
     private companion object { const val NOW = 1_792_162_800_000L }

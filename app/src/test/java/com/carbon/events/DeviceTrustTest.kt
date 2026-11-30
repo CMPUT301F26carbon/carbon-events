@@ -49,12 +49,14 @@ class DeviceTrustTest {
 
     private fun <T : ViewModel> track(vm: T): T = vm.also { models.put(System.identityHashCode(vm).toString(), vm) }
 
-    /** Welcome > Continue with this phone > Your details > Terms. */
+    private var phones = 0
+
+    /** Welcome > Continue with phone number > Your details > Terms > Yes, trust this device. */
     private fun phoneOnlySignUp(name: String): AccountViewModel {
         val vm = track(AccountViewModel(container, null))
-        vm.useThisPhone()
-        vm.onName(name); vm.onAge("30"); vm.submitDetails()
-        vm.onAgreed(true); vm.acceptTerms()
+        vm.usePhone()
+        vm.onName(name); vm.onPhone("+1 780 555 01${10 + phones++}"); vm.onPassword("campfire8"); vm.onAge("30"); vm.submitDetails()
+        vm.onAgreed(true); vm.acceptTerms(); vm.chooseTrust(true)
         return vm
     }
 
@@ -70,7 +72,7 @@ class DeviceTrustTest {
     private fun profile(name: String) = store.snapshot.profiles.values.first { it.name == name }
     private suspend fun phoneBelongsTo() = store.observeUserIdForDevice("phone").first()
 
-    @Test fun phoneOnlySignUp_trustsThisPhoneWithoutAsking() = runTest(dispatcher) {
+    @Test fun phoneNumberSignUp_trustingThisPhone_linksIt() = runTest(dispatcher) {
         val vm = phoneOnlySignUp("Maya Chen")
         assertNull(vm.state.value.message)
         assertEquals(profile("Maya Chen").id, phoneBelongsTo())
@@ -110,15 +112,18 @@ class DeviceTrustTest {
         assertEquals(profile("Maya Chen").id, phoneBelongsTo())
     }
 
-    @Test fun signInWithRememberMe_onAPhoneSomeoneElseTrusted_takesThePhoneOver() = runTest(dispatcher) {
+    @Test fun signInThenTrust_onAPhoneSomeoneElseTrusted_takesThePhoneOver() = runTest(dispatcher) {
         emailSignUp("Parks Lodge", "hello@parkslodge.ca", Role.OWNER, trust = false)
         auth.signOut()
         phoneOnlySignUp("Maya Chen")
         auth.signOut()
         val vm = track(AccountViewModel(container, null))
         vm.go(AccountStep.SIGN_IN)
-        vm.onEmail("hello@parkslodge.ca"); vm.onPassword("campfire8"); vm.onRemember(true); vm.signIn()
+        vm.onEmail("hello@parkslodge.ca"); vm.onPassword("campfire8"); vm.signIn()
         assertNull(vm.state.value.message)
+        assertEquals(profile("Parks Lodge").id, SignInTrust.askFor)
+        SignInTrust.askFor = null
+        store.trustDevice(TrustedDevice("phone", profile("Parks Lodge").id, "Pixel 8", 3L))
         assertEquals(profile("Parks Lodge").id, phoneBelongsTo())
         assertEquals(1, store.snapshot.devices.size)
     }

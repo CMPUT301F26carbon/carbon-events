@@ -143,6 +143,11 @@ fun EventsApp(
                     BlockedScreen(profile, onSignOut = profileVm::signOut)
                     return@Crossfade
                 }
+                // Just signed in on a phone that isn't trusted yet: ask before opening Home.
+                when (SignInTrust.askFor) {
+                    ASK_PENDING -> { splash(); return@Crossfade }
+                    profile.id -> { SignInTrustScreen(container, profile); return@Crossfade }
+                }
                 // From here on the app acts as the person, whichever of their phones this is.
                 val session = AppSession(container.forUser(profile.id), profileVm, profile, deepLinkCampsiteId, onDeepLinkConsumed)
                 CompositionLocalProvider(LocalAppSession provides session) {

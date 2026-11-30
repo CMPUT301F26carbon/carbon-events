@@ -125,7 +125,7 @@ class TrustedPhoneSessionTest {
         storeWith("pixel", "tablet")
         val pixel = Phone("pixel").open(this)
         val tablet = Phone("tablet").open(this)
-        // A laptop emulator signed in without "Remember me": open, but not trusted.
+        // A laptop emulator signed in with "Not now": open, but not trusted.
         val laptop = Phone("laptop", signedIn = false).open(this)
         laptop.auth.signUp(adam.email, "campfire8")
         assertTrue(laptop.signedIn)
@@ -219,12 +219,12 @@ class TrustedPhoneSessionTest {
         assertEquals(Role.ENTRANT, ready!!.profile.activeRole)
     }
 
-    @Test fun finishingPhoneOnlySignUp_goesStraightIn() = runTest(dispatcher) {
+    @Test fun finishingPhoneNumberSignUp_goesStraightIn() = runTest(dispatcher) {
         store = InMemoryEventsStore()
         val phone = Phone("pixel", signedIn = false).open(this)
         val vm = track(AccountViewModel(phone.container, null))
-        vm.useThisPhone(); vm.onName("Maya Chen"); vm.onAge("30"); vm.submitDetails()
-        vm.onAgreed(true); vm.acceptTerms()
+        vm.usePhone(); vm.onName("Maya Chen"); vm.onPhone("+1 780 555 0142"); vm.onPassword("campfire8"); vm.onAge("30"); vm.submitDetails()
+        vm.onAgreed(true); vm.acceptTerms(); vm.chooseTrust(true)
         assertTrue(phone.signedIn)
     }
 }

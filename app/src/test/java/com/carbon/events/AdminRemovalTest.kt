@@ -107,12 +107,12 @@ class AdminRemovalTest {
         assertTrue(found.blocked && found.removed)
     }
 
-    @Test fun phoneOnlySignUp_onARemovedPersonsPhone_isRefused() = runTest(dispatcher) {
+    @Test fun phoneNumberSignUp_onARemovedPersonsPhone_isRefused() = runTest(dispatcher) {
         removeMaya()
         val auth = InMemoryAuth(null)
         val vm = track(AccountViewModel(AppContainer.inMemory("maya-phone", FixedClock(now), store, auth), null))
-        vm.useThisPhone()
-        vm.onName("Maya C"); vm.onAge("30"); vm.submitDetails()
+        vm.usePhone()
+        vm.onName("Maya C"); vm.onPhone("+1 780 555 0199"); vm.onPassword("campfire8"); vm.onAge("30"); vm.submitDetails()
         assertEquals(PHONE_REMOVED_MESSAGE, vm.state.value.message)
         assertNotEquals(AccountStep.TERMS, vm.state.value.step)
         assertNull(auth.observeAccount().first())
@@ -133,9 +133,9 @@ class AdminRemovalTest {
     @Test fun signUpOnAnyOtherPhone_stillWorks() = runTest(dispatcher) {
         removeMaya()
         val vm = track(AccountViewModel(AppContainer.inMemory("fresh-phone", FixedClock(now), store, InMemoryAuth(null)), null))
-        vm.useThisPhone()
-        vm.onName("Jordan Lee"); vm.onAge("30"); vm.submitDetails()
-        vm.onAgreed(true); vm.acceptTerms()
+        vm.usePhone()
+        vm.onName("Jordan Lee"); vm.onPhone("+1 780 555 0177"); vm.onPassword("campfire8"); vm.onAge("30"); vm.submitDetails()
+        vm.onAgreed(true); vm.acceptTerms(); vm.chooseTrust(true)
         assertNull(vm.state.value.message)
         assertTrue(store.snapshot.profiles.values.any { it.name == "Jordan Lee" })
     }

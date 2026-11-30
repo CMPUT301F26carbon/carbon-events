@@ -88,13 +88,15 @@ class RemovedAccountTest {
         waitFor("welcome")
     }
 
-    @Test fun continueWithThisPhone_onTheirPhone_isRefused() {
+    @Test fun signingUpWithAPhoneNumber_onTheirPhone_isRefused() {
         removeMaya()
         launchApp(phone, InMemoryAuth(null))
         waitFor("welcome")
         tap("welcome_create")
-        tap("account_device")
+        tap("account_phone")
         field("details_name").performTextInput("Maya C")
+        field("details_phone").performTextInput("+1 780 555 0199")
+        field("details_password").performTextInput("campfire8")
         field("details_age").performTextInput("30")
         tap("details_continue")
         compose.waitUntil(10_000) {
@@ -109,8 +111,10 @@ class RemovedAccountTest {
         launchApp("someone-elses-phone", InMemoryAuth(null))
         waitFor("welcome")
         tap("welcome_create")
-        tap("account_device")
+        tap("account_phone")
         field("details_name").performTextInput("Jordan Lee")
+        field("details_phone").performTextInput("+1 780 555 0177")
+        field("details_password").performTextInput("campfire8")
         field("details_age").performTextInput("30")
         tap("details_continue")
         waitFor("terms_agree")
