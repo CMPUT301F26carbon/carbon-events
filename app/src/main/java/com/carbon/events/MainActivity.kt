@@ -66,8 +66,7 @@ class MainActivity : ComponentActivity() {
     // Our Figma colours and fonts around the whole app.
     @Composable
     private fun AppTheme(content: @Composable () -> Unit) {
-        // On a tablet the screens stay phone-width and centred instead of stretching edge to edge.
-        EventsTheme { ReadableWidth(content) }
+        EventsTheme(content = content)
     }
 
     // Splash while the profile loads.
