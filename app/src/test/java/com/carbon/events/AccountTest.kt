@@ -180,6 +180,21 @@ class AccountTest {
         assertEquals(AccountStep.WELCOME, vm.step())
     }
 
+    @Test fun signIn_doesntReadThePhoneRecordBeforeSigningIn() = runTest(dispatcher) {
+        val acc = auth.signUp("admin@example.com", "campfire8"); auth.signOut()
+        store.saveProfile(UserProfile("admin", "Admin", "admin@example.com", authUid = acc.uid, createdAt = TestData.NOW))
+        val strict = object : ProfileRepository by store {
+            override suspend fun isPhoneBlocked(deviceId: String): Boolean =
+                if (auth.observeAccount().first() == null) throw IllegalStateException("PERMISSION_DENIED") else store.isPhoneBlocked(deviceId)
+        }
+        val c = AppContainer("pixel", "Pixel 8", strict, store, store, store, FixedClock(TestData.NOW), usingServer = false, auth = auth, social = store)
+        val vm = AccountViewModel(c, null).also { models.put("strict", it) }
+        vm.onEmail("admin@example.com"); vm.onPassword("campfire8")
+        vm.signIn()
+        assertNull(vm.state.value.message)
+        assertEquals("admin", SignInTrust.askFor)
+    }
+
     @Test fun signIn_withNothingTyped_asksForBoth() {
         val vm = vm()
         vm.go(AccountStep.SIGN_IN)
