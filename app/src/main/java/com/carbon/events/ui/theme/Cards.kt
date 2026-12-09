@@ -226,7 +226,11 @@ fun RatingLine(rating: Double, count: Int, countLabel: String = "($count)") {
  * name SemiBold 14, location and "Max N" with rating, chevron. Summary for US 01.01.04.
  */
 @Composable
-fun CampsiteListCard(campsite: Campsite, onClick: () -> Unit, modifier: Modifier = Modifier, thumb: Dp = 84.dp, distance: String? = null, status: (@Composable () -> Unit)? = null) {
+fun CampsiteListCard(
+    campsite: Campsite, onClick: () -> Unit, modifier: Modifier = Modifier, thumb: Dp = 84.dp, distance: String? = null,
+    title: String = campsite.name, place: String = campsite.location,
+    below: (@Composable () -> Unit)? = null, status: (@Composable () -> Unit)? = null,
+) {
     DuskCard(
         modifier.fillMaxWidth().testTag("campsite_card_${campsite.id}"),
         onClick = onClick,
@@ -235,8 +239,8 @@ fun CampsiteListCard(campsite: Campsite, onClick: () -> Unit, modifier: Modifier
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (thumb < 80.dp) 12.dp else 14.dp)) {
             Box(Modifier.size(thumb).clip(EventsShapes.Medium)) { CampsiteImage(campsite.id, campsite.imageBase64) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(campsite.name, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                MetaItem(R.drawable.ic_location, campsite.location)
+                Text(title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                MetaItem(R.drawable.ic_location, place)
                 if (status != null) {
                     status()
                 } else {
@@ -251,6 +255,7 @@ fun CampsiteListCard(campsite: Campsite, onClick: () -> Unit, modifier: Modifier
             }
             EventsIcon(R.drawable.ic_chevron_right, tint = EventsColors.TextSecondary, size = 20.dp)
         }
+        below?.invoke()
     }
 }
 
