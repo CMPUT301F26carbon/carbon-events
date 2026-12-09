@@ -74,6 +74,7 @@ fun vibeIcon(tag: String): Int = when {
  *
  * @param onSearch opens Search, optionally pre-filled with a vibe tag.
  * @param onOpen opens a campsite's details.
+ * @param onLottery opens a lottery's page, from a featured lottery card or its View button.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -85,6 +86,7 @@ fun ExploreScreen(
     onNotifications: () -> Unit,
     onProfile: () -> Unit,
     onFilters: () -> Unit = {},
+    onLottery: (String) -> Unit = {},
 ) {
     val vm = containerViewModel(container) { ExploreViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -153,7 +155,7 @@ fun ExploreScreen(
                         val f = featured[page]
                         val offset = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
                         FeaturedLotteryCard(
-                            f.campsite, f.lottery!!, state.now, { onOpen(f.campsite.id) },
+                            f.campsite, f.lottery!!, state.now, { onLottery(f.lottery.id) },
                             Modifier.graphicsLayer {
                                 val scale = 1f - 0.14f * offset
                                 scaleX = scale; scaleY = scale; alpha = 1f - 0.45f * offset

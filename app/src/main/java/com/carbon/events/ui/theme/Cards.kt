@@ -11,6 +11,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -262,7 +263,8 @@ fun CampsiteListCard(
 /** Featured lottery card from the Explore carousel: 290x282, radius 24, scene art, info panel. */
 @Composable
 fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick: () -> Unit, modifier: Modifier = Modifier, distance: String? = null) {
-    Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).testTag("featured_${campsite.id}")) {
+    // The whole card opens the lottery, and so does its View button.
+    Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).clickable(role = Role.Button, onClick = onClick).testTag("featured_${campsite.id}")) {
         CampsiteImage(campsite.id, campsite.imageBase64, Modifier.fillMaxSize())
         LotteryStatusTag(lottery, now, Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp), openTone = TagTone.SOLID)
         if (distance != null) Row(
@@ -293,7 +295,7 @@ fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick
                     MetaItem(R.drawable.ic_group, "Up to ${campsite.maxOccupancy}", EventsColors.TextSoft, iconTint = EventsColors.Coral)
                 }
             }
-            PrimaryButton("View", onClick, size = ButtonSize.SMALL)
+            PrimaryButton("View", onClick, Modifier.testTag("featured_view_${campsite.id}"), size = ButtonSize.SMALL)
         }
     }
 }
