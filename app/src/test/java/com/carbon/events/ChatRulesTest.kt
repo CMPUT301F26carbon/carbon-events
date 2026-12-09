@@ -1,8 +1,8 @@
 /*
  * ChatRulesTest.kt (Tausif)
  *
- * Purpose: unit tests for who can send in a campsite conversation: the owner and selected
- * entrants can message, other entrants only read notices. A guest with a reservation messages
+ * Purpose: unit tests for who can send in a campsite conversation: the owner can always message
+ * anyone who joined, a selected entrant can reply, and other entrants can only read. A guest with a reservation messages
  * the owner about it (US 01.14.01), and the owner messages that guest (US 02.12.01).
  *
  * Outstanding issues: none known.
@@ -14,8 +14,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Who can type in a campsite conversation: owners' notices reach everyone who joined, but only a
- * selected (won) entrant and the owner can send messages in that conversation.
+ * Who can type in a campsite conversation: the owner can message anyone who joined, but only a
+ * selected (won) entrant can reply.
  */
 class ChatRulesTest {
     private val chat = Chat(Chat.idFor("two-jack", "adam"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "adam", "Adam")
@@ -37,6 +37,8 @@ class ChatRulesTest {
     @Test fun stillInTheDraw_cannotReply() = assertFalse(ChatRules.canSend(chat, "adam", entry(EntryStatus.WAITING)))
     @Test fun noEntry_cannotReply() = assertFalse(ChatRules.canSend(chat, "adam", null))
     @Test fun owner_canReplyToAWinner() = assertTrue(ChatRules.canSend(chat, "owner-1", entry(EntryStatus.WON)))
-    @Test fun owner_cannotReplyInANoticeOnlyConversation() = assertFalse(ChatRules.canSend(chat, "owner-1", entry(EntryStatus.LOST)))
+    @Test fun owner_canMessageSomeoneNotSelected() = assertTrue(ChatRules.canSend(chat, "owner-1", entry(EntryStatus.LOST)))
+    @Test fun owner_canMessageSomeoneStillInTheDraw() = assertTrue(ChatRules.canSend(chat, "owner-1", entry(EntryStatus.WAITING)))
+    @Test fun owner_canMessageSomeoneWhoGaveTheirSpotBack() = assertTrue(ChatRules.canSend(chat, "owner-1", entry(EntryStatus.DECLINED)))
     @Test fun stranger_cannotSend() = assertFalse(ChatRules.canSend(chat, "someone-else", entry(EntryStatus.WON)))
 }

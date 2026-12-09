@@ -4,7 +4,8 @@
  * Purpose: Compose UI tests for the owner's Lotteries list (OwnerLotteriesScreen in OwnerLotteries.kt):
  * each row is titled with the lottery's name and says which campsite it's for, and the invitations
  * sent for a lottery show inside that lottery's row, named by the campsite invited, instead of in a
- * separate box (US 02.04.08), and lotteries are split into Live Now, Opening Soon and Recently Drawn.
+ * separate box (US 02.04.08), lotteries are split into Live Now, Opening Soon and Recently Drawn, and
+ * on a waiting list the owner can message anyone, selected or not (US 02.12.01).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
  * tests for the owner's lottery list showing lottery names and the invitations sent under each one."
@@ -79,5 +80,19 @@ class OwnerLotteriesListTest {
         val opening = compose.onNodeWithText("Opening Soon · 1").getBoundsInRoot().top
         val past = compose.onNodeWithText("Recently Drawn").getBoundsInRoot().top
         org.junit.Assert.assertTrue("in that order", live < opening && opening < past)
+    }
+
+    @Test fun onTheWaitingList_theOwnerCanMessageSomeoneNotSelected() {
+        val drawn = lot.copy(status = LotteryStatus.DRAWN, drawnAt = now)
+        val store = InMemoryEventsStore(EventsSnapshot(
+            campsites = mapOf("gym" to gym), lotteries = mapOf(drawn.id to drawn),
+            entries = listOf(
+                WaitlistEntry(drawn.id, "wren", "Wren Won", now - TestData.DAY, EntryStatus.WON),
+                WaitlistEntry(drawn.id, "lee", "Lee Lost", now - TestData.DAY, EntryStatus.LOST),
+            ),
+        ))
+        compose.setContent { EventsTheme { WaitlistScreen(AppContainer.inMemory("owner-1", FixedClock(now), store), drawn.id, onBack = {}) } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Lee Lost", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Message Lee Lost", useUnmergedTree = true).assertExists()
     }
 }

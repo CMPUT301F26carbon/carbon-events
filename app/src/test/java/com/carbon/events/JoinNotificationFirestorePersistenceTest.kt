@@ -4,7 +4,8 @@
  * Purpose: Joining a lottery's waiting list against the security rules on the local Firebase
  * emulators, never the production project (enabled only when FIRESTORE_EMULATOR and AUTH_EMULATOR
  * are set): the entrant's phone files the "You joined" notice in their notifications, and can't
- * file one for a waiting list they aren't on or in someone else's notifications (US 01.02.01).
+ * file one for a waiting list they aren't on or in someone else's notifications (US 01.02.01), and
+ * opening the notifications marks it read, which takes it off the bell's count.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 1, 2026). Prompt: "Write
  * tests for the notification sent when someone joins a lottery." Reviewed, edited and run by Team Carbon.
@@ -101,5 +102,19 @@ class JoinNotificationFirestorePersistenceTest {
         call { maya.store.joinWaitlist(lotId, maya.id, maya.name, System.currentTimeMillis()) }
         val toOther = attempt { maya.db.collection("users").document(liam.id).collection("notifications").add(fake.toMap()).await() }
         step("an entrant can't file one in someone else's notifications", denied(toOther), toOther.exceptionOrNull()?.message ?: "allowed!")
+    }
+
+    @Test fun readingTheNotice_marksItRead_soTheBellCountDrops() {
+        assumeTrue(System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
+        val owner = Who("Parks Lodge").signUp(Role.OWNER, "dev-owner3-$tag")
+        val (_, lotId) = openLottery(owner)
+        val maya = Who("Maya Chen").signUp(device = "dev-maya3-$tag")
+        call { maya.store.joinWaitlist(lotId, maya.id, maya.name, System.currentTimeMillis()) }
+        val before = call { maya.store.observeNotifications(maya.id).first { l -> l.any { it.type == NotificationType.JOINED } } }
+        step("one unread on the bell", bellBadge(buildInbox(maya.id, emptyList(), before)) == "1")
+        val read = attempt { maya.store.markAllRead(maya.id) }
+        step("marking read is allowed", read.isSuccess, read.exceptionOrNull()?.message ?: "")
+        val after = call { maya.store.observeNotifications(maya.id).first { l -> l.none { !it.read } } }
+        step("nothing left on the bell", bellBadge(buildInbox(maya.id, emptyList(), after)) == null)
     }
 }
