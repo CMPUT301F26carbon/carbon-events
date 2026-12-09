@@ -2,7 +2,7 @@
  * CardsTest.kt (Aditya)
  *
  * Purpose: Compose UI tests for Cards.kt: tags, chips, empty states, the lottery status tag and the
- * campsite card.
+ * campsite card, and the Explore lottery card showing the lottery's name.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for the cards and tags in Cards.kt."
  * Reviewed, edited and run by Team Carbon.
@@ -76,5 +76,18 @@ class CardsTest {
         compose.setContent { EventsTheme { RatingLine(4.8, 126) } }
         compose.onNodeWithText("4.8", substring = true).assertExists()
         compose.onNodeWithText("(126)", substring = true).assertExists()
+    }
+
+    @Test fun featuredLottery_showsTheLotterysName_withTheCampsiteUnderIt() {
+        val site = TestData.campsite()
+        compose.setContent { EventsTheme { FeaturedLotteryCard(site, TestData.lottery().copy(name = "Asss"), TestData.NOW, {}) } }
+        compose.onNodeWithTag("featured_title_${site.id}", useUnmergedTree = true).assertTextEquals("Asss")
+        compose.onNodeWithText("${site.name} · ${site.location}", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun featuredLottery_withoutAName_showsTheCampsite() {
+        val site = TestData.campsite()
+        compose.setContent { EventsTheme { FeaturedLotteryCard(site, TestData.lottery().copy(name = ""), TestData.NOW, {}) } }
+        compose.onNodeWithTag("featured_title_${site.id}", useUnmergedTree = true).assertTextEquals(site.name)
     }
 }
