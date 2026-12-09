@@ -89,10 +89,11 @@ interface AuthRepository {
     suspend fun signInWithDevice(): AuthAccount
 
     /**
-     * Starts changing the sign-in email (US 01.07.03): emails a confirmation link to [newEmail];
-     * the change applies once it's opened. Does nothing for phone-only accounts.
+     * Changes the sign-in email to [newEmail] straight away (US 01.07.03). Only if the Firebase
+     * project refuses that (its email enumeration protection is on) is a confirmation link emailed
+     * instead, and the change applies once it's opened. Does nothing for phone-only accounts.
      *
-     * @return true if a link was sent, false if there's no sign-in email to change.
+     * @return true if the change waits for a link, false if it's done or there's no sign-in email.
      * @throws AuthException
      */
     suspend fun changeEmail(newEmail: String): Boolean
@@ -160,12 +161,19 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
     /** Sign-in emails waiting for their link to be opened, by account. */
     private val pendingEmails = mutableMapOf<String, String>()
 
+    /** Acts like a Firebase project with email enumeration protection on: a new email needs its link opened (tests). */
+    var emailChangeNeedsLink = false
+
     override suspend fun changeEmail(newEmail: String): Boolean {
         val now = current.value ?: return false
         val account = accounts.values.firstOrNull { it.uid == now.uid } ?: return false
         val key = newEmail.trim().lowercase()
         if (key == account.email || PhoneLogin.isPhoneLogin(account.email)) return false
         if (key in accounts) throw AuthException(AuthError.EMAIL_TAKEN)
+        if (!emailChangeNeedsLink) {
+            moveLogin(now, account, key, verified = false)
+            return false
+        }
         pendingEmails[account.uid] = key
         return true
     }
@@ -175,9 +183,13 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
         val now = current.value ?: return
         val newEmail = pendingEmails.remove(now.uid) ?: return
         val account = accounts.values.firstOrNull { it.uid == now.uid } ?: return
+        moveLogin(now, account, newEmail, verified = true)
+    }
+
+    private fun moveLogin(now: AuthAccount, account: Account, newEmail: String, verified: Boolean) {
         accounts.remove(account.email)
-        accounts[newEmail] = account.copy(email = newEmail, verified = true)
-        current.value = now.copy(email = newEmail, emailVerified = true)
+        accounts[newEmail] = account.copy(email = newEmail, verified = verified)
+        current.value = now.copy(email = newEmail, emailVerified = verified)
     }
 
     override suspend fun signUp(email: String, password: String): AuthAccount {
@@ -270,8 +282,19 @@ class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
     override suspend fun changeEmail(newEmail: String): Boolean {
         val user = auth.currentUser ?: return false
         if (user.isAnonymous || user.email.isNullOrBlank() || PhoneLogin.isPhoneLogin(user.email) || user.email.equals(newEmail.trim(), ignoreCase = true)) return false
-        mapped { user.verifyBeforeUpdateEmail(newEmail.trim()).await() }
-        return true
+        val email = newEmail.trim()
+        return mapped {
+            try {
+                @Suppress("DEPRECATION")
+                user.updateEmail(email).await()
+                false
+            } catch (e: com.google.firebase.auth.FirebaseAuthException) {
+                // Projects with email enumeration protection on only allow the change through a link.
+                if (e.errorCode != "ERROR_OPERATION_NOT_ALLOWED") throw e
+                user.verifyBeforeUpdateEmail(email).await()
+                true
+            }
+        }
     }
 
     override suspend fun signIn(email: String, password: String): AuthAccount =
