@@ -310,8 +310,10 @@ service cloud.firestore {
             || (isMe(userId) && resource.data.status == 'won' && data().status in ['declined', 'cancelled']
                 && changed().hasOnly(['status', 'endedAt']))
           );
-          // Leave while registration is open; owners and admins can remove anyone.
-          allow delete: if (isMe(userId) && request.time < lottery().closesAt) || isMe(ownerOf(campsiteId)) || isAdmin();
+          // Leave while registration is open, or later when deleting your profile (a waiting or
+          // lost entry, so no draw picks you); owners and admins can remove anyone.
+          allow delete: if (isMe(userId) && (request.time < lottery().closesAt || resource.data.status in ['waiting', 'lost']))
+            || isMe(ownerOf(campsiteId)) || isAdmin();
         }
 
         match /announcements/{announcementId} {
