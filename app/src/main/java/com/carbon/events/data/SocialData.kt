@@ -159,12 +159,12 @@ object ChatPhotos {
  */
 object ChatRules {
     /**
-     * Everyone who joined sees the owner's notices, but only a selected (won) entrant, and the
-     * owner talking to that winner, can send messages. [entry] is the entrant's entry in the lottery.
+     * The owner can message anyone who joined their lottery, selected or not; the entrant can only
+     * reply once selected (won). [entry] is the entrant's entry in the lottery.
      */
     fun canSend(chat: Chat, userId: String, entry: WaitlistEntry?): Boolean {
-        val won = entry != null && entry.entrantId == chat.entrantId && entry.status == EntryStatus.WON
-        return (userId == chat.entrantId || userId == chat.ownerId) && won
+        if (userId == chat.ownerId) return true
+        return userId == chat.entrantId && entry != null && entry.entrantId == chat.entrantId && entry.status == EntryStatus.WON
     }
 
     /**
