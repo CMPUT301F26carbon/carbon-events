@@ -86,8 +86,8 @@ class InMemoryEventsStoreTest {
         assertEquals(2, entries.count { it.status == EntryStatus.WON })
         assertEquals(1, entries.count { it.status == EntryStatus.LOST })
         assertEquals(LotteryStatus.DRAWN, s.observeLottery("lot-1").first()?.status)
-        assertEquals(3, s.snapshot.notifications.size)
-        assertEquals(1, s.observeNotifications("a").first().size)
+        assertEquals(3, s.snapshot.notifications.count { it.type != NotificationType.JOINED })
+        assertEquals(1, s.observeNotifications("a").first().count { it.type != NotificationType.JOINED })
     }
 
     @Test
