@@ -37,11 +37,12 @@ object LotteryGroups {
 
     /**
      * Joins [lottery]'s waiting list and those of the campsites published with it. The one the
-     * entrant asked for must succeed; a sibling that is full or closed is skipped.
+     * entrant asked for must succeed; a sibling that is full or closed is skipped. Only the one
+     * asked for sends the "You joined" notification, so a lottery over several campsites sends one.
      */
     suspend fun joinAll(repo: LotteryRepository, lottery: Lottery, entrantId: String, entrantName: String, now: Long) {
         repo.joinWaitlist(lottery.id, entrantId, entrantName, now)
-        others(repo, lottery).forEach { runCatching { repo.joinWaitlist(it.id, entrantId, entrantName, now) } }
+        others(repo, lottery).forEach { runCatching { repo.joinWaitlist(it.id, entrantId, entrantName, now, notify = false) } }
     }
 
     /** Leaves [lottery]'s waiting list and those of the campsites published with it. */
