@@ -129,9 +129,12 @@ class AppNavigationTest {
 
     @Test fun admin_browsesAndConfirmsCampsiteRemoval() {
         launch(Role.ADMIN)
-        compose.onNodeWithTag("campsite_card_two-jack").performClick()
+        compose.onNodeWithTag("campsite_card_two-jack").performScrollTo().performClick()
+        // The campsite loads before its Remove button shows.
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("admin_remove").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("admin_remove").performClick()
         compose.onNodeWithText("Remove").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("removed_banner").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("removed_banner").assertIsDisplayed()
         assertFalse(store.snapshot.campsites.containsKey("two-jack"))
     }
