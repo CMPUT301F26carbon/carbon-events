@@ -2,7 +2,8 @@
  * BookingRulesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for BookingRules.kt: overlapping stays and booked nights, editing a
- * published lottery (US 02.04.06), and one campsite's lotteries never offering the same night.
+ * published lottery (US 02.04.06), and one campsite's lotteries never offering the same night,
+ * including refusing a lottery that doesn't fit (requireRoom).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of BookingRules.kt that isn't tested yet."
  * Reviewed, edited and run by Team Carbon.
@@ -136,5 +137,22 @@ class BookingRulesTest {
         assertEquals(setOf(100L, 101L, 102L, 103L), BookingPolicy.takenNights(others, 1))
         assertEquals(setOf(102L), BookingPolicy.takenNights(others, 2))
         assertEquals(emptySet<Long>(), BookingPolicy.takenNights(others, 3))
+    }
+
+    // ---- Room at a campsite ----
+
+    @Test fun requireRoom_letsALotteryThatFitsThrough() {
+        val lot = TestData.lottery().copy(bookingStartDay = 20_500L, bookingEndDay = 20_505L, spots = 2)
+        val other = TestData.lottery(id = "lot-2").copy(bookingStartDay = 20_503L, bookingEndDay = 20_508L, spots = 2)
+        StayPeriods.requireRoom(lot, listOf(other), 4)
+        StayPeriods.requireRoom(lot, listOf(other), null)
+    }
+
+    @Test fun requireRoom_refusesALotteryThatDoesntFit() {
+        val lot = TestData.lottery().copy(bookingStartDay = 20_500L, bookingEndDay = 20_505L, spots = 2)
+        val other = TestData.lottery(id = "lot-2").copy(bookingStartDay = 20_503L, bookingEndDay = 20_508L, spots = 2)
+        val refused = runCatching { StayPeriods.requireRoom(lot, listOf(other), 3) }.exceptionOrNull()
+        assertTrue(refused is LotteryEditException)
+        assertTrue(refused!!.message!!.contains("at most 1"))
     }
 }
