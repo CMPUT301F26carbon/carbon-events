@@ -213,7 +213,8 @@ fun EntrantShell(
                     composable(EntrantRoutes.NOTIFICATIONS) {
                         NotificationsScreen(
                             container, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(EntrantRoutes.details(it)) },
-                            onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onManage = { nav.goToTab(EntrantRoutes.PROFILE) },
+                            onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onManage = { nav.tapTab(EntrantRoutes.PROFILE, tabs.map { t -> t.route }.toSet()) },
+                            onLottery = { nav.navigate(EntrantRoutes.lottery(it)) },
                         )
                     }
                     composable(EntrantRoutes.SCAN) {
@@ -231,6 +232,7 @@ fun EntrantShell(
                 }
                 NewMessageBannerHost(container, Modifier.align(Alignment.TopCenter)) { nav.navigate(EntrantRoutes.chat(it)) }
                 OpenTappedChat(container) { nav.navigate(EntrantRoutes.chat(it)) }
+                OpenTappedLottery { nav.navigate(EntrantRoutes.lottery(it)) }
             }
         }
     }

@@ -3,7 +3,7 @@
  *
  * Purpose: Compose tests for Lotteries.kt: My Lotteries shows open entries and results (US 01.03.01, US 01.03.02), a card
  * opens the lottery's page (not the campsite's) with room between a winner's row and its Choose your dates
- * button, and Notifications lists them.
+ * button, and Notifications lists them; tapping a lottery's notice opens that lottery.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
  * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
@@ -68,6 +68,15 @@ class LotteriesTest {
         val tag = compose.onNodeWithText("You won!", substring = true, ignoreCase = true, useUnmergedTree = true).getBoundsInRoot()
         val button = compose.onNodeWithTag("book_lot-drawn").getBoundsInRoot()
         assertTrue("at least 12dp between the row and the button", (button.top - tag.bottom).value >= 12f)
+    }
+
+    @Test fun tappingALotteryNotice_opensThatLottery() {
+        val lotteries = mutableListOf<String>(); val campsites = mutableListOf<String>()
+        compose.setContent { EventsTheme { NotificationsScreen(c, onBack = {}, onOpen = { campsites += it }, onLottery = { lotteries += it }) } }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("notification_LOTTERY_WON")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("notification_LOTTERY_WON").performClick()
+        assertEquals(listOf(drawn.id), lotteries)
+        assertTrue(campsites.isEmpty())
     }
 
     @Test fun notifications_listTheWin() {

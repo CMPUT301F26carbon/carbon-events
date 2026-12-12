@@ -4,8 +4,8 @@
  * Purpose: Unit tests for how a phone notification looks (US 01.03.01, US 01.03.02): the Events
  * logo in the status bar, and the logo on the right with a small picture in its bottom-right
  * corner that says who it's from (a speech bubble for messages, a bell for lottery news, a
- * warning sign for a warning from the Events team); tapping one opens the chat or campsite it's
- * about; and allowing notifications late, or opening the app after a while, doesn't bring a pile
+ * warning sign for a warning from the Events team); tapping one opens the chat, lottery or
+ * campsite it's about; and allowing notifications late, or opening the app after a while, doesn't bring a pile
  * of old ones at once.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
@@ -172,17 +172,34 @@ class LocalNotifierTest {
     @Test fun whatATapOpens() {
         val chat = AppNotification("${CHAT_NOTICE_PREFIX}two-jack--adam-kent-1792162800000", "adam-kent", NotificationType.MESSAGE, "Message from Priya", "Hi", "", "two-jack", TestData.NOW)
         assertEquals(TapTarget.Chat("two-jack--adam-kent"), tapTarget(chat))
-        assertEquals(TapTarget.Campsite("two-jack"), tapTarget(note("w", NotificationType.LOTTERY_WON)))
+        assertEquals(TapTarget.Lottery("lot-1"), tapTarget(note("w", NotificationType.LOTTERY_WON)))
+        assertEquals(TapTarget.Lottery("lot-1"), tapTarget(note("j", NotificationType.JOINED)))
+        assertEquals(TapTarget.Campsite("two-jack"), tapTarget(note("c", NotificationType.LOTTERY_WON).copy(lotteryId = "")))
         assertEquals(TapTarget.App, tapTarget(note("x", NotificationType.WARNING)))
-        assertEquals(TapTarget.App, tapTarget(note("y", NotificationType.LOTTERY_LOST).copy(campsiteId = "")))
+        assertEquals(TapTarget.App, tapTarget(note("y", NotificationType.LOTTERY_LOST).copy(lotteryId = "", campsiteId = "")))
     }
 
-    @Test fun tappingALotteryResult_opensItsCampsite() {
+    @Test fun tappingALotteryResult_opensItsLottery() {
         LocalNotifier.showNew(app, listOf(note("won", NotificationType.LOTTERY_WON)), TestData.NOW)
-        val intent = shadowOf(posted().single().contentIntent).savedIntent
-        PromoLinks.handle(intent)
+        NotificationTaps.handle(shadowOf(posted().single().contentIntent).savedIntent)
+        assertEquals("lot-1", NotificationTaps.pendingLottery)
+        NotificationTaps.consumeLottery()
+    }
+
+    @Test fun tappingANoticeWithOnlyACampsite_opensTheCampsite() {
+        LocalNotifier.showNew(app, listOf(note("site", NotificationType.LOTTERY_WON).copy(lotteryId = "")), TestData.NOW)
+        PromoLinks.handle(shadowOf(posted().single().contentIntent).savedIntent)
         assertEquals("two-jack", PromoLinks.pending)
         PromoLinks.consume()
+    }
+
+    @Test fun theTappedLottery_opensOnScreen_once() {
+        NotificationTaps.handle(LocalNotifier.tapIntent(app, TapTarget.Lottery("two-jack/lot-1")))
+        val opened = mutableListOf<String>()
+        compose.setContent { OpenTappedLottery { opened += it } }
+        compose.waitUntil(5_000) { opened.isNotEmpty() }
+        assertEquals(listOf("two-jack/lot-1"), opened)
+        assertNull(NotificationTaps.pendingLottery)
     }
 
     @Test fun tappingAMessage_opensItsChat() {
@@ -193,10 +210,10 @@ class LocalNotifierTest {
     }
 
     @Test fun eachNotification_opensItsOwnThing() {
-        LocalNotifier.showNew(app, listOf(note("a", NotificationType.LOTTERY_WON), note("b", NotificationType.LOTTERY_WON).copy(campsiteId = "lake-louise")), TestData.NOW)
-        val opened = posted().map { PromoLinks.handle(shadowOf(it.contentIntent).savedIntent); PromoLinks.pending }.toSet()
-        PromoLinks.consume()
-        assertEquals(setOf("two-jack", "lake-louise"), opened)
+        LocalNotifier.showNew(app, listOf(note("a", NotificationType.LOTTERY_WON), note("b", NotificationType.LOTTERY_WON).copy(lotteryId = "lot-2")), TestData.NOW)
+        val opened = posted().map { NotificationTaps.handle(shadowOf(it.contentIntent).savedIntent); NotificationTaps.pendingLottery }.toSet()
+        NotificationTaps.consumeLottery()
+        assertEquals(setOf("lot-1", "lot-2"), opened)
     }
 
     @Test fun theTappedChat_opensOnScreen_forSomeoneInIt() {

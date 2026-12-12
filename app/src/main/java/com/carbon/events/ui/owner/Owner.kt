@@ -181,7 +181,7 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                         val myLotteries by remember { container.lotteries.observeLotteriesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
                         NotificationsScreen(
                             container, onBack = { nav.popBackStack() }, onOpen = { nav.goToTab(OwnerRoutes.LOTTERIES) },
-                            onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) }, onManage = { nav.goToTab(OwnerRoutes.PROFILE) },
+                            onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) }, onManage = { nav.tapTab(OwnerRoutes.PROFILE, tabs.map { t -> t.route }.toSet()) },
                             onNotification = { n ->
                                 when (val t = ownerNoticeTarget(n, myCampsites.map { it.id }.toSet(), myLotteries.map { it.id }.toSet())) {
                                     is OwnerNoticeTarget.Lottery -> nav.navigate(OwnerRoutes.waitlist(t.id))
@@ -200,6 +200,8 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                 }
                 NewMessageBannerHost(container, Modifier.align(Alignment.TopCenter)) { nav.navigate(OwnerRoutes.chat(it)) }
                 OpenTappedChat(container) { nav.navigate(OwnerRoutes.chat(it)) }
+                // An owner's lottery notices (shared-lottery invitations and answers) are handled on Lotteries.
+                OpenTappedLottery { nav.tapTab(OwnerRoutes.LOTTERIES, tabs.map { t -> t.route }.toSet()) }
             }
         }
     }

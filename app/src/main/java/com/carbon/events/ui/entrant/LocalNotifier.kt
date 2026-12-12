@@ -105,6 +105,7 @@ object LocalNotifier {
         val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         when (target) {
             is TapTarget.Chat -> intent.putExtra(NotificationTaps.EXTRA_CHAT, target.chatId)
+            is TapTarget.Lottery -> intent.putExtra(NotificationTaps.EXTRA_LOTTERY, target.lotteryId)
             is TapTarget.Campsite -> intent.setAction(Intent.ACTION_VIEW).setData(android.net.Uri.parse(QrCodes.payloadFor(target.campsiteId)))
             TapTarget.App -> Unit
         }
@@ -116,7 +117,9 @@ object LocalNotifier {
 sealed interface TapTarget {
     /** The conversation a message arrived in. */
     data class Chat(val chatId: String) : TapTarget
-    /** The campsite a lottery result, spot, booking change or new lottery is about. */
+    /** The lottery a result, spot, join, booking change or new lottery is about. */
+    data class Lottery(val lotteryId: String) : TapTarget
+    /** The campsite a notice is about, when it names no lottery. */
     data class Campsite(val campsiteId: String) : TapTarget
     /** Just the app (a warning, or anything without a campsite). */
     data object App : TapTarget
@@ -128,6 +131,7 @@ const val CHAT_NOTICE_PREFIX = "chat-"
 /** What tapping [item] should open. */
 fun tapTarget(item: AppNotification): TapTarget = when {
     item.id.startsWith(CHAT_NOTICE_PREFIX) -> TapTarget.Chat(item.id.removePrefix(CHAT_NOTICE_PREFIX).substringBeforeLast('-'))
+    item.type != NotificationType.WARNING && item.lotteryId.isNotBlank() -> TapTarget.Lottery(item.lotteryId)
     item.type != NotificationType.WARNING && item.campsiteId.isNotBlank() && QrCodes.parseCampsiteId(QrCodes.PREFIX + item.campsiteId) != null -> TapTarget.Campsite(item.campsiteId)
     else -> TapTarget.App
 }
@@ -141,13 +145,24 @@ object NotificationTaps {
     var pendingChat by mutableStateOf<String?>(null)
         private set
 
-    /** Remembers the chat from a tapped notification's [intent]. */
+    /** The extra on the tap's intent holding the lottery ID. */
+    const val EXTRA_LOTTERY = "open_lottery"
+
+    /** The lottery waiting to open, or null. */
+    var pendingLottery by mutableStateOf<String?>(null)
+        private set
+
+    /** Remembers the chat or lottery from a tapped notification's [intent]. */
     fun handle(intent: Intent?) {
         intent?.getStringExtra(EXTRA_CHAT)?.takeIf { it.isNotBlank() }?.let { pendingChat = it }
+        intent?.getStringExtra(EXTRA_LOTTERY)?.takeIf { it.isNotBlank() }?.let { pendingLottery = it }
     }
 
     /** Called once the chat has been opened. */
     fun consume() { pendingChat = null }
+
+    /** Called once the lottery has been opened. */
+    fun consumeLottery() { pendingLottery = null }
 }
 
 /** The corner picture's fill: the app's primary colour (EventsColors.Primary). */
@@ -255,5 +270,16 @@ fun OpenTappedChat(container: AppContainer, onOpen: (Chat) -> Unit) {
         val chat = kotlinx.coroutines.withTimeoutOrNull(10_000) { container.social.observeChat(id).first { it != null } }
         NotificationTaps.consume()
         if (chat != null && (chat.ownerId == container.userId || chat.entrantId == container.userId)) onOpen(chat)
+    }
+}
+
+/** Opens the lottery a tapped phone notification is about, once, with [onOpen]. */
+@Composable
+fun OpenTappedLottery(onOpen: (String) -> Unit) {
+    val pending = NotificationTaps.pendingLottery
+    LaunchedEffect(pending) {
+        val id = pending ?: return@LaunchedEffect
+        NotificationTaps.consumeLottery()
+        onOpen(id)
     }
 }
