@@ -204,7 +204,9 @@ fun EntrantShell(
                     composable(EntrantRoutes.BOOK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
                         BookDatesScreen(
                             container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
-                            onBooked = { nav.navigate(EntrantRoutes.BOOKINGS) { popUpTo(EntrantRoutes.LOTTERIES) } },
+                            // Close the booking pages first, then switch tabs properly, so Lotteries isn't left
+                            // holding them (its tab would reopen the booking instead of My Lotteries).
+                            onBooked = { nav.popBackStack(EntrantRoutes.LOTTERIES, inclusive = false); nav.goToTab(EntrantRoutes.BOOKINGS) },
                             onReservation = { lot -> nav.navigate(EntrantRoutes.reservation(lot)) { popUpTo(EntrantRoutes.LOTTERIES) } },
                         )
                     }
