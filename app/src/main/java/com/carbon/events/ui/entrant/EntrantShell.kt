@@ -133,6 +133,7 @@ fun EntrantShell(
                             onNotifications = { nav.navigate(EntrantRoutes.NOTIFICATIONS) },
                             onProfile = { nav.goToTab(EntrantRoutes.PROFILE) },
                             onFilters = { nav.navigate(EntrantRoutes.search(filters = true)) },
+                            onLottery = { nav.navigate(EntrantRoutes.lottery(it)) },
                         )
                     }
                     composable(EntrantRoutes.MAP) { CampsiteMapScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(EntrantRoutes.details(it)) }) }
