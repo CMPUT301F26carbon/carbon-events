@@ -280,10 +280,11 @@ fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(campsite.name, style = EventsType.TitleSmall, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // The lottery's own name, with the campsite under it (older lotteries without a name show the campsite).
+                Text(lottery.title, style = EventsType.TitleSmall, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("featured_title_${campsite.id}"))
                 // Figma: coral meta icons; the guest count never truncates, the location gives way.
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MetaItem(R.drawable.ic_location, campsite.location, EventsColors.TextSoft, Modifier.weight(1f, fill = false), iconTint = EventsColors.Coral)
+                    MetaItem(R.drawable.ic_location, if (lottery.name.isBlank()) campsite.location else "${campsite.name} · ${campsite.location}", EventsColors.TextSoft, Modifier.weight(1f, fill = false), iconTint = EventsColors.Coral)
                     MetaItem(R.drawable.ic_group, "Up to ${campsite.maxOccupancy}", EventsColors.TextSoft, iconTint = EventsColors.Coral)
                 }
             }
