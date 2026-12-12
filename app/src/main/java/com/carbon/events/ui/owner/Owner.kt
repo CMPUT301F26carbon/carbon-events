@@ -202,6 +202,7 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     profilePages(OwnerRoutes.PROFILE, nav, { profile }, profileVm)
                 }
                 NewMessageBannerHost(container, Modifier.align(Alignment.TopCenter)) { nav.navigate(OwnerRoutes.chat(it)) }
+                AskOwnerForNotificationsOnce()
                 OpenTappedChat(container) { nav.navigate(OwnerRoutes.chat(it)) }
                 // An owner's lottery notices (shared-lottery invitations and answers) are handled on Lotteries.
                 OpenTappedLottery { nav.tapTab(OwnerRoutes.LOTTERIES, tabRoutes) }
