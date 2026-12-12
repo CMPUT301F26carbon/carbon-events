@@ -109,8 +109,11 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             // Figma O-MANAGE keeps the nav bar, with Campsites selected.
             bottomBar = {
-                val selected = if (route == OwnerRoutes.MANAGE) OwnerRoutes.CAMPSITES else route
-                if (route in tabs.map { it.route } || route == OwnerRoutes.MANAGE) EventsNavBar(tabs, selected) { nav.goToTab(it.route) }
+                // The manage page and the bell's notifications sit over Campsites and keep the bar.
+                val selected = if (route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) OwnerRoutes.CAMPSITES else route
+                if (route in tabs.map { it.route } || route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) {
+                    EventsNavBar(tabs, selected) { nav.tapTab(it.route, tabs.map { t -> t.route }.toSet()) }
+                }
             },
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {

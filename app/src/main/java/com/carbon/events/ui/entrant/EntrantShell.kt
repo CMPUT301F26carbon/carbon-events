@@ -86,6 +86,16 @@ fun NavHostController.goToTab(route: String) = navigate(route) {
 }
 
 /**
+ * Taps a tab in the bottom bar from any page. A page opened over a tab (notifications, a
+ * campsite's manage page) is closed first; otherwise it would be saved with the tab beneath and
+ * come straight back, so the tab would look like it did nothing.
+ */
+fun NavHostController.tapTab(route: String, tabRoutes: Set<String>) {
+    while (currentDestination?.route !in tabRoutes && previousBackStackEntry != null) popBackStack()
+    goToTab(route)
+}
+
+/**
  * The entrant experience.
  *
  * @param deepLinkCampsiteId campsite to open from a promo QR link, if any.
@@ -119,7 +129,7 @@ fun EntrantShell(
                 // Figma E-NOTIFS keeps the nav bar with Lotteries selected.
                 val selected = if (route == EntrantRoutes.NOTIFICATIONS) EntrantRoutes.LOTTERIES else route
                 if (route in setOf(EntrantRoutes.EXPLORE, EntrantRoutes.LOTTERIES, EntrantRoutes.BOOKINGS, EntrantRoutes.PROFILE, EntrantRoutes.NOTIFICATIONS)) {
-                    EventsNavBar(tabs, selected) { item -> if (item.raised) nav.navigate(item.route) else nav.goToTab(item.route) }
+                    EventsNavBar(tabs, selected) { item -> if (item.raised) nav.navigate(item.route) else nav.tapTab(item.route, tabs.map { it.route }.toSet()) }
                 }
             },
         ) { padding ->
