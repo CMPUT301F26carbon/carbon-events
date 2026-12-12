@@ -266,9 +266,6 @@ fun Throwable.userMessage(): String {
     return "Something went wrong. Try again."
 }
 
-/** Maps are OpenStreetMap, which needs no key, so they're always available. */
-val mapsAvailable: Boolean get() = true
-
 /** Small map with a pin at the campsite (OpenStreetMap). [onClick] makes it tappable. */
 @Composable
 fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 96.dp, onClick: (() -> Unit)? = null) {
