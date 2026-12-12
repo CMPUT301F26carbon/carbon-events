@@ -41,16 +41,23 @@ import kotlinx.coroutines.flow.map
 
 /** Posts system notifications for new in-app notifications. */
 object LocalNotifier {
-    private const val CHANNEL_ID = "lottery_results"
+    private const val CHANNEL_ID = "events_alerts"
+    private const val OLD_CHANNEL_ID = "lottery_results"
     private const val PREFS = "local_notifier"
     private const val KEY_SHOWN = "shown_ids"
 
-    /** Creates the "Lottery results" channel (safe to call repeatedly). */
+    /**
+     * Creates the high-priority channel, so notifications drop down over the screen (safe to call
+     * repeatedly). Android never raises an existing channel's priority, so the old normal-priority
+     * channel is removed and a new one made.
+     */
     fun createChannel(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL_ID)
         val channel = NotificationChannel(
-            CHANNEL_ID, context.getString(R.string.notification_channel_lottery), NotificationManager.IMPORTANCE_DEFAULT,
+            CHANNEL_ID, context.getString(R.string.notification_channel_lottery), NotificationManager.IMPORTANCE_HIGH,
         )
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        manager.createNotificationChannel(channel)
     }
 
     /** Whether the app may post notifications (Android 13+ asks the user). */
@@ -91,6 +98,7 @@ object LocalNotifier {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(item.body))
                 .setContentIntent(open)
                 .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
             try {
                 manager.notify(item.id.hashCode(), n)
@@ -281,5 +289,34 @@ fun OpenTappedLottery(onOpen: (String) -> Unit) {
         val id = pending ?: return@LaunchedEffect
         NotificationTaps.consumeLottery()
         onOpen(id)
+    }
+}
+
+/** Asks an owner once, on their first launch, for permission to post notifications (Android 13+). */
+object OwnerNotificationAsk {
+    private const val PREFS = "notification_ask"
+    private const val KEY_ASKED = "owner_asked"
+
+    /** Whether to ask now: Android 13+, not yet allowed, and not asked before. */
+    fun due(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !LocalNotifier.hasPermission(context) &&
+            !context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ASKED, false)
+
+    /** Remembers that the owner has been asked. */
+    fun markAsked(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ASKED, true).apply()
+    }
+}
+
+/** Asks the owner for notification permission once, the first time their screens open. */
+@Composable
+fun AskOwnerForNotificationsOnce() {
+    val context = LocalContext.current
+    val ask = rememberNotificationPermission {}
+    LaunchedEffect(Unit) {
+        if (OwnerNotificationAsk.due(context)) {
+            OwnerNotificationAsk.markAsked(context)
+            ask()
+        }
     }
 }
