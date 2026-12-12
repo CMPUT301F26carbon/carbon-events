@@ -23,7 +23,8 @@ to remove it.
 * **No payment details, advertising IDs or analytics.**
 
 ## Permissions the app asks for
-* **Location (approximate):** "Lotteries near me" and the campsite map pin. Optional.
+* **Location (approximate):** "Lotteries near me", and the map pin when an owner creates a
+  campsite (asked as the form opens). Optional: without it, the owner sets the pin on the map.
 * **Camera:** scanning a campsite's QR code. Optional.
 * **Notifications:** lottery results, open spots and messages. Optional.
 
