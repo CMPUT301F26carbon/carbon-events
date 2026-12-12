@@ -3,7 +3,8 @@
  *
  * Purpose: Compose UI (intent) tests for one lottery over several campsites from the entrant's
  * side: joining from one campsite enters them for all, and a winner of more than one site
- * chooses which to reserve and its dates while the others go back (US 01.04.02).
+ * chooses which to reserve and its dates while the others go back (US 01.04.02). The lottery page
+ * shows each campsite one after another, with no heading or dropdown to open.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
  * UI (intent) tests for an entrant who wins a multiple campsite lottery choosing a campsite and dates."
@@ -111,10 +112,19 @@ class WinnerChoosesSiteTest {
         openDetails("tunnel", "tunnel-mountain")
         openLottery(TUNNEL)
         compose.onNodeWithTag("lottery_price_range").assertExists()
-        compose.onNodeWithTag("lottery_sites_toggle").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("lottery_site_tunnel-mountain").assertExists()
         compose.onNodeWithTag("lottery_site_waterfowl-lakes").assertExists()
-        compose.onNodeWithText("2 campsites").assertExists()
+    }
+
+    @Test fun theLotteryPage_showsEachCampsiteOneAfterAnother_withNoHeadingToOpen() {
+        openDetails("tunnel", "tunnel-mountain")
+        openLottery(TUNNEL)
+        compose.onNodeWithTag("lottery_sites_toggle").assertDoesNotExist()
+        compose.onNodeWithText("Campsites in this lottery").assertDoesNotExist()
+        val first = compose.onNodeWithTag("lottery_site_tunnel-mountain").getBoundsInRoot()
+        val second = compose.onNodeWithTag("lottery_site_waterfowl-lakes").getBoundsInRoot()
+        org.junit.Assert.assertTrue("one below the other", first.bottom <= second.top)
+        compose.onNode(hasText("Tunnel Mountain", substring = true) and hasAnyAncestor(hasTestTag("lottery_site_tunnel-mountain")), useUnmergedTree = true).assertExists()
     }
 
     @Test fun joiningTheLottery_joinsEveryCampsiteInIt() {
