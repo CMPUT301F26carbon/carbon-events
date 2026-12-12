@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -196,10 +195,6 @@ fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier, bg: Color = 
     Box(modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(bg), contentAlignment = Alignment.Center) { EventsIcon(icon, tint = tint, size = 20.dp) }
 }
 
-/** A row reserved for content that hugs the bottom of a column. */
-@Composable
-fun RowScope.Fill() = Spacer(Modifier.weight(1f))
-
 /** The status tag for a lottery at time [now]. */
 @Composable
 fun LotteryStatusTag(lottery: Lottery?, now: Long, modifier: Modifier = Modifier, openTone: TagTone = TagTone.GREEN) {
@@ -263,7 +258,6 @@ fun CampsiteListCard(
 /** Featured lottery card from the Explore carousel: 290x282, radius 24, scene art, info panel. */
 @Composable
 fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick: () -> Unit, modifier: Modifier = Modifier, distance: String? = null) {
-    // The whole card opens the lottery, and so does its View button.
     Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).clickable(role = Role.Button, onClick = onClick).testTag("featured_${campsite.id}")) {
         CampsiteImage(campsite.id, lottery.imageBase64 ?: campsite.imageBase64, Modifier.fillMaxSize())
         LotteryStatusTag(lottery, now, Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp), openTone = TagTone.SOLID)
@@ -287,7 +281,6 @@ fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // The lottery's own name, with the campsite under it (older lotteries without a name show the campsite).
                 Text(lottery.title, style = EventsType.TitleSmall, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("featured_title_${campsite.id}"))
                 // Figma: coral meta icons; the guest count never truncates, the location gives way.
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
