@@ -45,7 +45,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** The entrant's lotteries: waiting lists they are on, and draw results (Figma E-LOTTERIES). */
+/**
+ * The entrant's lotteries: waiting lists they are on, and draw results (Figma E-LOTTERIES).
+ *
+ * @param onOpen opens a lottery's page, given its ID, when its card is tapped.
+ */
 @Composable
 fun MyLotteriesScreen(
     container: AppContainer, onOpen: (String) -> Unit, onExplore: () -> Unit, onNotifications: () -> Unit, onBook: (String) -> Unit = {},
@@ -80,10 +84,11 @@ fun MyLotteriesScreen(
         }
         items(items, key = { it.entry.lotteryId }) { item ->
             val lot = item.lottery!!
-            DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.campsiteId) }, padding = PaddingValues(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The card opens the lottery's page; a winner's Choose your dates sits below with room to breathe.
+            DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.id) }, padding = PaddingValues(16.dp), spacing = 14.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: item.campsite?.imageBase64) }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                         MetaItem(
                             R.drawable.ic_clock,

@@ -190,7 +190,7 @@ fun EntrantShell(
                     }
                     composable(EntrantRoutes.LOTTERIES) {
                         MyLotteriesScreen(
-                            container, onOpen = { nav.navigate(EntrantRoutes.details(it)) }, onExplore = { nav.goToTab(EntrantRoutes.EXPLORE) },
+                            container, onOpen = { nav.navigate(EntrantRoutes.lottery(it)) }, onExplore = { nav.goToTab(EntrantRoutes.EXPLORE) },
                             onNotifications = { nav.navigate(EntrantRoutes.NOTIFICATIONS) }, onBook = { nav.navigate(EntrantRoutes.book(it)) },
                             onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onPickOwner = { nav.navigate(EntrantRoutes.pickOwner(it)) },
                         )

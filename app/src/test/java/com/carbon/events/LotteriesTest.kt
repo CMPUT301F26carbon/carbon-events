@@ -1,7 +1,9 @@
 /*
  * LotteriesTest.kt (Suvir)
  *
- * Purpose: Compose tests for Lotteries.kt: My Lotteries shows open entries and results (US 01.03.01, US 01.03.02), and Notifications lists them.
+ * Purpose: Compose tests for Lotteries.kt: My Lotteries shows open entries and results (US 01.03.01, US 01.03.02), a card
+ * opens the lottery's page (not the campsite's) with room between a winner's row and its Choose your dates
+ * button, and Notifications lists them.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
  * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
@@ -37,6 +39,35 @@ class LotteriesTest {
         compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = {}, onExplore = {}, onNotifications = {}) } }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("my_lottery_lot-open")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("my_lottery_lot-open").assertExists()
+    }
+
+    @Test fun tappingAnEntry_opensTheLotterysPage_notTheCampsites() {
+        val opened = mutableListOf<String>()
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = { opened += it }, onExplore = {}, onNotifications = {}) } }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("my_lottery_lot-open")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("my_lottery_lot-open").performClick()
+        assertEquals(listOf("lot-open"), opened)
+    }
+
+    @Test fun aWinnersCard_opensTheLottery_andItsButtonStillBooks() {
+        val opened = mutableListOf<String>(); val booked = mutableListOf<String>()
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = { opened += it }, onExplore = {}, onNotifications = {}, onBook = { booked += it }) } }
+        compose.onNodeWithText("Results", substring = true).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("book_lot-drawn")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("book_lot-drawn").performClick()
+        assertEquals(listOf("lot-drawn"), booked)
+        assertTrue(opened.isEmpty())
+        compose.onNodeWithText("You won!", substring = true, ignoreCase = true, useUnmergedTree = true).performClick()
+        assertEquals(listOf("lot-drawn"), opened)
+    }
+
+    @Test fun aWinnersCard_leavesRoomAboveTheButton() {
+        compose.setContent { EventsTheme { MyLotteriesScreen(c, onOpen = {}, onExplore = {}, onNotifications = {}) } }
+        compose.onNodeWithText("Results", substring = true).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("book_lot-drawn")).fetchSemanticsNodes().isNotEmpty() }
+        val tag = compose.onNodeWithText("You won!", substring = true, ignoreCase = true, useUnmergedTree = true).getBoundsInRoot()
+        val button = compose.onNodeWithTag("book_lot-drawn").getBoundsInRoot()
+        assertTrue("at least 12dp between the row and the button", (button.top - tag.bottom).value >= 12f)
     }
 
     @Test fun notifications_listTheWin() {
