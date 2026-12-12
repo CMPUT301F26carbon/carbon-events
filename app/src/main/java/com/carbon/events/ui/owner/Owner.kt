@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -172,9 +174,19 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     }
                     // The bell: the owner's conversations and app updates (invitation answers, warnings), newest first.
                     composable(OwnerRoutes.NOTIFICATIONS) {
+                        val myCampsites by remember { container.campsites.observeCampsitesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
+                        val myLotteries by remember { container.lotteries.observeLotteriesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
                         NotificationsScreen(
                             container, onBack = { nav.popBackStack() }, onOpen = { nav.goToTab(OwnerRoutes.LOTTERIES) },
                             onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) }, onManage = { nav.goToTab(OwnerRoutes.PROFILE) },
+                            onNotification = { n ->
+                                when (val t = ownerNoticeTarget(n, myCampsites.map { it.id }.toSet(), myLotteries.map { it.id }.toSet())) {
+                                    is OwnerNoticeTarget.Lottery -> nav.navigate(OwnerRoutes.waitlist(t.id))
+                                    is OwnerNoticeTarget.Campsite -> nav.navigate(OwnerRoutes.manage(t.id))
+                                    OwnerNoticeTarget.Lotteries -> nav.goToTab(OwnerRoutes.LOTTERIES)
+                                    null -> Unit
+                                }
+                            },
                         )
                     }
                     composable(OwnerRoutes.INBOX) { InboxScreen(container, asOwner = true, onOpen = { c -> nav.navigate(OwnerRoutes.chat(c)) }) }
@@ -190,3 +202,24 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
     }
 }
 
+/** Where tapping one of the owner's notifications goes. */
+sealed interface OwnerNoticeTarget {
+    /** One of their lotteries: its waiting list and winners. */
+    data class Lottery(val id: String) : OwnerNoticeTarget
+    /** One of their campsites: its manage page. */
+    data class Campsite(val id: String) : OwnerNoticeTarget
+    /** The Lotteries tab, where invitations to shared lotteries are answered and followed. */
+    data object Lotteries : OwnerNoticeTarget
+}
+
+/**
+ * Where [n] leads for an owner with [myCampsites] and [myLotteries]: their own lottery, else their
+ * own campsite, else Lotteries for anything about a shared lottery (an invitation or an answer
+ * about another owner's campsite). A notice about neither, such as a warning, stays on the list (null).
+ */
+fun ownerNoticeTarget(n: AppNotification, myCampsites: Set<String>, myLotteries: Set<String>): OwnerNoticeTarget? = when {
+    n.lotteryId.isNotBlank() && n.lotteryId in myLotteries -> OwnerNoticeTarget.Lottery(n.lotteryId)
+    n.lotteryId.isBlank() && n.campsiteId in myCampsites -> OwnerNoticeTarget.Campsite(n.campsiteId)
+    n.lotteryId.isNotBlank() || n.campsiteId.isNotBlank() -> OwnerNoticeTarget.Lotteries
+    else -> null
+}

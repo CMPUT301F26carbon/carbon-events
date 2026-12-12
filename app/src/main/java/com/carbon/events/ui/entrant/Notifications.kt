@@ -57,6 +57,7 @@ fun NotificationsScreen(
     onOpen: (String) -> Unit,
     onChat: (Chat) -> Unit = {},
     onManage: () -> Unit = {},
+    onNotification: ((AppNotification) -> Unit)? = null,
 ) {
     val vm = containerViewModel(container) { NotificationsViewModel(it) }
     val stored by vm.notifications.collectAsStateWithLifecycle()
@@ -79,7 +80,7 @@ fun NotificationsScreen(
             val (today, earlier) = rows.orEmpty().partition { isToday(it.at, now) }
             val row: @Composable (InboxRow) -> Unit = { r ->
                 val n = r.notification
-                if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) { onOpen(n.campsiteId) }
+                if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) { if (onNotification != null) onNotification(n) else onOpen(n.campsiteId) }
                 else InboxChatRow(r, now) { chatById[r.chatId]?.let(onChat) }
             }
             if (today.isNotEmpty()) item { GroupLabel("Today") }

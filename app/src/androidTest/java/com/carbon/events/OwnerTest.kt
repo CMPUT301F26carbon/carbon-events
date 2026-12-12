@@ -3,7 +3,7 @@
  *
  * Purpose: Compose UI (intent) tests for Owner.kt, the owner's shell: the bell and the tabs. The bell
  * opens the owner's notifications (app updates such as invitation answers, and conversations), and
- * opening them clears the bell's count.
+ * opening them clears the bell's count; tapping one about one of their lotteries opens it.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the owner's shell."
  * Reviewed, edited and run by Team Carbon.
@@ -77,6 +77,17 @@ class OwnerTest {
         compose.onNodeWithTag("owner_bell").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Lake Louise joined Winter Weekends").fetchSemanticsNodes().isNotEmpty() }
         compose.waitUntil(10_000) { store.snapshot.notifications.filter { it.recipientId == owner }.all { it.read } }
+    }
+
+    @Test fun tappingANoticeAboutTheirLottery_opensThatLottery() {
+        val lot = SampleData.snapshot(NOW).lotteries.values.first { it.ownerId == owner }
+        val update = AppNotification("note-owner-2", owner, NotificationType.SLOTS, "2 of 4 slots booked", "Two nights are still free.", lot.id, lot.campsiteId, NOW)
+        store = InMemoryEventsStore(SampleData.snapshot(NOW).let { it.copy(notifications = it.notifications + update) })
+        launchOwner()
+        compose.onNodeWithTag("owner_bell").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("2 of 4 slots booked").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("2 of 4 slots booked").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(lot.title, substring = true).fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithText("Waitlist", substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private companion object { const val NOW = 1_792_162_800_000L }
