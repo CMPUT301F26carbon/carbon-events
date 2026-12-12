@@ -461,7 +461,10 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
     }
 }
 
-
+/**
+ * The optional lottery photo on New/Edit Lottery: tap to pick one from the gallery, shown as a
+ * preview with a Remove link. Left empty, entrants see the campsite's photo instead.
+ */
 @Composable
 private fun LotteryPhotoPicker(imageBase64: String?, onChange: (String?) -> Unit) {
     val context = LocalContext.current

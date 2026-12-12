@@ -265,7 +265,7 @@ fun CampsiteListCard(
 fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick: () -> Unit, modifier: Modifier = Modifier, distance: String? = null) {
     // The whole card opens the lottery, and so does its View button.
     Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).clickable(role = Role.Button, onClick = onClick).testTag("featured_${campsite.id}")) {
-        CampsiteImage(campsite.id, campsite.imageBase64, Modifier.fillMaxSize())
+        CampsiteImage(campsite.id, lottery.imageBase64 ?: campsite.imageBase64, Modifier.fillMaxSize())
         LotteryStatusTag(lottery, now, Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp), openTone = TagTone.SOLID)
         if (distance != null) Row(
             Modifier.align(Alignment.TopStart).padding(top = 16.dp, start = 14.dp).height(24.dp).clip(EventsShapes.Pill)

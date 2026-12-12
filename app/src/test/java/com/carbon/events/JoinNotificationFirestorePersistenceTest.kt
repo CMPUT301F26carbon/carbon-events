@@ -5,7 +5,8 @@
  * emulators, never the production project (enabled only when FIRESTORE_EMULATOR and AUTH_EMULATOR
  * are set): the entrant's phone files the "You joined" notice in their notifications, and can't
  * file one for a waiting list they aren't on or in someone else's notifications (US 01.02.01), and
- * opening the notifications marks it read, which takes it off the bell's count.
+ * opening the notifications marks it read, which takes it off the bell's count. Also that a lottery's
+ * optional photo is saved with it and read back.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 1, 2026). Prompt: "Write
  * tests for the notification sent when someone joins a lottery." Reviewed, edited and run by Team Carbon.
@@ -116,5 +117,19 @@ class JoinNotificationFirestorePersistenceTest {
         step("marking read is allowed", read.isSuccess, read.exceptionOrNull()?.message ?: "")
         val after = call { maya.store.observeNotifications(maya.id).first { l -> l.none { !it.read } } }
         step("nothing left on the bell", bellBadge(buildInbox(maya.id, emptyList(), after)) == null)
+    }
+
+    @Test fun aLotterysPhoto_isSavedWithIt_andReadBack() {
+        assumeTrue(System.getenv("FIRESTORE_EMULATOR") != null && System.getenv("AUTH_EMULATOR") != null)
+        val owner = Who("Parks Lodge").signUp(Role.OWNER, "dev-owner4-$tag")
+        val now = System.currentTimeMillis()
+        val site = call { owner.store.createCampsite(Campsite("", owner.id, "Parks Lodge", "Bow River $tag", "Banff, AB", maxOccupancy = 6, createdAt = now)) }
+        val photo = "/9j/4AAQSkZJRgABAQ" + "A".repeat(2_000)
+        val withPhoto = attempt { owner.store.createLottery(Lottery("", site, "Bow River $tag", owner.id, now - 1_000, now + 3_600_000, winnerCount = 1, imageBase64 = photo)) }
+        step("a lottery with a photo is saved", withPhoto.isSuccess, withPhoto.exceptionOrNull()?.message ?: "")
+        val back = call { owner.store.observeLottery(withPhoto.getOrThrow()).first { it != null } }
+        step("its photo comes back", back?.imageBase64 == photo)
+        val without = call { owner.store.createLottery(Lottery("", site, "Bow River later $tag", owner.id, now + 7_200_000, now + 9_000_000, winnerCount = 1)) }
+        step("one without a photo has none", call { owner.store.observeLottery(without).first { it != null } }?.imageBase64 == null)
     }
 }

@@ -62,16 +62,23 @@ object CampsiteValidator {
     /** Largest occupancy accepted for one site. */
     const val MAX_OCCUPANCY = 50
 
+    /** Longest campsite name, location and rules the server keeps (firestore.rules). */
+    const val MAX_NAME = 80
+    const val MAX_LOCATION = 120
+    const val MAX_RULES = 1000
+
     /**
-     * @param name campsite name (required).
-     * @param location place name (required).
+     * @param name campsite name (required, up to [MAX_NAME] characters).
+     * @param location place name (required, up to [MAX_LOCATION] characters).
      * @param maxOccupancy guests per site (1..[MAX_OCCUPANCY]).
      * @param pricePerNight price in dollars (0 or more).
      * @return errors by field; empty when the form is valid.
      */
     fun validate(name: String, location: String, maxOccupancy: Int, pricePerNight: Int): Map<Field, String> = buildMap {
         if (name.isBlank()) put(Field.NAME, "Give your campsite a name")
+        else if (name.trim().length > MAX_NAME) put(Field.NAME, "Keep the name to $MAX_NAME characters")
         if (location.isBlank()) put(Field.LOCATION, "Set a location")
+        else if (location.trim().length > MAX_LOCATION) put(Field.LOCATION, "Keep the location to $MAX_LOCATION characters")
         if (maxOccupancy !in 1..MAX_OCCUPANCY) put(Field.OCCUPANCY, "Occupancy must be 1–$MAX_OCCUPANCY")
         if (pricePerNight < 0) put(Field.PRICE, "Price can't be negative")
     }
