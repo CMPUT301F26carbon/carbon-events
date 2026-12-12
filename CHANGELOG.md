@@ -10,7 +10,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   screen.
 - Owner's booked dates: page through later weeks, see both months when two weeks span them, and
   tap a day to see who's staying.
-- A new campsite starts at the phone's location, with a **Use my location** button.
+- A new campsite asks for location access when its form opens and starts at the phone's location,
+  with a **Use my location** button. If the location isn't known, the owner must set the spot on
+  the map before moving on.
 - Joining a lottery sends a "You joined" notification with the draw date.
 - Lotteries can have their own photo, Explore shows each lottery's name, and joining or leaving
   shows a banner.
@@ -19,6 +21,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Owner's Lotteries tab is split into Live Now, Opening Soon and Recently Drawn, with invitations
   shown inside each lottery.
 - Changing your email takes effect straight away after you confirm your password.
+- Tests for shared lottery invitations, editing a group's lotteries, campsite room checks, the
+  "You joined" notice and ended reservations, so every source file has its own tests.
 - Project documentation: contributing guide, code of conduct, security and privacy policies,
   architecture, testing and release guides, and a full Firebase setup and data guide.
 
@@ -26,6 +30,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Tapping a lottery notification, in the bell or on the phone, opens that lottery's page.
 - Tapping anywhere on a lottery card, or its View button, opens the lottery's page.
 - New campsites always get a map pin.
+- Every class, function, field and constant has API documentation, so Dokka reports nothing
+  undocumented.
 - The bell's unread count shows in full over the icon, and opening the notifications marks them read.
 - Screens fill the full width on tablets and in landscape.
 

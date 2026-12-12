@@ -1,6 +1,6 @@
 # Testing
 
-Events has three layers of automated tests: about 650 unit tests, about 390 UI tests, and
+Events has three layers of automated tests: about 690 unit tests, about 390 UI tests, and
 Firestore tests that run the real data code and the security rules against local emulators. All
 three run in GitHub Actions on every push and pull request to `master`.
 
