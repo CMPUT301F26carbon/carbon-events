@@ -3,7 +3,8 @@
  *
  * Purpose: Unit tests for LotteryRules.kt that no other test calls directly: filling spots a
  * winner gave back (after US 01.04.03), but not once the stays are over, the notice for a
- * rejected reservation, and which entries a deleted profile takes off the list.
+ * rejected reservation, the notice for joining a waiting list (US 01.02.01), and which entries a
+ * deleted profile takes off the list.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of LotteryRules.kt that isn't tested yet."
  * Reviewed, edited and run by Team Carbon.
@@ -109,5 +110,19 @@ class LotteryRulesTest {
         assertTrue("lost, a spot could still come back", LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.LOST), now))
         assertTrue("lost, stays are over: kept as a result", !LotteryDrawer.leavesOnDelete(over, entry(EntryStatus.LOST), now))
         assertTrue("won is handled by giving the spot back", !LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.WON), now))
+    }
+
+    // ---- Joining ----
+
+    @Test fun joinedNotice_namesTheLottery_andWhenTheDrawIs() {
+        val lot = TestData.lottery().copy(name = "Winter Weekends")
+        val n = LotteryDrawer.joinedNotice(lot, "maya", now)
+        assertEquals("maya", n.recipientId)
+        assertEquals(NotificationType.JOINED, n.type)
+        assertEquals("You joined Winter Weekends", n.title)
+        assertTrue(n.body.contains(formatDayTime(lot.registrationEnd)))
+        assertEquals(lot.id, n.lotteryId)
+        assertEquals("two-jack", n.campsiteId)
+        assertEquals(now, n.createdAt)
     }
 }

@@ -3,7 +3,8 @@
  *
  * Purpose: Unit tests for LotteryGroups.kt: campsites published together in one lottery, joining
  * and leaving all of them at once, and a winner of several sites keeping only the one they book
- * (US 02.04.02, US 01.04.02).
+ * (US 02.04.02, US 01.04.02), and editing one lottery of a group, which changes the owner's other
+ * lotteries in it but never moves the dates of one shared with other owners (US 02.04.06).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 17, 2026). Prompt: "Write
  * tests for one lottery over several campsites." Reviewed, edited and run by Team Carbon.
@@ -105,5 +106,61 @@ class LotteryGroupsTest {
     @Test fun giveBackOthers_onALotteryOnItsOwn_givesNothingBack() = runTest {
         val s = store(louise, entries = listOf(WaitlistEntry("lot-c", "me", "Me", now, EntryStatus.WON)))
         assertEquals(0, LotteryGroups.giveBackOthers(s, louise, "me", now))
+    }
+
+    // ---- Editing a lottery in a group ----
+
+    @Test fun ownSiblings_areTheOwnersOtherLotteriesInTheGroup() {
+        val elsewhere = tunnel.copy(id = "lot-d", ownerId = "owner-2")
+        assertEquals(listOf("lot-b"), LotteryGroups.ownSiblings(twoJack, all + elsewhere, "owner").map { it.id })
+        assertTrue(LotteryGroups.ownSiblings(louise, all, "owner").isEmpty())
+    }
+
+    @Test fun changesDates_onlyWhenAPeriodMoves() {
+        assertFalse(LotteryGroups.changesDates(twoJack, twoJack.copy(winnerCount = 5, waitlistCap = 10)))
+        assertTrue(LotteryGroups.changesDates(twoJack, twoJack.copy(registrationEnd = twoJack.registrationEnd + 1)))
+        assertTrue(LotteryGroups.changesDates(twoJack, twoJack.copy(registrationStart = twoJack.registrationStart + 1)))
+        assertTrue(LotteryGroups.changesDates(twoJack, twoJack.copy(bookingStartDay = day + 4)))
+        assertTrue(LotteryGroups.changesDates(twoJack, twoJack.copy(bookingEndDay = day + 21)))
+    }
+
+    @Test fun withEdit_copiesTheSharedSettings_butKeepsTheSiblingsOwnSpotsAndCampsite() {
+        val updated = twoJack.copy(name = "Winter Weekends", winnerCount = 5, waitlistCap = 30, registrationEnd = now + 2 * 86_400_000, spots = 4)
+        val edited = LotteryGroups.withEdit(tunnel.copy(spots = 2), updated)
+        assertEquals("Winter Weekends", edited.name)
+        assertEquals(5, edited.winnerCount)
+        assertEquals(30, edited.waitlistCap)
+        assertEquals(updated.registrationEnd, edited.registrationEnd)
+        assertEquals(2, edited.spots)
+        assertEquals("tunnel-mountain", edited.campsiteId)
+        assertEquals("lot-b", edited.id)
+    }
+
+    @Test fun saveEdit_changesEveryOneOfTheOwnersLotteriesInTheGroup() = runTest {
+        val repo = store(twoJack, tunnel, louise)
+        val updated = twoJack.copy(winnerCount = 5, registrationEnd = now + 2 * 86_400_000)
+        val saved = LotteryGroups.saveEdit(repo, twoJack, updated, "owner", now)
+        assertEquals(setOf("lot-a", "lot-b"), saved.map { it.id }.toSet())
+        assertEquals(5, repo.snapshot.lotteries.getValue("lot-b").winnerCount)
+        assertEquals(updated.registrationEnd, repo.snapshot.lotteries.getValue("lot-b").registrationEnd)
+        assertEquals(2, repo.snapshot.lotteries.getValue("lot-c").winnerCount)
+    }
+
+    @Test fun saveEdit_ofALotterySharedWithAnotherOwner_cantMoveItsDates() = runTest {
+        val theirs = tunnel.copy(ownerId = "owner-2")
+        val repo = store(twoJack, theirs)
+        val moved = runCatching { LotteryGroups.saveEdit(repo, twoJack, twoJack.copy(registrationEnd = now + 2 * 86_400_000), "owner", now) }
+        assertEquals(LotteryGroups.SHARED_DATES_LOCKED, moved.exceptionOrNull()?.message)
+        LotteryGroups.saveEdit(repo, twoJack, twoJack.copy(winnerCount = 4), "owner", now)
+        assertEquals(4, repo.snapshot.lotteries.getValue("lot-a").winnerCount)
+        assertEquals("the other owner's lottery is theirs to change", 2, repo.snapshot.lotteries.getValue("lot-b").winnerCount)
+    }
+
+    @Test fun saveEdit_changesNothing_whenOneLotteryInTheGroupCantChange() = runTest {
+        val drawnSibling = tunnel.copy(status = LotteryStatus.DRAWN)
+        val repo = store(twoJack, drawnSibling)
+        val refused = runCatching { LotteryGroups.saveEdit(repo, twoJack, twoJack.copy(winnerCount = 5), "owner", now) }
+        assertTrue(refused.exceptionOrNull()?.message.orEmpty().startsWith("Tunnel Mountain Village:"))
+        assertEquals(2, repo.snapshot.lotteries.getValue("lot-a").winnerCount)
     }
 }

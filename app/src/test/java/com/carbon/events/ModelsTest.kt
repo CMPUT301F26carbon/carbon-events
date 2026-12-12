@@ -4,7 +4,7 @@
  * Purpose: unit tests for Models.kt: lottery registration windows (US 02.04.03), profile
  * helpers used for device-based profiles and role switching (US 01.09.01), a reservation's
  * nights and whether it is still active (US 01.04.01), notification types, and what cancelling
- * costs under each cancellation policy.
+ * costs under each cancellation policy, and which stays count as cancelled or rejected reservations.
  *
  * AI use: the tests in ModelsTest were written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of Models.kt that isn't tested yet."
  * Reviewed, edited and run by Team Carbon.
@@ -168,4 +168,23 @@ class ModelsTest {
     @Test fun everyPolicy_saysTheFirstNightIsntRefundedAfterItsDate() {
         CancellationPolicy.entries.forEach { assertTrue(it.label, it.summary.endsWith("after that the first night isn't refunded.")) }
     }
+}
+
+class EndedReservationTest {
+    private val booked = WaitlistEntry("lot-1", "maya", "Maya Chen", NOW, EntryStatus.WON, 20_500L, 20_503L, NOW, "two-jack", "Two Jack Lakeside", "owner-1", guests = 3)
+
+    @Test fun aCancelledStay_isAnEndedReservation() {
+        val r = booked.copy(status = EntryStatus.CANCELLED, note = "Plans changed", endedAt = NOW + DAY).toEndedReservation()!!
+        assertEquals(EntryStatus.CANCELLED, r.status)
+        assertEquals("Plans changed", r.note)
+        assertEquals(NOW + DAY, r.endedAt)
+        assertEquals(20_500L, r.checkInDay)
+        assertEquals(3, r.guests)
+    }
+
+    @Test fun aRejectedStay_isAnEndedReservation() = assertEquals(EntryStatus.REJECTED, booked.copy(status = EntryStatus.REJECTED).toEndedReservation()?.status)
+
+    @Test fun anActiveStay_isntEnded() = assertNull(booked.toEndedReservation())
+
+    @Test fun aCancellationWithNoDates_isntAReservation() = assertNull(booked.copy(status = EntryStatus.CANCELLED, checkInDay = null).toEndedReservation())
 }
