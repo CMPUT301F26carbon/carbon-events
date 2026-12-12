@@ -3,7 +3,8 @@
  *
  * Purpose: Compose UI (intent) tests for the details an owner gives a campsite in the form:
  * amenities, tags (suggested and their own), the map pin and what the form refuses, including
- * names and locations longer than the server keeps (US 02.01.02).
+ * names and locations longer than the server keeps, and a new campsite never saved without a map
+ * pin: left unset, it's put in Banff (US 02.01.02).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
  * UI (intent) tests for the campsite details an owner enters in the campsite form." Reviewed,
@@ -134,6 +135,16 @@ class OwnerCampsiteDetailsTest {
         field("form_location").performTextInput("L".repeat(150))
         field("form_name").assert(hasText("N".repeat(CampsiteValidator.MAX_NAME)))
         field("form_location").assert(hasText("L".repeat(CampsiteValidator.MAX_LOCATION)))
+    }
+
+    @Test fun aNewCampsiteWithNoPinSet_isSavedOnTheMapInBanff() {
+        launch()
+        field("form_name").performTextInput("Bow River Sites")
+        field("form_location").performTextInput("Canmore, AB")
+        save()
+        assertEquals(DEFAULT_MAP_PIN.first, saved().latitude!!, 1e-9)
+        assertEquals(DEFAULT_MAP_PIN.second, saved().longitude!!, 1e-9)
+        assertTrue(saved().hasMapLocation)
     }
 
     @Test fun form_withoutANameOrLocation_doesNotMoveOn() {

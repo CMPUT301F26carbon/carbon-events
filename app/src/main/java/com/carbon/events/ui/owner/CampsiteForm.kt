@@ -287,8 +287,11 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
             id = "", ownerId = container.userId, ownerName = owner.name, name = "", location = "", maxOccupancy = 1,
             createdAt = container.clock.now(),
         )
+        // A new campsite always goes on the map: with no pin set, it's put where the picker opens (Banff).
+        val pin = if (original == null) pinOrDefault(s.latitude, s.longitude) else null
         val site = base.copy(
-            ownerName = owner.name, name = s.name.trim(), location = s.location.trim(), latitude = s.latitude, longitude = s.longitude,
+            ownerName = owner.name, name = s.name.trim(), location = s.location.trim(),
+            latitude = pin?.first ?: s.latitude, longitude = pin?.second ?: s.longitude,
             maxOccupancy = s.maxOccupancy, amenities = s.amenities.trim(), description = s.description.trim(), tags = s.tags,
             pricePerNight = s.priceValue, imageBase64 = s.imageBase64, rules = s.rules.trim(), cancellation = s.cancellation,
         )
@@ -304,3 +307,10 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
 /** Where the map picker opens: the campsite's pin, else where this phone is, else null (the picker's Banff default). */
 internal fun mapPickerStart(latitude: Double?, longitude: Double?, here: GeoPoint?): Pair<Double, Double>? =
     if (latitude != null && longitude != null) latitude to longitude else here?.let { it.latitude to it.longitude }
+
+/** Where the map picker opens when there's nothing better, and where a new campsite with no pin is saved: Banff. */
+val DEFAULT_MAP_PIN: Pair<Double, Double> = 51.1784 to -115.5708
+
+/** The pin a new campsite is saved with: the one the owner set, else [DEFAULT_MAP_PIN]. */
+fun pinOrDefault(latitude: Double?, longitude: Double?): Pair<Double, Double> =
+    if (latitude != null && longitude != null) latitude to longitude else DEFAULT_MAP_PIN
