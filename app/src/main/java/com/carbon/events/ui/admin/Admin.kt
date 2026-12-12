@@ -278,7 +278,16 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-/** State of the admin campsite browser. */
+/**
+ * State of the admin campsite browser.
+ *
+ * @property loading whether the list is still loading.
+ * @property query search text.
+ * @property items campsites matching the search, with their current lottery.
+ * @property total number of campsites in the app.
+ * @property now current time (epoch ms).
+ * @property flags number of reports per campsite ID.
+ */
 data class AdminCampsitesState(
     val loading: Boolean = true,
     val query: String = "",
@@ -311,7 +320,13 @@ class AdminCampsitesViewModel(container: AppContainer) : ViewModel() {
     fun onQueryChange(q: String) { query.value = q }
 }
 
-/** State of the admin campsite detail screen. */
+/**
+ * State of the admin campsite detail screen.
+ *
+ * @property removing whether a removal is in progress.
+ * @property removed whether the campsite has been removed.
+ * @property message error to show, or null.
+ */
 data class AdminCampsiteState(val removing: Boolean = false, val removed: Boolean = false, val message: String? = null)
 
 /** Removes a campsite with its lotteries and waiting lists (US 03.01.01). */
@@ -350,7 +365,11 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
         .let { f -> kotlinx.coroutines.flow.flow { f.collect { emit(Loaded(it)) } } }
         .stateIn(viewModelScope, sharing, null)
 
-    /** A loaded campsite, or null inside when there is none. */
+    /**
+     * A loaded campsite, or null inside when there is none.
+     *
+     * @property campsite the campsite, or null once it has been removed.
+     */
     data class Loaded(val campsite: Campsite?)
 
     /** Removes the campsite, then reports [AdminCampsiteState.removed]. */

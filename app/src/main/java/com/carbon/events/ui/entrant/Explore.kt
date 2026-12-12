@@ -195,10 +195,25 @@ fun currentLottery(lotteries: List<Lottery>, now: Long): Lottery? =
         ?: lotteries.filter { it.isUpcoming(now) }.minByOrNull { it.registrationStart }
         ?: lotteries.maxByOrNull { it.drawnAt ?: it.registrationStart }
 
-/** A campsite with its current lottery, if any. */
+/**
+ * A campsite with its current lottery, if any.
+ *
+ * @property campsite the campsite.
+ * @property lottery its current lottery, or null.
+ */
 data class CampsiteWithLottery(val campsite: Campsite, val lottery: Lottery?)
 
-/** State of the Explore (home) screen. */
+/**
+ * State of the Explore (home) screen.
+ *
+ * @property loading whether campsites are still loading.
+ * @property featured campsites with open lotteries shown at the top.
+ * @property all every campsite.
+ * @property tags tags to filter by.
+ * @property unreadCount unread notifications for the bell.
+ * @property unreadChats unread chat messages.
+ * @property now current time (epoch ms).
+ */
 data class ExploreState(
     val loading: Boolean = true,
     val featured: List<CampsiteWithLottery> = emptyList(),

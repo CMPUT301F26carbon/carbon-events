@@ -41,13 +41,17 @@ enum class InviteStatus {
  * @property campsiteId the invited campsite.
  * @property campsiteName its name.
  * @property toOwnerId the invited campsite's owner, who answers.
- * @property registrationStart, registrationEnd, bookingStartDay, bookingEndDay, winnerCount,
- *   waitlistCap the lottery's settings, the same for every campsite in it.
  * @property status pending, accepted, declined or later.
  * @property lotteryId the invited campsite's lottery once accepted, else blank.
  * @property createdAt when it was sent (epoch ms).
  * @property answeredAt when the invited owner answered, or null.
  * @property lotteryName the shared lottery's name.
+ * @property registrationStart when the waiting list opens (epoch ms).
+ * @property registrationEnd when the waiting list closes and winners are drawn (epoch ms).
+ * @property bookingStartDay first night winners can book (day number), or null.
+ * @property bookingEndDay day after the last night winners can book (day number), or null.
+ * @property winnerCount how many winners each campsite draws.
+ * @property waitlistCap most people the waiting list takes, or null for no limit.
  */
 data class LotteryInvite(
     val id: String,

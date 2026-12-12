@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.Flow
  * @property stars 1 to 5.
  * @property comment optional short review.
  * @property lotteryId the lottery they booked through, which proves they stayed.
+ * @property campsiteId the campsite rated.
+ * @property userName reviewer’s name as shown with the review.
+ * @property createdAt when it was posted (epoch ms).
  */
 data class Rating(
     val campsiteId: String,
@@ -68,6 +71,15 @@ object RatingPolicy {
  * @property id "{campsiteId}--{entrantId}".
  * @property unreadForOwner how many messages the owner hasn't read yet.
  * @property unreadForEntrant how many messages (including notices) the guest hasn't read yet.
+ * @property campsiteId campsite the conversation is about.
+ * @property campsiteName its name.
+ * @property ownerId campsite owner’s profile ID.
+ * @property ownerName owner’s name.
+ * @property entrantId entrant’s profile ID.
+ * @property entrantName entrant’s name.
+ * @property lastText preview of the latest message.
+ * @property lastAt when the latest message was sent (epoch ms).
+ * @property lastSenderId who sent the latest message.
  */
 data class Chat(
     val id: String,
@@ -94,6 +106,7 @@ data class Chat(
     /** The other person's name, as seen by [userId]. */
     fun otherName(userId: String): String = if (userId == ownerId) entrantName else ownerName
 
+    /** Chat IDs. */
     companion object {
         /** The chat ID for a guest at a campsite. */
         fun idFor(campsiteId: String, entrantId: String) = "$campsiteId--$entrantId"
@@ -104,6 +117,16 @@ data class Chat(
  * One message in a conversation. [announcement] marks an owner's notice sent with "Notify".
  * [photoBase64] is a photo sent in the chat (a base64 JPEG); [text] is then its caption, and may be blank.
  * [reactions] is each person's emoji reaction, by user ID (one each, from [ChatReactions.CHOICES]).
+ *
+ * @property id message ID.
+ * @property chatId chat it belongs to.
+ * @property senderId sender’s profile ID.
+ * @property senderName sender’s name.
+ * @property text message text (may be blank for a photo).
+ * @property sentAt when it was sent (epoch ms).
+ * @property announcement whether it is an owner notice copied into the chat.
+ * @property photoBase64 attached photo as compressed base64 JPEG, or null.
+ * @property reactions emoji reactions by profile ID.
  */
 data class ChatMessage(
     val id: String,
@@ -188,7 +211,17 @@ object ChatRules {
         if (entry != null && entry.status == EntryStatus.WON) chat.copy(lotteryKey = Paths.keyOf(entry.lotteryId)) else chat
 }
 
-/** One row in the bell's WhatsApp-style list: a conversation or an app update. */
+/**
+ * One row in the bell's WhatsApp-style list: a conversation or an app update.
+ *
+ * @property key stable key for the list.
+ * @property title who or what the row is about.
+ * @property subtitle campsite or context line.
+ * @property preview latest message or notification text.
+ * @property at time of the latest activity (epoch ms).
+ * @property unread number of unread messages.
+ * @property notification the notification the row shows, or null for a chat.
+ */
 data class InboxRow(
     val key: String,
     val title: String,
@@ -235,7 +268,11 @@ fun newMessageBanner(before: List<Chat>?, after: List<Chat>, userId: String, ope
         .maxByOrNull { it.lastAt }
 }
 
-/** Who an owner's announcement goes to. */
+/**
+ * Who an owner's announcement goes to.
+ *
+ * @property label name shown when choosing who receives a notice.
+ */
 enum class Audience(val label: String) {
     ALL("Everyone"),
     WINNERS("Winners"),
@@ -251,7 +288,19 @@ enum class Audience(val label: String) {
     }
 }
 
-/** A message an owner sent to (part of) a lottery's waiting list, kept as the sent log. */
+/**
+ * A message an owner sent to (part of) a lottery's waiting list, kept as the sent log.
+ *
+ * @property id notice ID.
+ * @property lotteryId lottery whose waiting list it went to.
+ * @property campsiteId campsite of that lottery.
+ * @property campsiteName its name.
+ * @property ownerId owner who sent it.
+ * @property text the notice.
+ * @property audience who it went to.
+ * @property recipientCount how many people received it.
+ * @property sentAt when it was sent (epoch ms).
+ */
 data class Announcement(
     val id: String,
     val lotteryId: String,
@@ -264,7 +313,17 @@ data class Announcement(
     val sentAt: Long,
 )
 
-/** A campsite flagged to the admins. */
+/**
+ * A campsite flagged to the admins.
+ *
+ * @property id report ID.
+ * @property campsiteId campsite reported.
+ * @property campsiteName its name.
+ * @property reporterId profile ID of the person who reported it.
+ * @property reporterName their name.
+ * @property reason why they reported it.
+ * @property createdAt when it was reported (epoch ms).
+ */
 data class Report(
     val id: String,
     val campsiteId: String,

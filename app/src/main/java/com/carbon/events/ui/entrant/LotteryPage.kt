@@ -64,7 +64,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** One campsite in a lottery, with its price, for the lottery page's campsite cards. */
+/**
+ * One campsite in a lottery, with its price, for the lottery page's campsite cards.
+ *
+ * @property lottery the campsite’s lottery in the group.
+ * @property campsite the campsite, or null if not loaded.
+ */
 data class LotterySite(val lottery: Lottery, val campsite: Campsite?) {
     /** Price per night, or null if the campsite is no longer listed. */
     val price: Int? get() = campsite?.pricePerNight
@@ -80,7 +85,17 @@ fun priceRange(sites: List<LotterySite>): IntRange? {
 fun priceRangeText(range: IntRange): String =
     if (range.first == range.last) "$${range.first} / night" else "$${range.first} – $${range.last} / night"
 
-/** State of the lottery page. */
+/**
+ * State of the lottery page.
+ *
+ * @property loading whether the lottery is still loading.
+ * @property lottery the lottery, or null if not found.
+ * @property myEntry the entrant’s entry, or null.
+ * @property action what the bottom button does.
+ * @property now current time (epoch ms).
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ */
 data class LotteryPageState(
     val loading: Boolean = true,
     val lottery: Lottery? = null,

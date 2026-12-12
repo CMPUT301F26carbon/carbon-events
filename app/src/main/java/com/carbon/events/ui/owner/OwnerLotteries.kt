@@ -370,7 +370,15 @@ fun WaitlistScreen(
     }
 }
 
-/** State of the owner's lotteries list. */
+/**
+ * State of the owner's lotteries list.
+ *
+ * @property loading whether lotteries are still loading.
+ * @property lotteries the owner’s lotteries.
+ * @property now current time (epoch ms).
+ * @property campsites campsites by ID.
+ * @property message error to show, or null.
+ */
 data class OwnerLotteriesState(
     val loading: Boolean = true,
     val lotteries: List<Lottery> = emptyList(),
@@ -423,7 +431,17 @@ class OwnerLotteriesViewModel(private val container: AppContainer) : ViewModel()
     }
 }
 
-/** State of the waiting-list screen. */
+/**
+ * State of the waiting-list screen.
+ *
+ * @property loading whether the waiting list is still loading.
+ * @property lottery the lottery, or null.
+ * @property entries people on the waiting list.
+ * @property now current time (epoch ms).
+ * @property drawing whether a draw is running.
+ * @property closing whether registration is being closed.
+ * @property message error to show, or null.
+ */
 data class WaitlistState(
     val loading: Boolean = true, val lottery: Lottery? = null, val entries: List<WaitlistEntry> = emptyList(), val now: Long = 0L,
     val drawing: Boolean = false, val closing: Boolean = false, val message: String? = null,

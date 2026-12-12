@@ -19,6 +19,20 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Everything the in-memory store holds, as one immutable snapshot.
+ *
+ * @property profiles profiles by ID.
+ * @property devices trusted phones by device ID.
+ * @property campsites campsites by ID.
+ * @property lotteries lotteries by ID.
+ * @property entries every waiting-list entry.
+ * @property notifications every notification.
+ * @property ratings every rating and review.
+ * @property follows campsite follows, as (user ID, campsite ID) pairs.
+ * @property chats chats by ID.
+ * @property messages every chat message.
+ * @property announcements notices owners sent.
+ * @property reports campsites reported to admins.
+ * @property invites shared-lottery invitations.
  */
 data class EventsSnapshot(
     val profiles: Map<String, UserProfile> = emptyMap(),

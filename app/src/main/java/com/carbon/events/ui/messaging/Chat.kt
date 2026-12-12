@@ -61,7 +61,15 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
 // ---- One chat ----
 
-/** State of one chat. */
+/**
+ * State of one chat.
+ *
+ * @property chat the conversation, or null while loading.
+ * @property messages its messages, oldest first.
+ * @property draft text being typed.
+ * @property sending whether a message is being sent.
+ * @property message error to show, or null.
+ */
 data class ChatState(
     val chat: Chat? = null,
     val messages: List<ChatMessage> = emptyList(),

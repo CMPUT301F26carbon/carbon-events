@@ -33,17 +33,38 @@ sealed interface ProfileState {
     /**
      * Signed out ([account] is null), or signed in to an account that has no profile yet
      * (sign-up was interrupted): show the Welcome / Create Account flow.
+     *
+     * @property account the signed-in login with no profile yet, or null.
      */
     data class Missing(val account: AuthAccount? = null) : ProfileState
 
-    /** Signed in with a profile. */
+    /**
+     * Signed in with a profile.
+     *
+     * @property profile the signed-in profile.
+     */
     data class Ready(val profile: UserProfile) : ProfileState
 
-    /** Signed in, but the profile couldn't be loaded: say so and offer to try again, never sign-up. */
+    /**
+     * Signed in, but the profile couldn't be loaded: say so and offer to try again, never sign-up.
+     *
+     * @property account the signed-in login whose profile couldn’t be loaded.
+     */
     data class Failed(val account: AuthAccount) : ProfileState
 }
 
-/** State of the edit-profile form. */
+/**
+ * State of the edit-profile form.
+ *
+ * @property name name in the form.
+ * @property email email in the form.
+ * @property phone phone number in the form.
+ * @property photoBase64 profile photo as compressed base64 JPEG, or null.
+ * @property errors problems to show under each field.
+ * @property saving whether a save is in progress.
+ * @property message error to show, or null.
+ * @property askPassword whether the password is needed to change the email.
+ */
 data class ProfileFormState(
     val name: String = "",
     val email: String = "",
@@ -219,6 +240,7 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
     /** Updates the phone field and clears its error. */
     fun onEmailChange(v: String) { _form.value = _form.value.copy(email = v, errors = _form.value.errors - Field.EMAIL) }
 
+    /** Updates the phone number in the form and clears its error. */
     fun onPhoneChange(v: String) { _form.value = _form.value.copy(phone = v, errors = _form.value.errors - Field.PHONE) }
 
     /**

@@ -34,22 +34,39 @@ import kotlinx.coroutines.flow.map
 
 /** Owner route names. */
 object OwnerRoutes {
+    /** Campsites tab. */
     const val CAMPSITES = "owner/campsites"
+    /** Lotteries tab. */
     const val LOTTERIES = "owner/lotteries"
+    /** Bookings tab. */
     const val BOOKINGS = "owner/bookings"
+    /** Profile tab. */
     const val PROFILE = "owner/profile"
+    /** Registering a campsite. */
     const val NEW = "owner/new"
+    /** Editing a campsite. */
     const val EDIT = "owner/edit/{id}"
+    /** Confirmation after a campsite is published. */
     const val PUBLISHED = "owner/published/{id}"
+    /** Managing one campsite. */
     const val MANAGE = "owner/campsite/{id}"
+    /** Creating a lottery, optionally for one campsite. */
     const val NEW_LOTTERY = "owner/lottery/new?campsiteId={campsiteId}"
+    /** A lottery’s waiting list. */
     const val WAITLIST = "owner/waitlist/{id}"
+    /** Editing a lottery. */
     const val EDIT_LOTTERY = "owner/lottery/edit/{id}"
+    /** One campsite’s bookings. */
     const val CAMPSITE_BOOKINGS = "owner/bookings/{id}"
+    /** Inbox tab. */
     const val INBOX = "owner/inbox"
+    /** The bell’s notifications. */
     const val NOTIFICATIONS = "owner/notifications"
+    /** A conversation with an entrant. */
     const val CHAT = "owner/chat/{id}"
+    /** Sending a notice to a lottery’s waiting list. */
     const val NOTIFY = "owner/notify/{id}"
+    /** A campsite’s price, guests and stay lengths. */
     const val AVAILABILITY = "owner/availability/{id}"
 
     /** Route to edit campsite [id]. */
@@ -210,9 +227,17 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
 
 /** Where tapping one of the owner's notifications goes. */
 sealed interface OwnerNoticeTarget {
-    /** One of their lotteries: its waiting list and winners. */
+    /**
+     * One of their lotteries: its waiting list and winners.
+     *
+     * @property id the lottery’s ID.
+     */
     data class Lottery(val id: String) : OwnerNoticeTarget
-    /** One of their campsites: its manage page. */
+    /**
+     * One of their campsites: its manage page.
+     *
+     * @property id the campsite’s ID.
+     */
     data class Campsite(val id: String) : OwnerNoticeTarget
     /** The Lotteries tab, where invitations to shared lotteries are answered and followed. */
     data object Lotteries : OwnerNoticeTarget

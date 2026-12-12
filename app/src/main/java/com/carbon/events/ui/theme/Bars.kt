@@ -42,7 +42,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
-/** One destination in the bottom navigation bar. */
+/**
+ * One destination in the bottom navigation bar.
+ *
+ * @property route destination route.
+ * @property label text under the icon.
+ * @property icon drawable for the tab.
+ * @property raised whether it is the raised centre button.
+ */
 data class NavItem(val route: String, val label: String, @param:DrawableRes val icon: Int, val raised: Boolean = false)
 
 private val BarShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)

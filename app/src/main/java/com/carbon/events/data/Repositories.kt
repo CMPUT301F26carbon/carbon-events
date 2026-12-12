@@ -310,19 +310,33 @@ interface NotificationRepository {
  * Inside the app a lottery's ID is "campsiteId/lotteryId", so one string finds its document.
  */
 object Paths {
+    /** Logins, by Firebase Authentication UID, pointing to their profile. */
     const val ACCOUNTS = "accounts"
+    /** A campsite’s ratings and reviews (subcollection). */
     const val RATINGS = "ratings"
+    /** People following a campsite (subcollection). */
     const val FOLLOWERS = "followers"
+    /** Notices an owner sent to a lottery’s waiting list (subcollection). */
     const val ANNOUNCEMENTS = "announcements"
+    /** Owner–entrant conversations. */
     const val CHATS = "chats"
+    /** A chat’s messages (subcollection). */
     const val MESSAGES = "messages"
+    /** Campsites reported to admins. */
     const val REPORTS = "reports"
+    /** Trusted phones, by device ID. */
     const val DEVICES = "devices"
+    /** Profiles. */
     const val USERS = "users"
+    /** A profile’s notifications (subcollection). */
     const val NOTIFICATIONS = "notifications"
+    /** Campsites. */
     const val CAMPSITES = "campsites"
+    /** A campsite’s lotteries (subcollection). */
     const val LOTTERIES = "lotteries"
+    /** A lottery’s waiting list (subcollection). */
     const val ENTRANTS = "entrants"
+    /** Invitations to share a lottery with other owners’ campsites. */
     const val LOTTERY_INVITES = "lotteryInvites"
 
     /** App-side lottery ID for lottery [key] of [campsiteId]. */

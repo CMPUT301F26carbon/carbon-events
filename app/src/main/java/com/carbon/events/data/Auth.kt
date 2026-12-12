@@ -51,7 +51,11 @@ object PhoneLogin {
     fun visible(email: String?): String = email.orEmpty().takeUnless(::isPhoneLogin).orEmpty()
 }
 
-/** Why signing up or in failed. */
+/**
+ * Why signing up or in failed.
+ *
+ * @property message what the person is told.
+ */
 enum class AuthError(val message: String) {
     WRONG_PASSWORD("Incorrect email, phone number or password."),
     EMAIL_TAKEN("An account already uses this email. Sign in instead."),
@@ -65,7 +69,11 @@ enum class AuthError(val message: String) {
     OTHER("Firebase sign-in failed. Check the app's Firebase setup and try again."),
 }
 
-/** Thrown by [AuthRepository] when signing up or in fails. */
+/**
+ * Thrown by [AuthRepository] when signing up or in fails.
+ *
+ * @property error which sign-in problem happened.
+ */
 class AuthException(val error: AuthError) : Exception(error.message)
 
 /**

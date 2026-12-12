@@ -292,7 +292,17 @@ private val avatarTones = listOf(
     EventsColors.AmberContainer to EventsColors.Amber,
 )
 
-/** State of the owner's Bookings screen. */
+/**
+ * State of the owner's Bookings screen.
+ *
+ * @property loading whether bookings are still loading.
+ * @property reservations current and upcoming stays.
+ * @property campsites the owner’s campsites.
+ * @property siteFilter campsite ID to show only its bookings, or null for all.
+ * @property today today (day number).
+ * @property ended cancelled and rejected stays.
+ * @property working whether a request is in progress.
+ */
 data class OwnerBookingsState(
     val loading: Boolean = true,
     val reservations: List<Reservation> = emptyList(),

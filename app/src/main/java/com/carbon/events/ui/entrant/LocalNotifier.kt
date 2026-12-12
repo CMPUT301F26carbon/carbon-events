@@ -123,11 +123,23 @@ object LocalNotifier {
 
 /** What tapping a phone notification opens. */
 sealed interface TapTarget {
-    /** The conversation a message arrived in. */
+    /**
+     * The conversation a message arrived in.
+     *
+     * @property chatId the chat to open.
+     */
     data class Chat(val chatId: String) : TapTarget
-    /** The lottery a result, spot, join, booking change or new lottery is about. */
+    /**
+     * The lottery a result, spot, join, booking change or new lottery is about.
+     *
+     * @property lotteryId the lottery to open.
+     */
     data class Lottery(val lotteryId: String) : TapTarget
-    /** The campsite a notice is about, when it names no lottery. */
+    /**
+     * The campsite a notice is about, when it names no lottery.
+     *
+     * @property campsiteId the campsite to open.
+     */
     data class Campsite(val campsiteId: String) : TapTarget
     /** Just the app (a warning, or anything without a campsite). */
     data object App : TapTarget

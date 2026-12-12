@@ -72,7 +72,12 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** The three Twilight Sky variants from Figma, drawn in code by [TwilightSky]. */
+/**
+ * The three Twilight Sky variants from Figma, drawn in code by [TwilightSky].
+ *
+ * @property moon whether the moon is drawn.
+ * @property mountains whether mountains are drawn.
+ */
 enum class SkyVariant(val moon: Boolean = false, val mountains: Boolean = false) {
     /** Explore: sky with the moon top-right. */
     MOON(moon = true),
@@ -317,13 +322,18 @@ private fun rememberSkyClock(): LongState {
 private fun animationsOff(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
-/** The four Scene themes from the Figma component set. */
+/**
+ * The four Scene themes from the Figma component set.
+ *
+ * @property image drawable for the scene.
+ */
 enum class SceneTheme(@param:DrawableRes val image: Int) {
     SUNSET(R.drawable.scene_sunset),
     DAY(R.drawable.scene_day),
     GOLDEN(R.drawable.scene_golden),
     NIGHT(R.drawable.scene_night);
 
+    /** Picking a scene for a campsite. */
     companion object {
         /** The theme used for the campsite with [id]. */
         fun forId(id: String): SceneTheme = entries[abs(id.hashCode()) % entries.size]

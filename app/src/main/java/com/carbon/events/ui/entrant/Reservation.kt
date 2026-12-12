@@ -51,7 +51,18 @@ import kotlinx.coroutines.launch
 
 private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
-/** State of one reservation's details. */
+/**
+ * State of one reservation's details.
+ *
+ * @property loading whether the reservation is still loading.
+ * @property entry the booked waiting-list entry, or null.
+ * @property lottery its lottery, or null.
+ * @property campsite its campsite, or null.
+ * @property myRating the guest’s review, or null.
+ * @property today today (day number).
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ */
 data class ReservationState(
     val loading: Boolean = true,
     val entry: WaitlistEntry? = null,
