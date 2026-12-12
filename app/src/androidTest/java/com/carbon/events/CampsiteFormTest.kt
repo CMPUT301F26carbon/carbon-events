@@ -3,6 +3,9 @@
  *
  * Purpose: Compose UI (intent) tests for CampsiteForm.kt: the campsite rules on the form (US 02.01.03).
  *
+ * New campsites are created with the phone at a known spot (Canmore), since a new campsite needs
+ * a map pin.
+ *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
@@ -35,7 +39,10 @@ class CampsiteFormTest {
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
     private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
+    @After fun forgetPhoneLocation() = DeviceLocation.set(null)
+
     private fun launchOwner(seed: suspend () -> Unit = {}) {
+        DeviceLocation.set(GeoPoint(51.089, -115.358))
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
             store.linkDevice(owner, owner)

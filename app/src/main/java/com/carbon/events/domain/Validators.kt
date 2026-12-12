@@ -8,7 +8,7 @@
 package com.carbon.events
 
 /** Form fields that can carry a validation error. */
-enum class Field { LOTTERY_NAME, SPOTS, NAME, EMAIL, PHONE, LOCATION, OCCUPANCY, PRICE, REG_START, REG_END, WINNERS, BOOK_START, BOOK_END, CAP, PASSWORD, AGE }
+enum class Field { LOTTERY_NAME, SPOTS, NAME, EMAIL, PHONE, LOCATION, MAP_PIN, OCCUPANCY, PRICE, REG_START, REG_END, WINNERS, BOOK_START, BOOK_END, CAP, PASSWORD, AGE }
 
 /** Validates the entrant profile form. */
 object ProfileValidator {
