@@ -61,7 +61,7 @@ The app has three roles:
 * Android (Kotlin), Jetpack Compose with Material 3, Android ViewModels as controllers, and repositories for data access
 * Firebase Cloud Firestore and Firebase Authentication
 * WorkManager for background lottery draws, results and message alerts
-* OpenStreetMap (osmdroid) for campsite maps, and OpenStreetMap Nominatim to centre the map on a typed location, with no API key
+* OpenStreetMap (osmdroid) for campsite maps, with no API key
 * CameraX and ML Kit for QR code scanning; ZXing for generating QR codes
 * JUnit, Robolectric, Compose UI tests, Espresso and the Firebase Emulator for testing, with Roborazzi for screenshots
 * GitHub Actions for continuous integration (unit, UI and Firestore tests)
@@ -117,7 +117,6 @@ We use these open-source and third-party libraries. Each is used under its own l
 | [ZXing](https://github.com/zxing/zxing) | Generating promo QR codes | Apache 2.0 |
 | [osmdroid](https://github.com/osmdroid/osmdroid) | Campsite maps | Apache 2.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Map tiles and data | © OpenStreetMap contributors, ODbL |
-| [Nominatim](https://nominatim.org/) (OpenStreetMap) | Finding a typed campsite location on the map | © OpenStreetMap contributors, ODbL |
 | [JUnit 4](https://junit.org/junit4/), [AndroidX Test and Espresso](https://developer.android.com/training/testing) | Unit and UI tests | EPL 1.0 / Apache 2.0 |
 | [Robolectric](https://robolectric.org/) | Running Android tests on the JVM | MIT |
 | [Roborazzi](https://github.com/takahirom/roborazzi) | Screenshot tests | Apache 2.0 |

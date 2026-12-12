@@ -33,10 +33,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,8 +71,9 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMap by rememberSaveable { mutableStateOf(false) }
-    var geoStart by remember { mutableStateOf<Pair<Double, Double>?>(null) }
-    val scope = rememberCoroutineScope()
+    // With no pin yet, the map opens where this phone is (the same location "Near Me" uses), or on Banff.
+    val here by DeviceLocation.location.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { if (DeviceLocation.hasPermission(context)) DeviceLocation.refresh(context) }
     var customTag by rememberSaveable { mutableStateOf("") }
     var addingTag by rememberSaveable { mutableStateOf(false) }
     var photoError by remember { mutableStateOf(false) }
@@ -82,9 +83,6 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             photoError = data == null
             if (data != null) vm.update { it.copy(imageBase64 = data) }
         }
-    }
-    val openMap = {
-        if (s.latitude == null && s.location.isNotBlank()) scope.launch { geoStart = Geocoding.find(s.location); showMap = true } else showMap = true
     }
     androidx.activity.compose.BackHandler { if (!vm.back()) onBack() }
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -122,13 +120,13 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             }
             if (photoError) Text("Couldn’t read that photo. Try another one.", style = EventsType.Caption, color = EventsColors.Danger)
 
-            EventsTextField(s.name, { v -> vm.update(Field.NAME) { it.copy(name = v) } }, "Campsite name", Modifier.testTag("form_name"), "e.g. Bow River Sites", s.errors[Field.NAME])
-            EventsTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
+            EventsTextField(s.name, { v -> vm.update(Field.NAME) { it.copy(name = v.take(CampsiteValidator.MAX_NAME)) } }, "Campsite name", Modifier.testTag("form_name"), "e.g. Bow River Sites", s.errors[Field.NAME])
+            EventsTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v.take(CampsiteValidator.MAX_LOCATION)) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
             // Figma O-EDIT: a map preview under the location; tap it to set or move the pin.
             Box(
-                Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { openMap() }.testTag("form_map"),
+                Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { showMap = true }.testTag("form_map"),
             ) {
-                if (s.latitude != null && s.longitude != null) MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { openMap() })
+                if (s.latitude != null && s.longitude != null) MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { showMap = true })
                 else Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
                     MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
                 }
@@ -159,7 +157,7 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
         }
     }
     if (showMap) {
-        MapPickerDialog(s.latitude?.let { lat -> s.longitude?.let { lat to it } } ?: geoStart, onConfirm = { lat, lng -> vm.setPin(lat, lng); showMap = false }, onDismiss = { showMap = false })
+        MapPickerDialog(mapPickerStart(s.latitude, s.longitude, here), onConfirm = { lat, lng -> vm.setPin(lat, lng); showMap = false }, onDismiss = { showMap = false })
     }
 }
 
@@ -182,7 +180,7 @@ private fun ColumnScope.AvailabilityStep(s: CampsiteFormState, vm: CampsiteFormV
             }
         }
         MetaItem(R.drawable.ic_calendar, s.cancellation.summary, EventsColors.TextSecondary)
-        EventsTextField(s.rules, { v -> vm.update { it.copy(rules = v) } }, "Campsite rules", Modifier.testTag("form_rules"), "e.g. Quiet hours 10 PM – 7 AM, pets on a leash", singleLine = false, minLines = 3, supporting = "Guests accept these when they book.")
+        EventsTextField(s.rules, { v -> vm.update { it.copy(rules = v.take(CampsiteValidator.MAX_RULES)) } }, "Campsite rules", Modifier.testTag("form_rules"), "e.g. Quiet hours 10 PM – 7 AM, pets on a leash", singleLine = false, minLines = 3, supporting = "Guests accept these when they book.")
         if (s.message != null) Text(s.message, style = EventsType.BodySmall, color = EventsColors.Danger)
     }
 }
@@ -302,3 +300,7 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
         }
     }
 }
+
+/** Where the map picker opens: the campsite's pin, else where this phone is, else null (the picker's Banff default). */
+internal fun mapPickerStart(latitude: Double?, longitude: Double?, here: GeoPoint?): Pair<Double, Double>? =
+    if (latitude != null && longitude != null) latitude to longitude else here?.let { it.latitude to it.longitude }

@@ -324,7 +324,7 @@ fun WaitlistScreen(
                     EmptyState(
                         R.drawable.ic_group,
                         if (tab == 0) (if (s.entries.isEmpty()) "No one has joined yet" else "Everyone was drawn") else if (lot.status != LotteryStatus.DRAWN) "Not drawn yet" else "No winners",
-                        if (tab == 0) "Campers can join once the waitlist opens." else "Winners are drawn automatically on ${formatDayTime(lot.registrationEnd)}.",
+                        if (tab == 0) waitlistHint(lot, s.now) else "Winners are drawn automatically on ${formatDayTime(lot.registrationEnd)}.",
                     )
                 }
             }
@@ -469,4 +469,11 @@ class WaitlistViewModel(private val container: AppContainer, private val lottery
         drawing.value = true
         viewModelScope.launch { runCatching { container.lotteries.runDrawIfDue(lotteryId, container.clock.now()) }; drawing.value = false }
     }
+}
+
+/** What the empty waiting list says: when campers can join, or that they can join now. */
+internal fun waitlistHint(lot: Lottery, now: Long): String = when {
+    lot.status == LotteryStatus.DRAWN || lot.closedAt != null || now >= lot.registrationEnd -> "No one joined before the waitlist closed."
+    now < lot.registrationStart -> "Campers can join once the waitlist opens on ${formatDayTime(lot.registrationStart)}."
+    else -> "The waitlist is open. Campers who join show up here."
 }
