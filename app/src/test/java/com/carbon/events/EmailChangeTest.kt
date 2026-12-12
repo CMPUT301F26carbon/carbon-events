@@ -4,8 +4,9 @@
  * Purpose: Unit tests for changing the sign-in email (ProfileViewModel in ProfileViewModel.kt,
  * US 01.07.03): a new email takes effect straight away, so the person signs in with it from then
  * on; only where Firebase insists on a confirmation link does the profile keep the old email until
- * it's opened; an email that can't be used saves nothing and says why; a phone-only profile saves
- * its contact email straight away.
+ * it's opened; where Firebase wants a fresh sign-in, the person types their password instead of
+ * signing out and back in; an email that can't be used saves nothing and says why; a phone-only
+ * profile saves its contact email straight away.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
  * tests for changing the sign-in email." Reviewed, edited and run by Team Carbon.
@@ -127,14 +128,40 @@ class EmailChangeTest {
         assertNull(vm.pendingEmail.value)
     }
 
-    @Test fun whenFirebaseWantsAFreshSignIn_itSaysToSignInAgain() = runTest(dispatcher) {
-        val stale = object : AuthRepository by auth {
-            override suspend fun changeEmail(newEmail: String): Boolean = throw AuthException(AuthError.SIGN_IN_AGAIN)
-        }
-        val vm = open(login = stale)
+    /** A login Firebase calls stale: it won't change the email until the password is confirmed. */
+    private fun staleLogin() = object : AuthRepository by auth {
+        var confirmed = false
+        override suspend fun confirmPassword(password: String) { auth.confirmPassword(password); confirmed = true }
+        override suspend fun changeEmail(newEmail: String): Boolean =
+            if (confirmed) auth.changeEmail(newEmail) else throw AuthException(AuthError.SIGN_IN_AGAIN)
+    }
+
+    @Test fun whenFirebaseWantsAFreshSignIn_itAsksForThePassword_insteadOfSigningOut() = runTest(dispatcher) {
+        val vm = open(login = staleLogin())
         vm.onEmailChange("adam.kent@example.com")
         vm.save()
-        assertEquals(AuthError.SIGN_IN_AGAIN.message, vm.form.value.message)
+        assertTrue(vm.form.value.askPassword)
+        assertNull("no sign-out message", vm.form.value.message)
+        assertEquals("adam@example.com", saved().email)
+    }
+
+    @Test fun withThePasswordConfirmed_theNewEmailIsSaved() = runTest(dispatcher) {
+        val vm = open(login = staleLogin())
+        vm.onEmailChange("adam.kent@example.com")
+        vm.save()
+        vm.save(password = "campfire8")
+        assertEquals("adam.kent@example.com", saved().email)
+        assertFalse(vm.form.value.askPassword)
+        assertTrue(vm.saved.value)
+    }
+
+    @Test fun aWrongPassword_savesNothing_andSaysSo() = runTest(dispatcher) {
+        val vm = open(login = staleLogin())
+        vm.onEmailChange("adam.kent@example.com")
+        vm.save()
+        vm.save(password = "wrong-one")
+        assertEquals(AuthError.WRONG_PASSWORD.message, vm.form.value.message)
+        assertTrue("still asks", vm.form.value.askPassword)
         assertEquals("adam@example.com", saved().email)
     }
 
