@@ -348,8 +348,8 @@ fun WaitlistScreen(
                                     style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            // Individual messages are only for entrants selected in this lottery.
-                            if (e.status == EntryStatus.WON) RoundIconButton(
+                            // The owner can message anyone on the list; only those selected can reply.
+                            RoundIconButton(
                                 R.drawable.ic_chat, "Message ${e.entrantName}", EventsColors.PrimaryContainer, EventsColors.Text, Modifier.testTag("waitlist_chat_${e.entrantId}"),
                             ) { onChat(Chat(Chat.idFor(lot.campsiteId, e.entrantId), lot.campsiteId, lot.campsiteName, lot.ownerId, ownerName, e.entrantId, e.entrantName, lotteryKey = Paths.keyOf(lot.id))) }
                             when (e.status) {

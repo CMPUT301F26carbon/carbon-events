@@ -1,7 +1,8 @@
 /*
  * SocialTest.kt (Tausif)
  *
- * Purpose: Compose tests for Social.kt, the wow-factor chat: an owner messages a selected entrant (US 02.12.01), and an entrant who was not selected can only read the owner's notices.
+ * Purpose: Compose tests for Social.kt, the wow-factor chat: an owner messages a selected entrant (US 02.12.01)
+ * or one who wasn't selected, and an entrant who was not selected can only read the owner's messages.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
  * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
@@ -48,6 +49,17 @@ class SocialTest {
         assertEquals("Firewood is sold at the gate.", msg.text)
         assertEquals("owner-1", msg.senderId)
         compose.onNodeWithText("Firewood is sold at the gate.").assertExists()
+    }
+
+    @Test fun owner_messagesAnEntrantWhoWasntSelected() {
+        val chat = chatWith("entrant-1")
+        open("owner-1", "Priya", chat)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("chat_input")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithTag("chat_read_only").assertCountEquals(0)
+        compose.onNodeWithTag("chat_input").performTextInput("A spot may open up next week.")
+        compose.onNodeWithTag("chat_send").performClick()
+        compose.waitUntil(5_000) { runBlocking { store.observeMessages(chat.id).first() }.isNotEmpty() }
+        assertEquals("owner-1", runBlocking { store.observeMessages(chat.id).first() }.single().senderId)
     }
 
     @Test fun entrantNotSelected_canOnlyReadNotices() {

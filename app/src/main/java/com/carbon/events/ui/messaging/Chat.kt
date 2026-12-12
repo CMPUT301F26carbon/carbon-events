@@ -200,9 +200,9 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
                 Text(
                     when {
                         s.canSend == false && me == chat.entrantId -> "Notices from ${chat.ownerName} about ${chat.campsiteName} will show up here."
-                        s.canSend == false -> "Notices you send to ${chat.entrantName} will show up here."
                         me == chat.entrantId -> "Ask ${chat.ownerName} anything about ${chat.campsiteName}."
-                        else -> "Start the conversation with ${chat.entrantName}."
+                        s.entry?.status == EntryStatus.WON -> "Start the conversation with ${chat.entrantName}."
+                        else -> "Message ${chat.entrantName}. They can read it, and reply once they're selected."
                     },
                     style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )
@@ -224,19 +224,15 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
             }
         }
         s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.padding(horizontal = PageMargin)) }
-        // One-way until selected: entrants who weren't picked (or are still in the draw) read the
-        // owner's notices but can't reply.
+        // One-way until selected: the owner can always write, but entrants who weren't picked (or
+        // are still in the draw) read the owner's messages and can't reply.
         if (s.canSend == false) Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)
                 .clip(EventsShapes.Medium).background(EventsColors.Surface).padding(12.dp).testTag("chat_read_only"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             EventsIcon(R.drawable.ic_info, size = 16.dp, tint = EventsColors.Text)
-            Text(
-                if (me == chat.ownerId) "Notices only. You can message this guest once they're selected."
-                else "Only the owner can send messages here. You can reply if you're selected.",
-                style = EventsType.BodySmall, color = EventsColors.Text,
-            )
+            Text("Only the owner can send messages here. You can reply if you're selected.", style = EventsType.BodySmall, color = EventsColors.Text)
         } else if (s.canSend == true) Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)) {
             s.photo?.let { PendingPhoto(it, vm::removePhoto, Modifier.padding(bottom = 8.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
