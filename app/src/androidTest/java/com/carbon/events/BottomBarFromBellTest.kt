@@ -4,7 +4,8 @@
  * Purpose: Compose UI (intent) tests for the bottom tab bar on pages opened over a tab: the
  * notifications page (entrant and owner) and a campsite's manage page keep the bar, and every
  * tab tapped there opens that tab instead of leaving the page stuck where it was; and a lottery's
- * notice opens that lottery's page, with back returning to the list.
+ * notice opens that lottery's page, with back returning to the list; and after a lottery's "My
+ * lotteries" button, the Lotteries tab still opens the list instead of bringing that lottery back.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
  * tests that the bottom tabs work from the notifications page." Reviewed, edited and run by Team Carbon.
@@ -108,5 +109,44 @@ class BottomBarFromBellTest {
         waitFor(hasTestTag("lottery_page"))
         androidx.test.espresso.Espresso.pressBack()
         waitFor(notifications)
+    }
+
+    private val myLotteries = hasTestTag("my_lottery_lot-two-jack")
+    private val lotteryPage = hasTestTag("lottery_page")
+
+    private fun lotteriesTabShowsTheList() {
+        tab("Bookings"); waitFor(hasTestTag("entrant_bookings"))
+        tab("Lotteries"); waitFor(myLotteries)
+        compose.onAllNodes(lotteryPage, useUnmergedTree = true).assertCountEquals(0)
+        tab("Explore"); waitFor(hasTestTag("explore"))
+        compose.onAllNodes(lotteryPage, useUnmergedTree = true).assertCountEquals(0)
+        tab("Lotteries"); waitFor(myLotteries)
+        compose.onAllNodes(lotteryPage, useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun entrant_afterALotterysMyLotteriesButton_theLotteriesTabStillOpensTheList() {
+        launch(Role.ENTRANT); waitFor(hasTestTag("explore"))
+        runBlocking { store.joinWaitlist("lot-two-jack", "test-phone", "Adam Kent", now) }
+        tab("Lotteries"); waitFor(myLotteries)
+        compose.onNodeWithTag("my_lottery_lot-two-jack").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor(lotteryPage)
+        waitFor(hasText("My lotteries"))
+        compose.onNodeWithText("My lotteries").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor(myLotteries)
+        compose.onAllNodes(lotteryPage, useUnmergedTree = true).assertCountEquals(0)
+        lotteriesTabShowsTheList()
+    }
+
+    @Test fun entrant_fromALotteryOpenedByItsNotice_theLotteriesTabStillOpensTheList() {
+        launch(Role.ENTRANT); waitFor(hasTestTag("explore"))
+        runBlocking { store.joinWaitlist("lot-two-jack", "test-phone", "Adam Kent", now) }
+        entrantBell()
+        compose.onNodeWithTag("notification_JOINED").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor(lotteryPage)
+        waitFor(hasText("My lotteries"))
+        compose.onNodeWithText("My lotteries").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor(myLotteries)
+        compose.onAllNodes(lotteryPage, useUnmergedTree = true).assertCountEquals(0)
+        lotteriesTabShowsTheList()
     }
 }
