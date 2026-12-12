@@ -2,8 +2,8 @@
  * LotteryRulesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for LotteryRules.kt that no other test calls directly: filling spots a
- * winner gave back (after US 01.04.03), but not once the stays are over, and the notice for a
- * rejected reservation.
+ * winner gave back (after US 01.04.03), but not once the stays are over, the notice for a
+ * rejected reservation, and which entries a deleted profile takes off the list.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of LotteryRules.kt that isn't tested yet."
  * Reviewed, edited and run by Team Carbon.
@@ -98,5 +98,16 @@ class LotteryRulesTest {
         assertTrue("no period set yet", LotteryDrawer.hasNightsLeft(drawn(1, 1).copy(bookingStartDay = null, bookingEndDay = null), now))
         assertTrue(LotteryDrawer.hasNightsLeft(drawn(1, 1).copy(bookingStartDay = today + 2, bookingEndDay = today + 9), now))
         assertTrue(!LotteryDrawer.hasNightsLeft(drawn(1, 1).copy(bookingStartDay = today - 9, bookingEndDay = today - 2), now))
+    }
+
+    @Test fun deletingAProfile_takesOffWaitingEntries_andLosingOnesWhileSpotsCanBeRedrawn() {
+        val today = dayOf(now)
+        val open = drawn(1, 1).copy(bookingStartDay = today + 2, bookingEndDay = today + 9)
+        val over = open.copy(bookingStartDay = today - 9, bookingEndDay = today - 2)
+        fun entry(status: EntryStatus) = WaitlistEntry(open.id, "me", "Me", now, status)
+        assertTrue("waiting for the draw", LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.WAITING), now))
+        assertTrue("lost, a spot could still come back", LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.LOST), now))
+        assertTrue("lost, stays are over: kept as a result", !LotteryDrawer.leavesOnDelete(over, entry(EntryStatus.LOST), now))
+        assertTrue("won is handled by giving the spot back", !LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.WON), now))
     }
 }
