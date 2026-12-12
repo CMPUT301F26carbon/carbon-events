@@ -2,8 +2,8 @@
  * OwnerCampsiteDetailsTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for the details an owner gives a campsite in the form:
- * amenities, tags (suggested and their own), the map pin and what the form refuses
- * (US 02.01.02).
+ * amenities, tags (suggested and their own), the map pin and what the form refuses, including
+ * names and locations longer than the server keeps (US 02.01.02).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
  * UI (intent) tests for the campsite details an owner enters in the campsite form." Reviewed,
@@ -126,6 +126,14 @@ class OwnerCampsiteDetailsTest {
         launch()
         compose.onNodeWithTag("form_map").assertExists()
         compose.onNodeWithTag("form_photo").assertExists()
+    }
+
+    @Test fun form_stopsTheNameAndLocation_atWhatTheServerKeeps() {
+        launch()
+        field("form_name").performTextInput("N".repeat(100))
+        field("form_location").performTextInput("L".repeat(150))
+        field("form_name").assert(hasText("N".repeat(CampsiteValidator.MAX_NAME)))
+        field("form_location").assert(hasText("L".repeat(CampsiteValidator.MAX_LOCATION)))
     }
 
     @Test fun form_withoutANameOrLocation_doesNotMoveOn() {

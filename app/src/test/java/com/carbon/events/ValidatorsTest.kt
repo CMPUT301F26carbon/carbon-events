@@ -46,6 +46,15 @@ class ValidatorsTest {
         assertEquals(setOf(Field.NAME, Field.LOCATION, Field.OCCUPANCY, Field.PRICE), errors.keys)
     }
 
+    @Test fun campsite_nameAndLocation_stayWithinWhatTheServerKeeps() {
+        val errors = CampsiteValidator.validate("x".repeat(CampsiteValidator.MAX_NAME + 1), "y".repeat(CampsiteValidator.MAX_LOCATION + 1), 6, 65)
+        assertEquals(setOf(Field.NAME, Field.LOCATION), errors.keys)
+        assertTrue(CampsiteValidator.validate("x".repeat(CampsiteValidator.MAX_NAME), "y".repeat(CampsiteValidator.MAX_LOCATION), 6, 65).isEmpty())
+        assertEquals(80, CampsiteValidator.MAX_NAME)
+        assertEquals(120, CampsiteValidator.MAX_LOCATION)
+        assertEquals(1000, CampsiteValidator.MAX_RULES)
+    }
+
     @Test fun lottery_validForm() = assertTrue(LotteryValidator.validate(NOW, NOW + 3 * DAY, 4, NOW).isEmpty())
 
     @Test fun lottery_closeMustFollowOpen() = assertTrue(Field.REG_END in LotteryValidator.validate(NOW + DAY, NOW + DAY, 4, NOW))

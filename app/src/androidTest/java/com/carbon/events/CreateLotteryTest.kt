@@ -1,7 +1,7 @@
 /*
  * CreateLotteryTest.kt (Aditya)
  *
- * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), a lottery needs a name and keeps it, and lotteries sharing nights at a campsite must fit its spots. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
+ * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), a lottery needs a name and keeps it, it offers an optional photo, and lotteries sharing nights at a campsite must fit its spots. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for creating a lottery."
  * Reviewed, edited and run by Team Carbon.
@@ -83,6 +83,14 @@ class CreateLotteryTest {
     }
 
     private fun newLotteries(before: Set<String>) = store.snapshot.lotteries.values.filter { it.id !in before }
+
+    @Test fun aNewLottery_offersAnOptionalPhoto() {
+        launchOwner()
+        newLottery()
+        compose.onNodeWithTag("lottery_photo").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Add a lottery photo", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Remove photo").assertDoesNotExist()
+    }
 
     @Test fun aLotteryNeedsAName_andKeepsIt() {
         launchOwner()

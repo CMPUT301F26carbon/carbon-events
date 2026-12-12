@@ -5,7 +5,8 @@
  * each row is titled with the lottery's name and says which campsite it's for, and the invitations
  * sent for a lottery show inside that lottery's row, named by the campsite invited, instead of in a
  * separate box (US 02.04.08), lotteries are split into Live Now, Opening Soon and Recently Drawn, and
- * on a waiting list the owner can message anyone, selected or not (US 02.12.01).
+ * on a waiting list the owner can message anyone, selected or not (US 02.12.01). New lotteries start
+ * from the Add button at the top right.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
  * tests for the owner's lottery list showing lottery names and the invitations sent under each one."
@@ -34,12 +35,14 @@ class OwnerLotteriesListTest {
         lot.registrationStart, lot.registrationEnd, null, null, lot.winnerCount, null, status, lotteryName = lot.title,
     )
 
+    private var newTapped = 0
+
     private fun show(vararg invites: LotteryInvite, more: List<Lottery> = emptyList()) {
         val store = InMemoryEventsStore(EventsSnapshot(
             campsites = mapOf("gym" to gym), lotteries = (listOf(lot) + more).associateBy { it.id }, invites = invites.toList(),
         ))
         val c = AppContainer.inMemory("owner-1", FixedClock(now), store)
-        compose.setContent { EventsTheme { OwnerLotteriesScreen(c, onOpen = {}, onNew = {}) } }
+        compose.setContent { EventsTheme { OwnerLotteriesScreen(c, onOpen = {}, onNew = { newTapped++ }) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("owner_lottery_${lot.id}").fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -94,5 +97,16 @@ class OwnerLotteriesListTest {
         compose.setContent { EventsTheme { WaitlistScreen(AppContainer.inMemory("owner-1", FixedClock(now), store), drawn.id, onBack = {}) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Lee Lost", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Message Lee Lost", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun theAddButtonAtTheTopRight_startsANewLottery_aboveTheList() {
+        show()
+        compose.onNodeWithTag("owner_new_lottery").assertIsDisplayed()
+        compose.onNodeWithText("New lottery").assertDoesNotExist()
+        val add = compose.onNodeWithTag("owner_new_lottery").getBoundsInRoot()
+        val row = compose.onNodeWithTag("owner_lottery_${lot.id}").getBoundsInRoot()
+        org.junit.Assert.assertTrue("above the list", add.bottom <= row.top)
+        compose.onNodeWithTag("owner_new_lottery").performClick()
+        org.junit.Assert.assertEquals(1, newTapped)
     }
 }
