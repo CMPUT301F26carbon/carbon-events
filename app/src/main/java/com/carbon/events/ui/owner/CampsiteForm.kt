@@ -74,6 +74,11 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
     // With no pin yet, the map opens where this phone is (the same location "Near Me" uses), or on Banff.
     val here by DeviceLocation.location.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { if (DeviceLocation.hasPermission(context)) DeviceLocation.refresh(context) }
+    // A new campsite with no pin set is saved where this phone is.
+    LaunchedEffect(here) { vm.phoneLocation = here }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) DeviceLocation.refresh(context)
+    }
     var customTag by rememberSaveable { mutableStateOf("") }
     var addingTag by rememberSaveable { mutableStateOf(false) }
     var photoError by remember { mutableStateOf(false) }
@@ -126,10 +131,31 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             Box(
                 Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { showMap = true }.testTag("form_map"),
             ) {
-                if (s.latitude != null && s.longitude != null) MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { showMap = true })
-                else Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
-                    MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
+                val phone = here
+                when {
+                    s.latitude != null && s.longitude != null -> MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { showMap = true })
+                    campsiteId == null && phone != null -> {
+                        MapPreview(phone.latitude, phone.longitude, "Your location", height = 84.dp, onClick = { showMap = true })
+                        Text(
+                            "Your location · tap to change",
+                            style = EventsType.Caption, color = EventsColors.Text,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(EventsShapes.Small)
+                                .background(EventsColors.Surface).padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                    else -> Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
+                        MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
+                    }
                 }
+            }
+            if (campsiteId == null && s.latitude == null && here == null) {
+                SecondaryButton(
+                    "Use my location", {
+                        if (DeviceLocation.hasPermission(context)) DeviceLocation.refresh(context)
+                        else askLocation.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    },
+                    Modifier.fillMaxWidth().testTag("form_use_location"), icon = R.drawable.ic_location, size = ButtonSize.SMALL,
+                )
             }
 
             Stepper(s.maxOccupancy, { v -> vm.update(Field.OCCUPANCY) { it.copy(maxOccupancy = v) } }, 1, 50, "Max occupancy", supporting = "Guests per site")
@@ -270,6 +296,9 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
         return false
     }
 
+    /** Where this phone is, if known: a new campsite with no pin set is saved here. */
+    var phoneLocation: GeoPoint? = null
+
     /**
      * Validates and saves.
      *
@@ -287,8 +316,8 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
             id = "", ownerId = container.userId, ownerName = owner.name, name = "", location = "", maxOccupancy = 1,
             createdAt = container.clock.now(),
         )
-        // A new campsite always goes on the map: with no pin set, it's put where the picker opens (Banff).
-        val pin = if (original == null) pinOrDefault(s.latitude, s.longitude) else null
+        // A new campsite always goes on the map: with no pin set, it's put where this phone is, else Banff.
+        val pin = if (original == null) pinOrDefault(s.latitude, s.longitude, phoneLocation) else null
         val site = base.copy(
             ownerName = owner.name, name = s.name.trim(), location = s.location.trim(),
             latitude = pin?.first ?: s.latitude, longitude = pin?.second ?: s.longitude,
@@ -311,6 +340,9 @@ internal fun mapPickerStart(latitude: Double?, longitude: Double?, here: GeoPoin
 /** Where the map picker opens when there's nothing better, and where a new campsite with no pin is saved: Banff. */
 val DEFAULT_MAP_PIN: Pair<Double, Double> = 51.1784 to -115.5708
 
-/** The pin a new campsite is saved with: the one the owner set, else [DEFAULT_MAP_PIN]. */
-fun pinOrDefault(latitude: Double?, longitude: Double?): Pair<Double, Double> =
-    if (latitude != null && longitude != null) latitude to longitude else DEFAULT_MAP_PIN
+/** The pin a new campsite is saved with: the one the owner set, else where the phone is ([here]), else [DEFAULT_MAP_PIN]. */
+fun pinOrDefault(latitude: Double?, longitude: Double?, here: GeoPoint? = null): Pair<Double, Double> = when {
+    latitude != null && longitude != null -> latitude to longitude
+    here != null -> here.latitude to here.longitude
+    else -> DEFAULT_MAP_PIN
+}
