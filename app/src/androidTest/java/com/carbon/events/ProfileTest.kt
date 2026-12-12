@@ -4,7 +4,8 @@
  * Purpose: Compose UI (intent) tests for Profile.kt: turning notifications off (US 01.10.01), "Log out of
  * all devices", and the password Delete my profile asks for when Firebase wants a fresh sign-in
  * (US 01.08.01), and a new sign-in email taking effect straight away, or showing a note while it waits
- * for its link where Firebase wants one (US 01.07.03).
+ * for its link where Firebase wants one, and asking for the password instead of telling the person to
+ * sign out and back in when Firebase wants a fresh sign-in (US 01.07.03).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the profile page."
  * Reviewed, edited and run by Team Carbon.
@@ -137,6 +138,27 @@ class ProfileTest {
     }
 
     // ---- Changing the sign-in email ----
+
+    @Test fun whenFirebaseWantsAFreshSignIn_thePasswordIsAsked_andTheEmailChanges() {
+        val auth = InMemoryAuth()
+        val stale = object : AuthRepository by auth {
+            var confirmed = false
+            override suspend fun confirmPassword(password: String) { auth.confirmPassword(password); confirmed = true }
+            override suspend fun changeEmail(newEmail: String): Boolean =
+                if (confirmed) auth.changeEmail(newEmail) else throw AuthException(AuthError.SIGN_IN_AGAIN)
+        }
+        launch(auth = stale) { store.saveProfile(adam.copy(authUid = auth.signUp("adam@example.com", "campfire8").uid)) }
+        tap("profile_edit")
+        waitFor("profile_email")
+        field("profile_email").performTextClearance()
+        field("profile_email").performTextInput("adam.kent@example.com")
+        tap("profile_save")
+        waitFor("profile_password")
+        compose.onNodeWithText("log out and sign in again", substring = true).assertDoesNotExist()
+        field("profile_password").performTextInput("campfire8")
+        tap("profile_save")
+        compose.waitUntil(10_000) { store.snapshot.profiles.getValue(phone).email == "adam.kent@example.com" }
+    }
 
     @Test fun aNewEmail_takesEffectStraightAway_withNoNoteAboutALink() {
         val auth = InMemoryAuth()
