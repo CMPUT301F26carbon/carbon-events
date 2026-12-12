@@ -285,7 +285,7 @@ fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Mod
  */
 @Composable
 fun MapPickerDialog(initial: Pair<Double, Double>?, onConfirm: (Double, Double) -> Unit, onDismiss: () -> Unit) {
-    var pin by remember { mutableStateOf(initial ?: (51.1784 to -115.5708)) }
+    var pin by remember { mutableStateOf(initial ?: DEFAULT_MAP_PIN) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         TwilightSky {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
