@@ -114,7 +114,6 @@ fun TextLinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
 /** Round glass icon button: a 44dp circle (#121846 at 38%, 16% white outline, 22dp icon) inside a 48dp tap area. */
 @Composable
 fun GlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, badge: Boolean = false, badgeText: String? = null) {
-    // Only the tap area is round; the count sits beside it so it shows whole over the circle's edge.
     Box(modifier.size(48.dp)) {
         Box(
             Modifier.matchParentSize().clip(CircleShape).clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),

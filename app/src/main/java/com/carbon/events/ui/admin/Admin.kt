@@ -141,7 +141,6 @@ private fun AdminCampsitesScreen(container: AppContainer, removedName: String?, 
     val list = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(removedName) {
         if (removedName != null) {
-            // The banner sits above the list, so scroll up to it or an admin far down never sees it.
             list.animateScrollToItem(REMOVED_BANNER_ROW)
             kotlinx.coroutines.delay(4_000)
             onBannerShown()
@@ -239,7 +238,6 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BackTopBar("Campsite Review", onBack)
         val c = site
-        // Still loading, or gone because this admin just removed it: show nothing rather than "Not found".
         if (load == null) return@Column
         if (c == null) { if (!s.removed && !s.removing) EmptyState(R.drawable.ic_info, "Not found", "This campsite has already been removed."); return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

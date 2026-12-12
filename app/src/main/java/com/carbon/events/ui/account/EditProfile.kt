@@ -78,7 +78,6 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
                 supporting = if (profile.email.isBlank()) "Optional. You sign in with your phone number."
                     else "If you change it, you'll sign in with the new email from then on.",
             )
-            // Firebase wants a fresh sign-in to change the email: the password stands in for signing out and back in.
             if (form.askPassword) {
                 val focus = remember { FocusRequester() }
                 val bring = remember { BringIntoViewRequester() }

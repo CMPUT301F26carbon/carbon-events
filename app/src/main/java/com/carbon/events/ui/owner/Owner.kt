@@ -112,7 +112,6 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             // Figma O-MANAGE keeps the nav bar, with Campsites selected.
             bottomBar = {
-                // The manage page and the bell's notifications sit over Campsites and keep the bar.
                 val selected = if (route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) OwnerRoutes.CAMPSITES else route
                 if (route in tabs.map { it.route } || route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) {
                     EventsNavBar(tabs, selected) { nav.tapTab(it.route, tabRoutes) }
@@ -178,7 +177,6 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     composable(OwnerRoutes.CAMPSITE_BOOKINGS, arguments = idArg) {
                         OwnerBookingsScreen(container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }, onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) })
                     }
-                    // The bell: the owner's conversations and app updates (invitation answers, warnings), newest first.
                     composable(OwnerRoutes.NOTIFICATIONS) {
                         val myCampsites by remember { container.campsites.observeCampsitesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
                         val myLotteries by remember { container.lotteries.observeLotteriesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
@@ -204,7 +202,6 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                 NewMessageBannerHost(container, Modifier.align(Alignment.TopCenter)) { nav.navigate(OwnerRoutes.chat(it)) }
                 AskOwnerForNotificationsOnce()
                 OpenTappedChat(container) { nav.navigate(OwnerRoutes.chat(it)) }
-                // An owner's lottery notices (shared-lottery invitations and answers) are handled on Lotteries.
                 OpenTappedLottery { nav.tapTab(OwnerRoutes.LOTTERIES, tabRoutes) }
             }
         }

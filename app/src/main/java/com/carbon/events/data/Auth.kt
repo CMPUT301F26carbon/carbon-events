@@ -289,7 +289,6 @@ class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
                 user.updateEmail(email).await()
                 false
             } catch (e: com.google.firebase.auth.FirebaseAuthException) {
-                // Projects with email enumeration protection on only allow the change through a link.
                 if (e.errorCode != "ERROR_OPERATION_NOT_ALLOWED") throw e
                 user.verifyBeforeUpdateEmail(email).await()
                 true

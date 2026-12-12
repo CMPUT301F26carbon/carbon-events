@@ -71,10 +71,8 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMap by rememberSaveable { mutableStateOf(false) }
-    // With no pin yet, the map opens where this phone is (the same location "Near Me" uses), or on Banff.
     val here by DeviceLocation.location.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { if (DeviceLocation.hasPermission(context)) DeviceLocation.refresh(context) }
-    // A new campsite with no pin set is saved where this phone is.
     LaunchedEffect(here) { vm.phoneLocation = here }
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) DeviceLocation.refresh(context)
@@ -316,7 +314,6 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
             id = "", ownerId = container.userId, ownerName = owner.name, name = "", location = "", maxOccupancy = 1,
             createdAt = container.clock.now(),
         )
-        // A new campsite always goes on the map: with no pin set, it's put where this phone is, else Banff.
         val pin = if (original == null) pinOrDefault(s.latitude, s.longitude, phoneLocation) else null
         val site = base.copy(
             ownerName = owner.name, name = s.name.trim(), location = s.location.trim(),

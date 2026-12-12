@@ -82,7 +82,6 @@ fun NotificationsScreen(
             val row: @Composable (InboxRow) -> Unit = { r ->
                 val n = r.notification
                 if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) {
-                    // A notice about a lottery opens that lottery; one that only names a campsite opens the campsite.
                     when {
                         onNotification != null -> onNotification(n)
                         onLottery != null && n.lotteryId.isNotBlank() && n.type != NotificationType.WARNING -> onLottery(n.lotteryId)
@@ -96,7 +95,6 @@ fun NotificationsScreen(
             if (earlier.isNotEmpty()) item { GroupLabel("Earlier") }
             items(earlier, key = { it.key }) { row(it) }
             item {
-                // Set apart from the list so it isn't tapped by mistake.
                 Row(
                     Modifier.padding(top = 16.dp).clip(EventsShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp, horizontal = 4.dp).testTag("notifs_manage"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),

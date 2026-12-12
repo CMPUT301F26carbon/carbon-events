@@ -67,7 +67,6 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
     val vm = containerViewModel(container) { OwnerLotteriesViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     val (drawn, notDrawn) = s.lotteries.partition { it.status == LotteryStatus.DRAWN }
-    // Not open yet: the waitlist opens later. Everything else not drawn is live (or closed and about to draw).
     val (upcoming, live) = notDrawn.partition { it.closedAt == null && s.now < it.registrationStart }
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
@@ -90,7 +89,6 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
         }
         if (!s.loading && s.lotteries.isEmpty()) item { DuskCard { EmptyState(R.drawable.ic_ticket, "No lotteries yet", "Create a lottery for one of your campsites.") } }
         if (live.isNotEmpty()) item { SectionTitle("Live Now · ${live.size}") }
-        // Invitations sent show inside the lottery they're for; any whose lottery isn't listed keep a box of their own.
         val sentFor = s.lotteries.associate { lot -> lot.id to s.invitesOut.filter { it.isFor(lot) } }
         val unplaced = s.invitesOut.filter { inv -> s.lotteries.none { inv.isFor(it) } }
         items(live, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen, sentFor[lot.id].orEmpty()) }
@@ -349,7 +347,6 @@ fun WaitlistScreen(
                                     style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            // The owner can message anyone on the list; only those selected can reply.
                             RoundIconButton(
                                 R.drawable.ic_chat, "Message ${e.entrantName}", EventsColors.PrimaryContainer, EventsColors.Text, Modifier.testTag("waitlist_chat_${e.entrantId}"),
                             ) { onChat(Chat(Chat.idFor(lot.campsiteId, e.entrantId), lot.campsiteId, lot.campsiteName, lot.ownerId, ownerName, e.entrantId, e.entrantName, lotteryKey = Paths.keyOf(lot.id))) }

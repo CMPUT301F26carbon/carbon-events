@@ -129,8 +129,6 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
             }
             trustChecked.value = true
         }
-        // Once Firebase has moved the sign-in email (its link was opened), the profile follows. It only
-        // follows a change in the login's email, so a login still reporting the old one can't undo one.
         viewModelScope.launch {
             combine(container.auth.observeAccount(), state) { account, s -> account to s }.collect { (account, s) ->
                 val profile = (s as? ProfileState.Ready)?.profile ?: return@collect
@@ -249,8 +247,6 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
             savingProfile = true
             runCatching {
                 if (password != null) container.auth.confirmPassword(password)
-                // The sign-in email moves straight away. Only where Firebase sends a link instead does
-                // the profile keep the email the person still signs in with until it's opened.
                 val linkSent = emailChanged && profile.email.isNotBlank() && container.auth.changeEmail(profile.email)
                 container.profiles.saveProfile(if (linkSent) profile.copy(email = existing.email) else profile)
                 if (emailChanged && !linkSent && profile.email.isNotBlank()) followedEmail = profile.email

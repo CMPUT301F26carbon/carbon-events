@@ -224,8 +224,6 @@ fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBac
             }
         }
         s.message?.let { Text(it, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.padding(horizontal = PageMargin)) }
-        // One-way until selected: the owner can always write, but entrants who weren't picked (or
-        // are still in the draw) read the owner's messages and can't reply.
         if (s.canSend == false) Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageMargin, vertical = 10.dp)
                 .clip(EventsShapes.Medium).background(EventsColors.Surface).padding(12.dp).testTag("chat_read_only"),
