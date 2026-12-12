@@ -5,7 +5,7 @@
  * the nights that can still be reserved, with other winners' nights struck out (US 01.04.01),
  * the rules have to be read and ticked before confirming (US 02.11.01), and the booking is
  * confirmed on screen with a downloadable CSV (US 01.05.01, US 01.05.02); and the winner sees when
- * they have to book by.
+ * they have to book by. After booking, the bottom tabs still work from Bookings.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
  * UI (intent) tests for a lottery winner choosing dates and confirming a reservation."
@@ -185,6 +185,23 @@ class WinnerBookingTest {
         tap("view_bookings")
         waitFor("entrant_bookings")
         compose.onNodeWithTag("my_booking_$lot").assertExists()
+    }
+
+    @Test fun afterBooking_theLotteriesTabStillOpensMyLotteries() {
+        openBooking()
+        pick(today + 3); pick(today + 5)
+        tap("book_agree")
+        tap("book_confirm")
+        waitFor("book_done")
+        tap("view_bookings")
+        waitFor("entrant_bookings")
+        compose.onNodeWithTag("nav_Lotteries").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("My Lotteries").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+        compose.onAllNodes(hasTestTag("book_done")).assertCountEquals(0)
+        compose.onNodeWithTag("nav_Bookings").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor("entrant_bookings")
+        compose.onNodeWithTag("nav_Lotteries").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("My Lotteries").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
     }
 
     private companion object { const val NOW = 1_792_162_800_000L; const val DAY = 86_400_000L; const val HOUR = 3_600_000L }
