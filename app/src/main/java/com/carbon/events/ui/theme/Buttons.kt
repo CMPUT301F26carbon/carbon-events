@@ -43,7 +43,13 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 
-/** Button sizes from the Figma Button component. */
+/**
+ * Button sizes from the Figma Button component.
+ *
+ * @property height button height.
+ * @property padding horizontal padding.
+ * @property icon icon size.
+ */
 enum class ButtonSize(val height: Dp, val padding: Dp, val icon: Dp) { LARGE(52.dp, 28.dp, 20.dp), SMALL(40.dp, 18.dp, 18.dp) }
 
 @Composable

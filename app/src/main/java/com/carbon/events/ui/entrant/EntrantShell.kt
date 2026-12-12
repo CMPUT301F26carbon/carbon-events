@@ -32,20 +32,35 @@ import kotlinx.coroutines.flow.map
 
 /** Entrant route names. */
 object EntrantRoutes {
+    /** Explore tab. */
     const val EXPLORE = "explore"
+    /** Lotteries tab (My Lotteries). */
     const val LOTTERIES = "lotteries"
+    /** QR code scanner. */
     const val SCAN = "scan"
+    /** Bookings tab. */
     const val BOOKINGS = "bookings"
+    /** Profile tab. */
     const val PROFILE = "profile"
+    /** The bell’s notifications. */
     const val NOTIFICATIONS = "notifications"
+    /** Search results, with the query and filters. */
     const val SEARCH = "search?q={q}&filters={filters}"
+    /** A campsite’s page. */
     const val DETAILS = "campsite/{id}"
+    /** A lottery’s page. */
     const val LOTTERY = "lottery/{id}"
+    /** Choosing which campsite to book after winning several. */
     const val PICK_OWNER = "pick-owner/{id}"
+    /** Choosing nights after winning. */
     const val BOOK = "book/{id}"
+    /** A booked stay. */
     const val RESERVATION = "reservation/{id}"
+    /** A conversation with an owner. */
     const val CHAT = "chat/{id}"
+    /** The entrant’s chats. */
     const val MESSAGES = "messages"
+    /** Campsites on a map. */
     const val MAP = "map"
 
     /** Route to pick dates for a won lottery. */

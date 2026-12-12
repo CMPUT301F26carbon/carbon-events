@@ -73,7 +73,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/** What every area of the app needs: the data, the profile and any waiting promo link. */
+/**
+ * What every area of the app needs: the data, the profile and any waiting promo link.
+ *
+ * @property container repositories and services.
+ * @property profileVm the signed-in profile’s ViewModel.
+ * @property profile the signed-in profile, or null.
+ * @property deepLinkCampsiteId campsite a scanned QR code or link should open, or null.
+ * @property onDeepLinkConsumed called once that campsite has been opened.
+ */
 data class AppSession(
     val container: AppContainer,
     val profileVm: ProfileViewModel,
@@ -455,5 +463,6 @@ fun ProfileLoadFailedScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
 
 /** Whether the splash has already shown since the app process started. */
 object SplashOnce {
+    /** Whether the splash has been shown since the app started. */
     @Volatile var shown: Boolean = false
 }

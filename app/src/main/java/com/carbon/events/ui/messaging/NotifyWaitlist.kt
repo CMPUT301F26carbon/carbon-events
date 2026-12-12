@@ -42,7 +42,18 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
 // ---- Owner: notify waitlist ----
 
-/** State of Notify waitlist. */
+/**
+ * State of Notify waitlist.
+ *
+ * @property lottery the lottery, or null while loading.
+ * @property entries people on its waiting list.
+ * @property sent notices already sent.
+ * @property audience who the new notice goes to.
+ * @property text the notice being written.
+ * @property sending whether it is being sent.
+ * @property result confirmation to show, or null.
+ * @property error error to show, or null.
+ */
 data class NotifyState(
     val lottery: Lottery? = null,
     val entries: List<WaitlistEntry> = emptyList(),

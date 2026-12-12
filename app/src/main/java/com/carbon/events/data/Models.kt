@@ -119,6 +119,7 @@ data class NotificationPrefs(
         "bookings" to bookings, "draws" to draws, "waitlist" to waitlist, "optOut" to optOut,
     )
 
+    /** Reading stored notification preferences. */
     companion object {
         /** Reads the `prefs` map; missing keys keep their defaults. */
         fun from(get: (String) -> Boolean?): NotificationPrefs {
@@ -136,6 +137,8 @@ data class NotificationPrefs(
  * When guests can cancel for free (Figma O-AVAILABILITY "Cancellation & refunds").
  *
  * @property freeDaysBefore free cancellation until this many days before check-in.
+ * @property label name shown to owners and guests.
+ * @property summary one-line explanation of the refund rules.
  */
 enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val summary: String) {
     FLEXIBLE("Flexible", 1, "Free cancellation until the day before check-in; after that the first night isn't refunded."),
@@ -159,6 +162,7 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
         else "Under the $label cancellation policy, the first night ($$owed) isn't refunded; the rest goes back to CarbonPay."
     }
 
+    /** Reading a stored cancellation policy. */
     companion object {
         /** Reads the stored word, defaulting to Flexible. */
         fun of(word: String?): CancellationPolicy = entries.firstOrNull { it.name.equals(word, true) } ?: FLEXIBLE
@@ -189,6 +193,7 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
  * @property minNights fewest nights a winner may book.
  * @property maxNights most nights a winner may book.
  * @property rules house rules guests accept when they book.
+ * @property cancellation refund rules when a guest cancels.
  */
 data class Campsite(
     val id: String,
@@ -464,6 +469,7 @@ enum class NotificationType {
         JOINED -> "joined"
     }
 
+    /** Reading a stored notification type. */
     companion object {
         /** The type stored as [word], or [MESSAGE] for anything unknown. */
         fun of(word: String?): NotificationType = entries.firstOrNull { it.word == word } ?: MESSAGE
@@ -503,5 +509,6 @@ data class AppNotification(
  * @property userId the person it belongs to.
  * @property model phone name shown in the trusted-phones list, e.g. "Google Pixel 8".
  * @property addedAt when it was trusted (epoch ms).
+ * @property blocked whether an admin blocked this phone, so it can never be trusted again.
  */
 data class TrustedDevice(val deviceId: String, val userId: String, val model: String, val addedAt: Long, val blocked: Boolean = false)

@@ -64,7 +64,12 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 /** GST charged on campsite stays in Alberta. */
 const val GST_RATE = 0.05
 
-/** Price of a stay: nights × nightly price, plus GST, in whole dollars. */
+/**
+ * Price of a stay: nights × nightly price, plus GST, in whole dollars.
+ *
+ * @property nights number of nights.
+ * @property perNight price per night in dollars.
+ */
 data class StayPrice(val nights: Long, val perNight: Int) {
     /** Nights × price. */
     val subtotal: Long get() = nights * perNight
@@ -76,7 +81,21 @@ data class StayPrice(val nights: Long, val perNight: Int) {
     val total: Long get() = subtotal + tax
 }
 
-/** State of the You Won / book your nights screen. */
+/**
+ * State of the You Won / book your nights screen.
+ *
+ * @property loading whether the lottery is still loading.
+ * @property lottery the lottery won, or null.
+ * @property campsite its campsite, or null.
+ * @property entry the winner’s waiting-list entry, or null.
+ * @property taken nights already full (day numbers).
+ * @property checkIn chosen check-in day, or null.
+ * @property checkOut chosen check-out day, or null.
+ * @property guests number of guests.
+ * @property agreed whether the campsite rules were accepted.
+ * @property saving whether the booking is being saved.
+ * @property message error to show, or null.
+ */
 data class BookDatesState(
     val loading: Boolean = true,
     val lottery: Lottery? = null,
@@ -339,7 +358,7 @@ private fun RulesSheet(campsiteName: String, site: Campsite?, agreed: Boolean, o
     }
 }
 
-/** The card inside [RulesSheet] (separate so it can be screenshotted). */
+/** The card inside the campsite rules sheet (separate so it can be screenshotted). */
 @Composable
 fun RulesCard(campsiteName: String, site: Campsite?, ticked: Boolean, onTick: (Boolean) -> Unit, onGotIt: () -> Unit) {
     Column(

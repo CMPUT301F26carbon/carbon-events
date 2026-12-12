@@ -227,10 +227,28 @@ private fun InviteOthersSection(s: CreateLotteryState, vm: CreateLotteryViewMode
     )
 }
 
-/** State of the New / Edit Lottery form. */
 /** The largest waitlist cap the form takes. */
 private const val MAX_WAITLIST_CAP = 9999
 
+/**
+ * State of the New / Edit Lottery form.
+ *
+ * @property loading whether the lottery is still loading (when editing).
+ * @property editing whether an existing lottery is being edited.
+ * @property original the lottery before editing, or null.
+ * @property imageBase64 lottery photo as compressed base64 JPEG, or null.
+ * @property campsites the owner’s campsites to choose from.
+ * @property selectedId campsite the lottery is for, or null.
+ * @property registrationStart when the waiting list opens (epoch ms), or null.
+ * @property registrationEnd when it closes (epoch ms), or null.
+ * @property bookingStartDay first night winners can book (day number), or null.
+ * @property bookingEndDay day after the last bookable night, or null.
+ * @property winners number of winners.
+ * @property cap waiting-list limit, or null for none.
+ * @property errors problems to show under each field.
+ * @property saving whether a save is in progress.
+ * @property message error to show, or null.
+ */
 data class CreateLotteryState(
     val loading: Boolean = false,
     val editing: Boolean = false,

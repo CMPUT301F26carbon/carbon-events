@@ -273,7 +273,18 @@ internal fun DrawNowButton(working: Boolean, onClick: () -> Unit) {
     PrimaryButton("Draw winners now", onClick, Modifier.fillMaxWidth().testTag("draw_now"), icon = R.drawable.ic_trophy, size = ButtonSize.SMALL, loading = working)
 }
 
-/** State of the Manage Campsite screen. */
+/**
+ * State of the Manage Campsite screen.
+ *
+ * @property loading whether the campsite is still loading.
+ * @property campsite the campsite, or null.
+ * @property lottery its current lottery, or null.
+ * @property now current time (epoch ms).
+ * @property bookedCount number of booked stays.
+ * @property drawing whether a draw is running.
+ * @property deleting whether the campsite is being deleted.
+ * @property message error to show, or null.
+ */
 data class ManageState(
     val loading: Boolean = true, val campsite: Campsite? = null, val lottery: Lottery? = null, val now: Long = 0L, val bookedCount: Int = 0, val drawing: Boolean = false,
     /** While asking "Delete campsite?": how many guests and waitlisted people would be told; null otherwise. */

@@ -286,7 +286,12 @@ fun SearchBar(
     }
 }
 
-/** A quick-pick option shown under a [DateTimeField]. */
+/**
+ * A quick-pick option shown under a [DateTimeField].
+ *
+ * @property label text on the chip.
+ * @property millis the time it picks (epoch ms).
+ */
 data class TimePreset(val label: String, val millis: () -> Long)
 
 /**

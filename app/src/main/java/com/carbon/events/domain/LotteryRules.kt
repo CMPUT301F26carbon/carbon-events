@@ -26,6 +26,7 @@ fun interface Clock {
     /** @return the current time in epoch milliseconds. */
     fun now(): Long
 
+    /** The clocks the app uses. */
     companion object {
         /** The real device clock. */
         val System: Clock = Clock { java.lang.System.currentTimeMillis() }
@@ -246,7 +247,11 @@ class DrawScheduler(
     private val clock: Clock,
     private val tickMillis: Long = 15_000L,
 ) {
-    /** Who this phone draws for: the signed-in person, for the lotteries of campsites they own. */
+    /**
+     * Who this phone draws for: the signed-in person, for the lotteries of campsites they own.
+     *
+     * @property userId profile ID of the owner whose phone runs the draws.
+     */
     data class Actor(val userId: String)
 
     private val actor = MutableStateFlow<Actor?>(null)
@@ -311,7 +316,11 @@ class DrawScheduler(
     }
 }
 
-/** Why joining or leaving a waiting list was refused. */
+/**
+ * Why joining or leaving a waiting list was refused.
+ *
+ * @property message what the entrant is told.
+ */
 enum class WaitlistError(val message: String) {
     NOT_OPEN_YET("Registration for this lottery hasn't opened yet."),
     CLOSED("Registration for this lottery has closed."),
@@ -320,7 +329,11 @@ enum class WaitlistError(val message: String) {
     NOT_JOINED("You're not on this waiting list."),
 }
 
-/** Thrown by repositories when a waiting-list change breaks a [WaitlistPolicy] rule. */
+/**
+ * Thrown by repositories when a waiting-list change breaks a [WaitlistPolicy] rule.
+ *
+ * @property error why joining or leaving was refused.
+ */
 class WaitlistException(val error: WaitlistError) : Exception(error.message)
 
 /** Rules for joining and leaving lottery waiting lists. */

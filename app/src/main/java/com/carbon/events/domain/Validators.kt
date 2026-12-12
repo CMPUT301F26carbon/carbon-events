@@ -64,7 +64,9 @@ object CampsiteValidator {
 
     /** Longest campsite name, location and rules the server keeps (firestore.rules). */
     const val MAX_NAME = 80
+    /** Longest location the server keeps. */
     const val MAX_LOCATION = 120
+    /** Longest campsite rules the server keeps. */
     const val MAX_RULES = 1000
 
     /**

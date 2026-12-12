@@ -9,7 +9,11 @@
 package com.carbon.events
 
 
-/** Why booking a winner's dates was refused. */
+/**
+ * Why booking a winner's dates was refused.
+ *
+ * @property message what the guest is told.
+ */
 enum class BookingError(val message: String) {
     NOT_A_WINNER("Only lottery winners can book dates."),
     ALREADY_BOOKED("You've already booked your dates for this lottery."),
@@ -20,7 +24,11 @@ enum class BookingError(val message: String) {
     TAKEN("Some of those nights are already fully booked by other winners."),
 }
 
-/** Thrown by repositories when a booking breaks a [BookingPolicy] rule. */
+/**
+ * Thrown by repositories when a booking breaks a [BookingPolicy] rule.
+ *
+ * @property error why the booking was refused.
+ */
 class BookingException(val error: BookingError) : Exception(error.message)
 
 /** Rules for lottery winners booking their nights (minimal reservation flow for US 02.06.01, US 02.07.01/02). */

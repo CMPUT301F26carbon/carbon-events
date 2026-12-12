@@ -124,6 +124,7 @@ internal fun UserProfile.removedRecord(): UserProfile = copy(blocked = true, rem
 internal fun WaitlistEntry.givesSpotBackOnDelete(now: Long): Boolean =
     status == EntryStatus.WON && (checkOutDay == null || checkOutDay >= dayOf(now))
 
+/** A waiting-list entry from its Firestore document; the campsite and lottery come from the document’s path when not stored on it. */
 fun DocumentSnapshot.toEntry(): WaitlistEntry {
     val lotteryRef = reference.parent.parent
     val campsiteId = lotteryRef?.parent?.parent?.id ?: str("campsiteId")

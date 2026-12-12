@@ -215,7 +215,27 @@ private fun ColumnScope.AvailabilityStep(s: CampsiteFormState, vm: CampsiteFormV
     }
 }
 
-/** State of the campsite registration / edit form. */
+/**
+ * State of the campsite registration / edit form.
+ *
+ * @property loading whether the campsite is still loading (when editing).
+ * @property name campsite name.
+ * @property location location text.
+ * @property latitude map pin latitude, or null.
+ * @property longitude map pin longitude, or null.
+ * @property maxOccupancy guests per site.
+ * @property amenities amenities text.
+ * @property description description text.
+ * @property tags chosen tags.
+ * @property price price per night typed.
+ * @property imageBase64 photo as compressed base64 JPEG, or null.
+ * @property rules campsite rules guests accept.
+ * @property cancellation refund rules.
+ * @property step form step shown (1 details, 2 price and rules).
+ * @property errors problems to show under each field.
+ * @property saving whether a save is in progress.
+ * @property message error to show, or null.
+ */
 data class CampsiteFormState(
     val loading: Boolean = false,
     val name: String = "",

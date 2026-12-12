@@ -302,7 +302,22 @@ enum class LotteryAction {
     GAVE_UP,
 }
 
-/** State of the campsite details screen. */
+/**
+ * State of the campsite details screen.
+ *
+ * @property loading whether the campsite is still loading.
+ * @property campsite the campsite, or null if not found.
+ * @property lottery its current lottery, or null.
+ * @property myEntry the entrant’s entry in that lottery, or null.
+ * @property action what the main button does.
+ * @property now current time (epoch ms).
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ * @property ratings the campsite’s reviews.
+ * @property myRating the entrant’s own review, or null.
+ * @property following whether the entrant follows the campsite.
+ * @property note information to show, or null.
+ */
 data class DetailsState(
     val loading: Boolean = true,
     val campsite: Campsite? = null,

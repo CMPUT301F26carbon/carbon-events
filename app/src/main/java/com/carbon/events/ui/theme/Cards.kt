@@ -63,7 +63,12 @@ fun DuskCard(
     )
 }
 
-/** Tag tones from the Figma Tag component. */
+/**
+ * Tag tones from the Figma Tag component.
+ *
+ * @property bg background colour.
+ * @property fg text colour.
+ */
 enum class TagTone(val bg: Color, val fg: Color) {
     BLUE(EventsColors.PrimaryContainer, EventsColors.OnPrimaryContainer),
     GREEN(EventsColors.GreenContainer, EventsColors.Green),

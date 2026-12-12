@@ -180,7 +180,10 @@ fun ReviewsSection(ratings: List<Rating>, average: Double, count: Int) {
 }
 
 /** The conversation open on screen right now, if any (so it doesn't banner itself). */
-object OpenChat { @Volatile var id: String? = null }
+object OpenChat {
+    /** ID of the chat on screen, or null. */
+    @Volatile var id: String? = null
+}
 
 /**
  * The banner that drops in at the top of the app when a new message or notice arrives

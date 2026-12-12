@@ -164,7 +164,14 @@ fun onePerLottery(items: List<MyLotteryItem>): List<MyLotteryItem> =
         }.copy(campsites = group.size)
     }
 
-/** State of the My Lotteries screen. */
+/**
+ * State of the My Lotteries screen.
+ *
+ * @property loading whether lotteries are still loading.
+ * @property active lotteries still waiting for a draw.
+ * @property results lotteries already drawn.
+ * @property now current time (epoch ms).
+ */
 data class MyLotteriesState(val loading: Boolean = true, val active: List<MyLotteryItem> = emptyList(), val results: List<MyLotteryItem> = emptyList(), val now: Long = 0L)
 
 /** Lotteries the entrant has entered, split into active and results. */
@@ -203,7 +210,13 @@ fun BellButton(container: AppContainer, onClick: () -> Unit, modifier: Modifier 
     GlassIconButton(R.drawable.ic_bell, contentDescription, onClick, modifier, badgeText = badge)
 }
 
-/** State of the owner picker: every campsite in the lottery with its owner. */
+/**
+ * State of the owner picker: every campsite in the lottery with its owner.
+ *
+ * @property loading whether the lottery is still loading.
+ * @property lottery the lottery won, or null.
+ * @property sites campsites the winner can choose from.
+ */
 data class OwnerPickState(val loading: Boolean = true, val lottery: Lottery? = null, val sites: List<LotterySite> = emptyList())
 
 /** The campsites of a lottery, to choose whose owner to message. */
