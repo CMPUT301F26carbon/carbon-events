@@ -133,7 +133,7 @@ class LotteryPeriodsTest {
         compose.onNodeWithTag("booked_dates").assertIsDisplayed()
         compose.onNode(hasText("Booked dates", substring = true)).assertIsDisplayed()
         // The sample's active stay (Liam Okafor) covers yesterday to two days from now.
-        compose.onNode(hasText("of 14 nights", substring = true)).assertTextContains("2 of 14 nights")
+        compose.onNode(hasText("nights booked", substring = true)).assertTextContains("2 nights booked")
         compose.onNodeWithText("Liam Okafor").assertExists()
     }
 
