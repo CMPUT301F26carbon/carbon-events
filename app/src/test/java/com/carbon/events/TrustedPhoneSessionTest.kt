@@ -6,10 +6,6 @@
  * all devices" first stops trusting every phone, then signs out every phone, open ones included;
  * and finishing sign-up goes straight into the app.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for removing a trusted phone, logging out of all devices and finishing sign-up." Reviewed,
- * edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -6,10 +6,6 @@
  * the two weeks cover, moves on to later weeks and back (never before today), and tapping a day
  * says who is staying that night and where, or that no one is.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for the owner's booked dates card: the count, the month, later weeks and tapping a day."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

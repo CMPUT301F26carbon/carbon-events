@@ -6,10 +6,6 @@
  * back the spot of a winner who didn't book within 48 hours, tells them, and offers the spot to
  * the next person, and a winner still inside the window keeps it.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * emulator tests for the deadline a lottery winner has to book by." Reviewed, edited and run by
- * Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

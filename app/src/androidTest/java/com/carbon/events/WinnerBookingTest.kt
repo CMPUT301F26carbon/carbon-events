@@ -7,10 +7,6 @@
  * confirmed on screen with a downloadable CSV (US 01.05.01, US 01.05.02); and the winner sees when
  * they have to book by. After booking, the bottom tabs still work from Bookings.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for a lottery winner choosing dates and confirming a reservation."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

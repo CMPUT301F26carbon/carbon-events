@@ -4,9 +4,6 @@
  * Purpose: Compose tests for Scan.kt: typing a promo QR code opens that campsite, and a wrong code is refused (US 01.12.01);
  * a half-typed code is still there after turning the phone.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

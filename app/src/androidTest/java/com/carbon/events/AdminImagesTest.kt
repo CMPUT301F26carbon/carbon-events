@@ -4,10 +4,6 @@
  * Purpose: Compose UI (intent) tests for the admin console's Images tab: every uploaded campsite
  * and profile photo is listed (US 03.06.01) and the admin can remove one (US 03.03.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the admin browsing and removing uploaded images."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -3,9 +3,6 @@
  *
  * Purpose: Compose UI (intent) tests for EntrantShell.kt: every tab of the entrant's bottom bar opens its screen.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the entrant's bottom-nav shell."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

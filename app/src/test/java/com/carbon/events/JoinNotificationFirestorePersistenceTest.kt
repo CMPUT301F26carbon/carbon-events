@@ -8,9 +8,6 @@
  * opening the notifications marks it read, which takes it off the bell's count. Also that a lottery's
  * optional photo is saved with it and read back.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 1, 2026). Prompt: "Write
- * tests for the notification sent when someone joins a lottery." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

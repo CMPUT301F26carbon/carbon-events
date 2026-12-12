@@ -5,10 +5,6 @@
  * profile (US 03.02.01) and a campsite owner who broke the rules, together with their campsites
  * (US 03.07.01). A removed record stays so they can't come back, and the admin can restore it.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the admin removing profiles and campsite owners."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

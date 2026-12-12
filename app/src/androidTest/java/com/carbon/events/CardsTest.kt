@@ -5,9 +5,6 @@
  * campsite card, and the Explore lottery card showing the lottery's name and opening from a tap
  * anywhere on it as well as from its View button.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for the cards and tags in Cards.kt."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

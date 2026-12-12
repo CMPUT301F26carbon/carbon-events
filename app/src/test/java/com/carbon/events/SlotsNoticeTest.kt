@@ -5,9 +5,6 @@
  * InMemoryEventsStore.kt): one slot is one guest for one night, out of the campsite's guests times
  * the nights in the booking period, and every winner and the owner are told.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 30, 2026). Prompt: "Write
- * tests for the slots-booked notice." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

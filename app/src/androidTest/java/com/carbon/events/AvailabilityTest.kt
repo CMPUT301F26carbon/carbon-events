@@ -3,9 +3,6 @@
  *
  * Purpose: Compose UI (intent) tests for Availability.kt: price and stay lengths (US 02.01.04).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for Availability & Price."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

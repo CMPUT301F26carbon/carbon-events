@@ -6,9 +6,6 @@
  * the guest's phone files the confirmation in their notifications, and can file no other kind
  * (US 01.07.01, US 01.07.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 18, 2026). Prompt: "Write
- * tests for the cancellation confirmation notification." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

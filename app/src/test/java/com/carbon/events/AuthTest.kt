@@ -5,9 +5,6 @@
  * build: signing up and in by email (US 01.09.01), signing in with this phone (US 01.09.01),
  * and the password check before deleting a login.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for the sign-in layer in Auth.kt."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

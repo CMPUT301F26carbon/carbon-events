@@ -6,10 +6,6 @@
  * lottery opens from a tap anywhere on its row as well as from its View button; and the featured
  * lottery cards on Explore, whose View button and card open the lottery's page, not the campsite's.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the campsite summary in search results and the campsite details screen."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

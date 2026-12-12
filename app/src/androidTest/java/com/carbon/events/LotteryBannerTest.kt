@@ -7,10 +7,6 @@
  * (US 01.02.01, US 01.02.02); and the picture at the top of the page, the campsite's photo or the
  * default scene when it has none.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for a banner at the top of the lottery page when someone joins or leaves." Reviewed, edited
- * and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

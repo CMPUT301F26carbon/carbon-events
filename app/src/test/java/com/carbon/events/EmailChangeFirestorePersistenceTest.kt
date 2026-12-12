@@ -6,9 +6,6 @@
  * straight away with no link to open, the new email signs in and the old one doesn't, and an email
  * someone else already uses is refused (US 01.07.03).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for changing the sign-in email straight away." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

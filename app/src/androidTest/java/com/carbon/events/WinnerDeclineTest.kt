@@ -5,10 +5,6 @@
  * first, then gives the spot back so it can go to the next person on the waitlist
  * (US 01.04.03).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for a lottery winner declining a reservation."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

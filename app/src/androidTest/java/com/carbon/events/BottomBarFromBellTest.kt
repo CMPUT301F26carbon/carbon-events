@@ -7,9 +7,6 @@
  * notice opens that lottery's page, with back returning to the list; and after a lottery's "My
  * lotteries" button, the Lotteries tab still opens the list instead of bringing that lottery back.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests that the bottom tabs work from the notifications page." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

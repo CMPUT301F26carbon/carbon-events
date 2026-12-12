@@ -6,10 +6,6 @@
  * finished stays stay in the owner's records (US 01.08.01, US 03.02.01); and
  * after registration closes the person still comes off the list, so no draw or re-draw picks them.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * tests for what deleting a profile does to waiting lists and reservations." Reviewed, edited and
- * run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -6,10 +6,6 @@
  * launch and not when it is already allowed; and notifications use a high-priority channel, so
  * they drop down over the screen instead of only landing in the status bar.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests that owners are asked for notification permission and that notifications drop down."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

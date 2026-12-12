@@ -7,10 +7,6 @@
  * pin: left unset, it's put where the owner's phone is (shown on the form, and changeable on the
  * map), or in Banff when the phone's location isn't known, with a button to use it (US 02.01.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the campsite details an owner enters in the campsite form." Reviewed,
- * edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

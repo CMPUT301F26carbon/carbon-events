@@ -5,9 +5,6 @@
  * emulators, never the production project (enabled only when FIRESTORE_EMULATOR and
  * AUTH_EMULATOR are set): the owner's phone can, an admin's phone can't (US 02.05.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 18, 2026). Prompt: "Write
- * tests that the automatic draw only runs on the owner's phones." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

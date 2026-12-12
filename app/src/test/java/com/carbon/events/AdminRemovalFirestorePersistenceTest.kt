@@ -7,9 +7,6 @@
  * on their phone, nobody can sign up on that phone with it trusted, and Restore undoes it all
  * (US 03.02.01, US 03.07.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 18, 2026). Prompt: "Write
- * tests for an admin removing someone so they can't use the app again." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

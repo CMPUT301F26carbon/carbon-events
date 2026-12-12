@@ -6,9 +6,6 @@
  * AUTH_EMULATOR are set): a phone another account trusted, two phone-only sign-ups on one
  * phone, and a login whose earlier profile is gone (US 01.09.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * tests for trusting a phone that another account already trusted." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

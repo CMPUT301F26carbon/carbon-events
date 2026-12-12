@@ -6,9 +6,6 @@
  * they can't use the app again, and the phones they used can't be used to sign up again. An
  * admin can restore the account.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 18, 2026). Prompt: "Write
- * tests for an admin removing someone so they can't use the app again." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

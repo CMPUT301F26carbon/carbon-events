@@ -5,10 +5,6 @@
  * O-LOTTERY-NEW, O-LOTTERY-EDIT, O-LOTTERY-NEW-CAP-KB): the owner taps or types a cap, 0 means
  * no limit, and once the list is full nobody else can join (US 02.04.07).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner setting a capacity on a lottery waitlist."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

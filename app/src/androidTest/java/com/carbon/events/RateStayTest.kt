@@ -5,9 +5,6 @@
  * sent once a star is picked (US 01.13.01); a written review goes with it (US 01.13.02); stars that
  * only show a rating can't be tapped and read as "n of 5 stars"; each star is big enough to tap.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for rating a stay."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

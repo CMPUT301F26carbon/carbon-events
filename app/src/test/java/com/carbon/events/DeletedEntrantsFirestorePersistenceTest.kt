@@ -6,10 +6,6 @@
  * are set): they come off the waiting list, so neither the draw nor a re-draw for a spot given
  * back can pick them.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * emulator tests for deleted profiles being left out of draws." Reviewed, edited and run by Team
- * Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

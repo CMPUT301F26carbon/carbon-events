@@ -5,9 +5,6 @@
  * photo) opens the six reactions, picking one shows it under the message with a count, tapping it
  * again takes it off, and the row and the counts work on their own.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 21, 2026). Prompt: "Write
- * UI (intent) tests for emoji reactions in the chat." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

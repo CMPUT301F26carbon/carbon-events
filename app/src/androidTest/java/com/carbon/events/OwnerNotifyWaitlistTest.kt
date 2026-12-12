@@ -5,10 +5,6 @@
  * lottery's waitlist: choosing who gets it, writing it, and it arriving for each of them
  * (US 02.10.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner notifying the entrants on a waitlist."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

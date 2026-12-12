@@ -4,9 +4,6 @@
  * Purpose: Unit tests for QrCodes.kt: the text in a campsite's promo QR code, and reading it back
  * from a scan or typed in (US 02.02.01, US 01.12.01).
  *
- * AI use: the tests added on November 20, 2026 were written with AI assistance (Claude Opus 5.5, Anthropic). Prompt: "Write tests for the promo QR code text."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

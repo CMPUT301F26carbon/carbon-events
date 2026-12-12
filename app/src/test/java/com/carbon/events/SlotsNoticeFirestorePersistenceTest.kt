@@ -6,9 +6,6 @@
  * winner and the owner are told how many slots are booked and left, and someone who isn't a
  * winner can't send one.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 30, 2026). Prompt: "Write
- * emulator tests for the slots-booked notice." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

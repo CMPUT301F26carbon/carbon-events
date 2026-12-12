@@ -5,10 +5,6 @@
  * Cancelled tab in Bookings shows the stays guests cancelled, apart from active and past ones
  * (US 02.07.03).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner viewing cancelled reservations."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

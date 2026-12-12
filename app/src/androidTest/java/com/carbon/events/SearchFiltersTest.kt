@@ -5,10 +5,6 @@
  * number of guests (US 01.01.02) and the list of campsites that comes back (US 01.01.03).
  * Filtering by date is covered at the rule level in ExploreTest, which can fix the calendar.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for filtering campsites and the filtered list." Reviewed, edited and run by
- * Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

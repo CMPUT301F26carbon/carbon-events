@@ -5,9 +5,6 @@
  * things are read: opening the notifications list clears the app updates (NotificationsViewModel),
  * and opening a conversation clears its messages (ChatViewModel), each only for the person reading.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Check
- * that the bell's count goes down once things are read." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

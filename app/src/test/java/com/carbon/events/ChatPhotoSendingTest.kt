@@ -5,9 +5,6 @@
  * waits above the message box, can be taken off, is sent on its own or with a caption, and a
  * photo the phone couldn't read or that is too large is refused with a message.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 21, 2026). Prompt: "Write
- * tests for sending photos in the chat." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

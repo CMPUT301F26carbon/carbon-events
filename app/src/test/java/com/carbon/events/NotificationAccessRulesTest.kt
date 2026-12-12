@@ -6,10 +6,6 @@
  * AUTH_EMULATOR are set): draw results only to people on that lottery's waiting list, a new
  * lottery only to the campsite's followers, and nothing to anyone else.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * emulator tests for who an owner can send notifications to." Reviewed, edited and run by Team
- * Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

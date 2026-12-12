@@ -8,9 +8,6 @@
  * sign out and back in when Firebase wants a fresh sign-in (US 01.07.03); that request stands out in
  * its own box with the cursor already in the password field.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the profile page."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

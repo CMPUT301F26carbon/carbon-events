@@ -4,9 +4,6 @@
  * Purpose: Compose UI tests for Inputs.kt: the stepper keeps to its range and can be typed in, the
  * text field shows its error, and the segmented control picks one option.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for the inputs in Inputs.kt."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

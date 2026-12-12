@@ -8,10 +8,6 @@
  * campsite it's about; and allowing notifications late, or opening the app after a while, doesn't bring a pile
  * of old ones at once.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for the app logo and the corner picture on phone notifications." Reviewed, edited and
- * run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

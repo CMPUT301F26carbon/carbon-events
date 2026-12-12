@@ -6,9 +6,6 @@
  * campsites opens that campsite, an invitation or an answer about another owner's campsite opens
  * Lotteries where invitations are handled, and a warning stays on the list.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for where the owner's notifications lead." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

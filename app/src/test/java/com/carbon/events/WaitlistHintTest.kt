@@ -5,9 +5,6 @@
  * OwnerLotteries.kt): when campers can join before it opens, that they can join while it's open,
  * and that no one joined once it has closed.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for the empty waiting list text." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

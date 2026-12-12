@@ -8,9 +8,6 @@
  * doesn't throw the admin out of the tab they moved to; and the "was removed" banner comes into
  * view even when the campsite was far down the list.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for the admin removal sequences on a slow connection." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
