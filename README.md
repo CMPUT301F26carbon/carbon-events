@@ -1,100 +1,167 @@
-# carbon-events
+# Events: fair campsite booking by lottery
 
-Welcome to **carbon-events**, a campsite reservation Android app by Team Carbon (CMPUT 301, Fall 2026).
+**Events** is an Android app that replaces first-come, first-served campsite booking with a
+**lottery**. Owners open a waiting list for a block of dates, anyone can join, and when
+registration closes the app draws winners at random, who then pick their nights and book. You
+don't have to be the fastest to refresh a page, just interested.
 
-Popular campsites fill up fast and are spread across different websites. carbon-events uses a **lottery** instead of first-come, first-served: owners list a campsite for a block of time, anyone can join the waiting list, and the app randomly draws winners when registration closes. You don't have to be first, just interested.
+Built by Team Carbon for CMPUT 301 (Introduction to Software Engineering) at the University of
+Alberta, Fall 2026: 66 user stories across three roles, written in Kotlin with Jetpack Compose and
+Firebase.
+
+<p align="center">
+  <img src="images/ui/launch/S-WELCOME.png" width="150" alt="Welcome screen">
+  <img src="images/ui/entrant/E-HOME.png" width="150" alt="Explore campsites and nearby lotteries">
+  <img src="images/ui/entrant/E-LOTTERY-WINTER-ESCAPE.png" width="150" alt="Lottery details">
+  <img src="images/ui/entrant/E-WON-PICK.png" width="150" alt="Choosing a campsite after winning">
+  <img src="images/ui/entrant/E-CHAT-REACTED.png" width="150" alt="Messaging the host">
+</p>
+<p align="center">
+  <img src="images/ui/owner/O-HOME.png" width="150" alt="Owner's campsites">
+  <img src="images/ui/owner/O-LOTTERIES.png" width="150" alt="Owner's lotteries">
+  <img src="images/ui/admin/A-CAMPSITES.png" width="150" alt="Admin console">
+</p>
 
 ## Table of Contents
-* [Team Members](#team-members)
-* [Overview](#overview)
+* [Highlights](#highlights)
 * [Features](#features)
-* [Project Status](#project-status)
+* [Architecture](#architecture)
 * [Tech Stack](#tech-stack)
 * [Getting Started](#getting-started)
-* [Wiki Page](#wiki-page)
+* [Testing](#testing)
+* [Project Documents](#project-documents)
+* [Team](#team)
 * [License](#license)
 * [Credits](#credits)
 * [References and Resources](#references-and-resources)
 * [AI Use](#ai-use)
 
-## Team Members
-
-| CCID | Github Username | Name |
-| ------------- | ------------- | ------------- |
-| anair5 | [nair-adi](https://github.com/nair-adi) | Aditya Nair |
-| arajput3 | [rajputansh09](https://github.com/rajputansh09) | Ansh Rajput |
-| rdcunha | [raynerdcunha](https://github.com/raynerdcunha) | Rayner Dcunha |
-| suvir1 | [SiliconBeast](https://github.com/SiliconBeast) | Suvir Duggal |
-| tausifha | [TausifHasnineChoudhury](https://github.com/TausifHasnineChoudhury) | Tausif Hasnine Choudhury |
-| baswala | [RedCyrus14](https://github.com/RedCyrus14) | Vaibhav Baswala |
-
-## Overview
-
-The app has three roles:
-
-* **Entrant:** searches and filters campsites, joins lottery waiting lists, reserves a spot after winning, and manages their reservations. Entrants can also review campsites and message their hosts.
-* **Campsite Owner:** lists campsites, runs lotteries, manages reservations, and messages guests. Owners can also invite other owners to join a shared lottery.
-* **Administrator:** moderates campsites, profiles, campsite and profile photos, ratings and reviews, and reviews notification and message logs. An admin can also act as an entrant or owner.
+## Highlights
+* **Fairness enforced on the server.** Firestore security rules, not just the app, decide who may
+  do what: a draw can run only after registration has closed by the server's clock, each change to
+  a waiting-list entry must match the lottery change in the same write (so an owner can't hand-pick
+  winners), entrants can't make themselves winners, and a rating can move a campsite's average only
+  by that guest's own stars.
+* **Real-time messaging** (our "wow factor"): owner–guest chat with photos, emoji reactions,
+  unread counts, owner announcements and in-app banners, with notice-only conversations for
+  entrants who haven't been selected yet.
+* **Notifications** for joining, winning or losing, spots opening up and new messages, in the app's
+  bell and as phone notifications, kept up to date by a WorkManager job every 15 minutes while
+  the app is closed.
+* **Shared lotteries:** one lottery can span several campsites, including ones run by other owners
+  who accept an invitation.
+* **Works without a backend:** the same repository interfaces have a Firestore implementation and
+  an in-memory one, so the app runs in an offline demo mode and most tests run without a network.
+* **About 1,000 automated tests:** 656 unit tests and 387 Compose UI tests, plus security-rule
+  tests against the Firebase emulators, run by three GitHub Actions workflows.
 
 ## Features
+**Entrants**
+* Search and filter campsites by location, dates, guests and amenities; browse by vibe, see
+  lotteries near you, and open a campsite from its promo QR code
+* Join or leave a lottery's waiting list, follow a campsite to hear when a new lottery opens, and
+  get told when you win or lose
+* After winning, choose a campsite and nights from what's still free, or decline the spot; view,
+  cancel and download (CSV) bookings and cancellation confirmations
+* Rate and review a campsite after a stay, message the host, and report a campsite
+* Sign up with an email or a phone number, trust a phone to stay signed in, edit or delete the
+  profile and photo, and choose which notifications to get
 
-* Search and filter campsites by location, dates and number of guests. View listing details, including amenities, prices, ratings and availability
-* Join and leave a lottery's waiting list
-* Notifications when you win or lose a lottery, with scheduled Android alerts when enabled
-* Promo QR codes: owners get one per campsite, and entrants scan it to open the campsite
-* Choose a campsite and available dates after winning, or decline the spot. View active and past stays, cancel a booking, and download reservation or cancellation confirmations as CSV. Cancellation confirmations also appear in Notifications
-* Set up a profile on a trusted phone, update or delete it, and add, replace or remove a profile photo. Read the app policies and manage notification preferences
-* Rate a campsite and post a written review after booking a stay
-* Owners register, view, update and list their campsites. They manage availability, prices, and listing details, including optional photos and rules that entrants acknowledge before confirming a booking
-* Owners set registration and booking periods, the number of winners and an optional waitlist cap. They can edit a lottery, include multiple campsites or invite other owners to join a shared lottery. Draws run automatically when due on a signed-in owner's device
-* Owners see booked dates, active and past reservations, and the waitlist. They can also view cancelled reservations and reject reservations
-* Owners notify waitlisted entrants and review their sent announcements. Eligible entrants and owners can message each other about a reservation
-* Admins browse and remove campsites and profiles, including owners who violate app policy. They can remove campsite and profile photos, moderate ratings and written reviews, and review notification logs and read-only message histories
-* **Wow factor:** originally approved by our TA for Part 3, our messaging tool builds on required reservation messaging and admin logs. Eligible owners and entrants chat in real time with emoji reactions, emoji and picture messages, and in-app new-message banners. It also includes an inbox with unread counts, owner announcements, notice-only conversations for entrants who cannot yet reply, and scheduled Android message alerts. See [Part 4: Wow Factor](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Wow-Factor)
+**Campsite owners**
+* List campsites with photos, prices, amenities, rules, a map pin (starting at the phone's
+  location) and check-in times
+* Run lotteries with registration and stay periods, number of winners and an optional waitlist
+  cap; edit them, close registration early, or share one with other owners' campsites
+* See the waiting list, booked dates, and active, past and cancelled reservations; reject a
+  reservation
+* Send notices to a lottery's waiting list and message any guest on it
 
-## Project Status
+**Administrators**
+* Browse, search and remove campsites and profiles, including owners who break the app policy
+* Remove campsite and profile photos and policy-breaking reviews, and warn or block users
+* Review notification logs and read-only message histories
 
-**Project Part 4 (final checkpoint):** Part 3 completed 30 of the original 60 user stories. Part 4 covers the remaining stories and six new ones. The [Part 4: Product Backlog](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Product-Backlog) marks all 66 stories as Done.
+## Architecture
+The app follows Model–View–Controller with Compose: screens are the views, Android
+ViewModels are the controllers, and the model is plain Kotlin data and rules.
+
+```text
+app/src/main/java/com/carbon/events/
+├─ ui/        Compose screens and ViewModels for each role (entrant, owner, admin, account,
+│             messaging) and the shared theme
+├─ domain/    Business rules with no Android code: lottery draws and shared lotteries,
+│             booking rules, search, validation, QR codes
+├─ data/      Models, repository interfaces, and their Firestore and in-memory
+│             implementations; sign-in; background sync
+└─ location/  Device location and OpenStreetMap maps
+```
+
+Class diagrams are in [`images/uml`](images/uml) and on the
+[UML Class Diagram](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-UML-Class-Diagram)
+wiki page. The Firestore data layout and security rules are explained in
+[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 ## Tech Stack
-
-* Android (Kotlin), Jetpack Compose with Material 3, Android ViewModels as controllers, and repositories for data access
-* Firebase Cloud Firestore and Firebase Authentication
-* WorkManager for background lottery draws, results and message alerts
-* OpenStreetMap (osmdroid) for campsite maps, with no API key
-* CameraX and ML Kit for QR code scanning; ZXing for generating QR codes
-* JUnit, Robolectric, Compose UI tests, Espresso and the Firebase Emulator for testing, with Roborazzi for screenshots
-* GitHub Actions for continuous integration (unit, UI and Firestore tests)
-* Dokka for the generated code documentation
-* Figma for UI mockups and storyboards
+* **App:** Kotlin, Jetpack Compose with Material 3, Navigation, ViewModels, Kotlin Coroutines and Flow
+* **Backend:** Firebase Cloud Firestore and Firebase Authentication, with security rules in
+  [`docs/firestore.rules`](docs/firestore.rules)
+* **Background work:** WorkManager for lottery draws, results and message alerts
+* **Maps and location:** OpenStreetMap through osmdroid (no API key), and the phone's location
+* **QR codes:** CameraX and ML Kit for scanning; ZXing for generating
+* **Testing:** JUnit, Robolectric, Compose UI tests, Espresso, Roborazzi screenshots and the
+  Firebase Emulator Suite
+* **Tooling:** GitHub Actions CI, Dokka for the API documentation, Figma for UI design
 
 ## Getting Started
+1. Clone the repository and open it in Android Studio. Use JDK 21 for Gradle and install Android
+   SDK Platform 37.
+2. Run it on an emulator or phone with Android 8.0 (API 26) or newer.
+3. Without Firebase it runs in **offline demo mode**: it starts empty, nothing is saved, and a red
+   "Offline demo" strip shows at the top. To connect it to your own Firebase project, follow
+   [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md). `google-services.json` is never committed.
 
-1. Clone the repository and open it in Android Studio. Use JDK 21 for Gradle and install Android SDK Platform 37.0, as in CI.
-2. Without Firebase set up, the app still builds and runs in **offline demo mode**: it starts empty, nothing is saved, and a red "Offline demo" strip shows at the top. To connect it to Firebase, follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md). `google-services.json` is not committed to the repository.
-   * For a connected build, put `google-services.json` in `app/`, enable Anonymous and Email/Password sign-in, and publish the repository's Firestore rules and indexes. To set up an admin, set `isAdmin` on the `users` document identified by `accounts/{authUid}.userId`.
-3. Run the app on an emulator or phone with Android 8.0 (API 26) or newer.
-4. Build, test and generate the code documentation:
-   * Debug build: `./gradlew :app:assembleDebug`
-   * Unit tests: `./gradlew :app:testDebugUnitTest`
-   * UI tests (emulator or phone connected): `./gradlew :app:connectedDebugAndroidTest`
-   * Firestore emulator tests: see the [Firestore tests workflow](.github/workflows/firestore-tests.yml) for the local Auth and Firestore emulator command
-   * Code documentation: `./gradlew :app:dokkaGenerateHtml`
+| Task | Command |
+|---|---|
+| Debug build | `./gradlew :app:assembleDebug` |
+| Unit tests | `./gradlew :app:testDebugUnitTest` |
+| UI tests (emulator or phone connected) | `./gradlew :app:connectedDebugAndroidTest` |
+| API documentation | `./gradlew :app:dokkaGenerateHtml` (output in `app/build/dokka/html`) |
 
-## Wiki Page
+## Testing
+* **Unit tests** (`app/src/test`) cover the lottery, booking, search and validation rules, the
+  ViewModels, and the in-memory store.
+* **UI tests** (`app/src/androidTest`) drive the Compose screens for each role: signing up,
+  joining and winning a lottery, booking, messaging, owner management and admin moderation.
+* **Firestore tests** run the real Firestore code and the security rules against the local Auth
+  and Firestore emulators; see [Testing the rules locally](docs/FIREBASE_SETUP.md#11-testing-the-rules-locally).
+* **CI:** the [unit](.github/workflows/android-ci.yml), [UI](.github/workflows/ui-tests.yml) and
+  [Firestore](.github/workflows/firestore-tests.yml) workflows run on every push and pull request to
+  `master`.
 
-Project details, meeting minutes, the product backlog, CRC cards and storyboards are on our [wiki](https://github.com/CMPUT301F26carbon/carbon-events/wiki).
+## Project Documents
+The [wiki](https://github.com/CMPUT301F26carbon/carbon-events/wiki) has the full project record:
 
 * [Project Problem Description](https://ualberta-cmput301.github.io/projects/project_problem_descr.html)
-* [Part 4: Product Backlog](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Product-Backlog)
-* [Part 4: Sprint Planning and Reviews](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Sprint-Planning-and-Reviews)
-* [Part 4: MVC Design](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-MVC-Design)
-* [Part 4: CRC Cards](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-CRC-Cards)
-* [Part 4: UML Class Diagram](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-UML-Class-Diagram)
-* [Part 4: UI Mockups](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-UI-Mockups)
-* [Part 4: Storyboard](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Storyboard)
-* [Part 4: Wow Factor](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Wow-Factor)
-* [Part 4: TA Feedback Addressed](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-TA-Feedback-Addressed)
+* [Product Backlog](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Product-Backlog): all 66 user stories, marked Done
+* [Sprint Planning and Reviews](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Sprint-Planning-and-Reviews)
+* [MVC Design](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-MVC-Design)
+* [CRC Cards](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-CRC-Cards)
+* [UML Class Diagram](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-UML-Class-Diagram)
+* [UI Mockups](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-UI-Mockups)
+* [Storyboard](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Storyboard)
+* [Wow Factor](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-Wow-Factor)
+* [TA Feedback Addressed](https://github.com/CMPUT301F26carbon/carbon-events/wiki/Part-4:-TA-Feedback-Addressed)
+
+## Team
+
+| Name | GitHub | CCID |
+| ------------- | ------------- | ------------- |
+| Aditya Nair | [nair-adi](https://github.com/nair-adi) | anair5 |
+| Ansh Rajput | [rajputansh09](https://github.com/rajputansh09) | arajput3 |
+| Rayner Dcunha | [raynerdcunha](https://github.com/raynerdcunha) | rdcunha |
+| Suvir Duggal | [SiliconBeast](https://github.com/SiliconBeast) | suvir1 |
+| Tausif Hasnine Choudhury | [TausifHasnineChoudhury](https://github.com/TausifHasnineChoudhury) | tausifha |
+| Vaibhav Baswala | [RedCyrus14](https://github.com/RedCyrus14) | baswala |
 
 ## License
 
@@ -140,5 +207,6 @@ The Part 4 CRC cards and Product Backlog were completed manually without the use
 | Claude (Claude Opus 5.5), Anthropic, with the Figma connector | November 5–6, 2026 | "Take our Figma screens and download the pictures so we can push them onto GitHub." | Exporting the UI mockup and storyboard images in `images/part3` |
 | Codex, OpenAI | November 29, 2026 | "Help update the README for Part 4 and verify setup, dependencies and project references" | Source review, documentation checks and drafting of the Part 4 README |
 | Codex, OpenAI | November 30, 2026 | "Assist me with the storyboard sequences based on the UI screens present on figma currently" | Exporting Storyboard |
+| Claude (Claude Opus 5.5), Anthropic | December 4, 2026 | "Revamp the README so it presents the project properly, and write a complete Firebase setup and data guide." | Drafting this README and `docs/FIREBASE_SETUP.md` |
 
 Team Carbon is responsible for reviewing and validating AI-assisted work and for everything submitted.
