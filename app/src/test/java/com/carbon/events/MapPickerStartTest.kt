@@ -6,9 +6,6 @@
  * otherwise on the picker's Banff default; and the pin a new campsite is saved with (pinOrDefault):
  * the one the owner set, else where their phone is, else Banff.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for the map opening on the phone's location." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

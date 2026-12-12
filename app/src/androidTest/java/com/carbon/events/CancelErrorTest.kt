@@ -4,10 +4,6 @@
  * Purpose: Compose UI (intent) tests for a cancel that doesn't go through: the guest is told why
  * instead of nothing happening, and the message goes away on the next try (US 01.07.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for showing an error when cancelling a reservation fails."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

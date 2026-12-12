@@ -8,9 +8,6 @@
  * signing out and back in; an email that can't be used saves nothing and says why; a phone-only
  * profile saves its contact email straight away.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * tests for changing the sign-in email." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

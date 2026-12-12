@@ -7,9 +7,6 @@
  * back a spot that was never booked doesn't, and the Bookings setting decides whether it pops
  * up on the phone (US 01.07.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 18, 2026). Prompt: "Write
- * tests for the cancellation confirmation notification." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

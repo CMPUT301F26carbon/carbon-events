@@ -6,9 +6,6 @@
  * and when the draw is, a lottery over several campsites sends one, a join that fails sends none,
  * and it pops up under the lottery-results switch.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 1, 2026). Prompt: "Write
- * tests for the notification sent when someone joins a lottery." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

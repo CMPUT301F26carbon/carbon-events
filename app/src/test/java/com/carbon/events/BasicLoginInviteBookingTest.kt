@@ -6,10 +6,6 @@
  * accepted with the spots chosen, and a lottery with 2 spots a night lets 2 winners stay the same
  * night but not a third.
  *
- * AI use: written with AI assistance (November 30, 2026). Prompt: "Write basic tests for phone
- * logins, answering an invitation later, and booking within a lottery's spots." Reviewed, edited
- * and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

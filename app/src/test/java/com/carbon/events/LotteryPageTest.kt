@@ -5,9 +5,6 @@
  * campsites, which lotteries a campsite page lists (open first, then opening later), and one My
  * Lotteries row per lottery however many campsites are in it.
  *
- * AI use: written with AI assistance (November 30, 2026). Prompt: "Write tests for the lottery
- * page's price range and the lists of lotteries." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

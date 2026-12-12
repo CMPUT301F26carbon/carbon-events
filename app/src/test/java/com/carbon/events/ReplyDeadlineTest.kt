@@ -5,9 +5,6 @@
  * winner who doesn't book within 48 hours of being selected gives the spot back and is told why,
  * the owner's phone then offers it to the next person, and a winner who booked in time keeps it.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * tests for the deadline a lottery winner has to book by." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

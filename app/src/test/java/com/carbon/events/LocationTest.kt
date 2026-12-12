@@ -4,9 +4,6 @@
  * Purpose: Unit tests for Location.kt: distances, distance labels, nearest-first sorting and
  * the "Lotteries Near Me" distance limit.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

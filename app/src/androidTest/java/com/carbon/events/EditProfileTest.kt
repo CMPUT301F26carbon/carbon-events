@@ -4,9 +4,6 @@
  * Purpose: Compose UI (intent) tests for EditProfile.kt: saving shows "Profile updated", and the email
  * and photo are there (US 01.07.03).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for Edit profile."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

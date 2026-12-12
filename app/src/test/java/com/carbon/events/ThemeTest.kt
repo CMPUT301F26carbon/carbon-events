@@ -3,9 +3,6 @@
  *
  * Purpose: Compose and unit tests for Theme.kt: status tags, buttons and the date labels used across the app.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

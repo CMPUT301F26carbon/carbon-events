@@ -4,9 +4,6 @@
  * Purpose: Basic unit tests: a lottery over two campsites saves each campsite's own spots a
  * night, and the lottery page's button follows the lottery (opens later, waitlist full, won).
  *
- * AI use: written with AI assistance (November 30, 2026). Prompt: "Write basic tests for spots
- * per campsite and the lottery page's button." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

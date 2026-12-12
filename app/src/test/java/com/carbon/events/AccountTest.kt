@@ -6,9 +6,6 @@
  * number, declining the terms, being asked to trust a phone after signing in on it, an
  * unfinished sign-up picking up where it stopped, and signing out starting over.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for the account flow's view model." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

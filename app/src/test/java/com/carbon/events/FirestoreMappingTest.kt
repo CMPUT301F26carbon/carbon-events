@@ -4,9 +4,6 @@
  * Purpose: Unit tests for FirestoreMapping.kt: the record left when an admin removes a profile
  * (US 03.02.01), which spots a deleted profile gives back, and the documents the app writes.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of FirestoreMapping.kt that isn't tested yet."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

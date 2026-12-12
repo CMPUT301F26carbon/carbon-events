@@ -6,10 +6,6 @@
  * this device, then opening the app again on the same trusted phone (US 01.09.01), and signing
  * in with the phone number on a phone that isn't trusted yet.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * a UI (intent) test for signing up with a phone number followed by opening the app again." Reviewed,
- * edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

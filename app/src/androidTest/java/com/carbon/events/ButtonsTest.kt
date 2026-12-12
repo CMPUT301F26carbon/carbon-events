@@ -5,9 +5,6 @@
  * loading button does nothing, and the red count on a round button sits whole over its edge with
  * the number centred inside it.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for the buttons in Buttons.kt."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

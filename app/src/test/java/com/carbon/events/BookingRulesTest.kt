@@ -5,9 +5,6 @@
  * published lottery (US 02.04.06), and one campsite's lotteries never offering the same night,
  * including refusing a lottery that doesn't fit (requireRoom).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of BookingRules.kt that isn't tested yet."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

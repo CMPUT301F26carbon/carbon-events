@@ -4,9 +4,6 @@
  * Purpose: Unit tests for CampsiteSearch.kt: keyword search and what a campsite is searched by
  * (US 01.01.01).
  *
- * AI use: the tests added on November 20, 2026 were written with AI assistance (Claude Opus 5.5, Anthropic). Prompt: "Write tests for every part of CampsiteSearch.kt that isn't tested yet."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

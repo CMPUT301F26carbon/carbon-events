@@ -6,10 +6,6 @@
  * chooses which to reserve and its dates while the others go back (US 01.04.02). The lottery page
  * shows each campsite one after another, with no heading or dropdown to open.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an entrant who wins a multiple campsite lottery choosing a campsite and dates."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

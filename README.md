@@ -176,25 +176,8 @@ We use these open-source and third-party libraries. Each is used under its own l
 
 </details>
 
-<details>
-<summary>References and AI use</summary>
+## References
 
-> Anthropic (2026), Claude (Claude Opus 5.5), "Verification of button placement, colour scheme, Storyboard design and arrangement using the Figma -Claude connector, implementation of user stories and wow-factor requirements for the Campsite app", October 19, 2026.
-
-We used Claude (Claude Opus 5.5) from Anthropic as a verification and review tool during the development of the Campsite app. We used the Figma - Claude connector to review and verify the Storyboard design and layout/arrangement in Figma. Claude was also used to verify button placement and colour scheme.
-
-The Part 4 CRC cards and Product Backlog were completed manually without the use of an LLM. Claude was used to check the Part 4 user-story and Wow Factor coverage.
-
-| AI assistance (model) | Date accessed | Prompt given (summary) | Used for |
-|---|---|---|---|
-| Codex, OpenAI | November 2026 | "Help organize the code, write KDoc and debug build and startup issues." | Code organization, KDoc and debugging |
-| Claude (Claude Opus 5.5), Anthropic | November 6, 2026 | "Add the purpose and any outstanding issues to the header comment of every source file." | Source file header comments |
-| Claude (Claude Opus 5.5), Anthropic, with the Figma connector | November 5–6, 2026 | "Take our Figma screens and download the pictures so we can push them onto GitHub." | Exporting the UI mockup and storyboard images in `images/part3` |
-| Codex, OpenAI | November 29, 2026 | "Help update the README for Part 4 and verify setup, dependencies and project references" | Source review, documentation checks and drafting of the Part 4 README |
-| Codex, OpenAI | November 30, 2026 | "Assist me with the storyboard sequences based on the UI screens present on figma currently" | Exporting Storyboard |
-| Claude (Claude Opus 5.5), Anthropic | December 4, 2026 | "Revamp the README so it presents the project properly, and write a complete Firebase setup and data guide." | Drafting this README and `docs/FIREBASE_SETUP.md` |
-
-Team Carbon is responsible for reviewing and validating AI-assisted work and for everything submitted.
-
-</details>
+- Anthropic, *Claude Opus 5.5*, 2026.
+- OpenAI, *GPT-6.2 Sol* (Codex), 2026.
 

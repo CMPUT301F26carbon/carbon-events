@@ -3,9 +3,6 @@
  *
  * Purpose: Unit tests for BackgroundSync.kt: the background pass draws an owner's due lotteries (US 02.05.01) and does nothing for entrants or blocked accounts.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -8,10 +8,6 @@
  * on a waiting list the owner can message anyone, selected or not (US 02.12.01). New lotteries start
  * from the Add button at the top right.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
- * tests for the owner's lottery list showing lottery names and the invitations sent under each one."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

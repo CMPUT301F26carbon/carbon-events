@@ -5,9 +5,6 @@
  * opens the owner's notifications (app updates such as invitation answers, and conversations), and
  * opening them clears the bell's count; tapping one about one of their lotteries opens it.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the owner's shell."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

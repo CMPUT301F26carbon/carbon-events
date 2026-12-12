@@ -5,10 +5,6 @@
  * reservations (US 01.06.01), laid out as in Figma E-BOOKINGS (the next stay as a photo card,
  * later ones as rows), the list of past ones (US 01.06.02), and opening one.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an entrant viewing their active and past reservations."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

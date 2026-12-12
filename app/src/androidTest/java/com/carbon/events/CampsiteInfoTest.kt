@@ -7,10 +7,6 @@
  * stars; a guest writes a review with their stars (US 01.13.02); and a guest from an earlier
  * lottery can still rate after a new one opens; and anyone can report the campsite to the admins.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * UI (intent) tests for the campsite details sections, reviews and reporting." Reviewed, edited and
- * run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
