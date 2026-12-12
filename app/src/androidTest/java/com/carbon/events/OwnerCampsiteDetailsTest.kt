@@ -5,7 +5,8 @@
  * amenities, tags (suggested and their own), the map pin and what the form refuses, including
  * names and locations longer than the server keeps, and a new campsite never saved without a map
  * pin: left unset, it's put where the owner's phone is (shown on the form, and changeable on the
- * map), or in Banff when the phone's location isn't known, with a button to use it (US 02.01.02).
+ * map); when the phone's location isn't known the form offers a button to use it, and won't move on
+ * until a spot is set (US 02.01.02).
  *
  * Outstanding issues: none known.
  */
@@ -19,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +39,10 @@ class OwnerCampsiteDetailsTest {
     private val store = InMemoryEventsStore()
     private val owner = "owner-phone"
 
-    private fun launch() {
+    @After fun forgetLocation() = DeviceLocation.set(null)
+
+    private fun launch(location: GeoPoint? = GeoPoint(51.089, -115.358)) {
+        DeviceLocation.set(location)
         runBlocking {
             store.saveProfile(UserProfile(owner, "Bow Valley Camping", "hello@bowvalley.ca", activeRole = Role.OWNER))
             store.linkDevice(owner, owner)
@@ -135,7 +140,6 @@ class OwnerCampsiteDetailsTest {
     }
 
     @Test fun aNewCampsite_startsWhereThePhoneIs_andIsSavedThere() {
-        DeviceLocation.set(GeoPoint(51.089, -115.358))
         launch()
         compose.onNode(hasText("Your location", substring = true) and hasAnyAncestor(hasTestTag("form_map")), useUnmergedTree = true).assertExists()
         field("form_name").performTextInput("Bow River Sites")
@@ -143,23 +147,32 @@ class OwnerCampsiteDetailsTest {
         save()
         assertEquals(51.089, saved().latitude!!, 1e-9)
         assertEquals(-115.358, saved().longitude!!, 1e-9)
-        DeviceLocation.set(null)
     }
 
     @Test fun withoutThePhonesLocation_theFormOffersToUseIt() {
-        DeviceLocation.set(null)
-        launch()
+        launch(location = null)
         compose.onNodeWithTag("form_use_location").assertExists()
     }
 
-    @Test fun aNewCampsiteWithNoPinSet_isSavedOnTheMapInBanff() {
-        DeviceLocation.set(null)
-        launch()
+    @Test fun withoutAPinOrThePhonesLocation_theFormAsksForASpot_andDoesntMoveOn() {
+        launch(location = null)
         field("form_name").performTextInput("Bow River Sites")
         field("form_location").performTextInput("Canmore, AB")
+        tap("form_next")
+        compose.onNodeWithTag("form_map_error").assertExists()
+        compose.onNodeWithTag("form_price").assertDoesNotExist()
+        assertTrue(store.snapshot.campsites.isEmpty())
+    }
+
+    @Test fun onceTheLocationIsKnown_theFormMovesOn_andSavesThere() {
+        launch(location = null)
+        field("form_name").performTextInput("Bow River Sites")
+        field("form_location").performTextInput("Canmore, AB")
+        tap("form_next")
+        compose.onNodeWithTag("form_map_error").assertExists()
+        DeviceLocation.set(GeoPoint(51.2, -115.6))
         save()
-        assertEquals(DEFAULT_MAP_PIN.first, saved().latitude!!, 1e-9)
-        assertEquals(DEFAULT_MAP_PIN.second, saved().longitude!!, 1e-9)
+        assertEquals(51.2, saved().latitude!!, 1e-9)
         assertTrue(saved().hasMapLocation)
     }
 

@@ -6,6 +6,9 @@
  * campsite (US 02.01.01), active / past reservations (US 02.07.01, US 02.07.02) and admin
  * campsite removal (US 03.01.01).
  *
+ * Owners create campsites with the phone at a known spot (Canmore), since a new campsite needs a
+ * map pin.
+ *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -17,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +42,10 @@ class AppNavigationTest {
     private val store = InMemoryEventsStore(SampleData.snapshot(clock.now()))
     private val device = "test-phone"
 
+    @After fun forgetPhoneLocation() = DeviceLocation.set(null)
+
     private fun launch(role: Role = Role.ENTRANT, id: String = device) {
+        DeviceLocation.set(if (role == Role.OWNER) GeoPoint(51.089, -115.358) else null)
         runBlocking {
             store.saveProfile(UserProfile(id, "Adam Kent", "adam@example.com", activeRole = role, isAdmin = role == Role.ADMIN))
             store.linkDevice(id, id)
