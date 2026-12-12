@@ -344,10 +344,10 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
     override fun observeEntriesForEntrant(entrantId: String): Flow<List<WaitlistEntry>> =
         allEntrants.whereEqualTo("userId", entrantId).listen { docs -> docs.map { it.toEntry() } }
 
-    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long) {
+    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long, notify: Boolean) {
         val lotRef = lotteryRef(lotteryId)
         val entryRef = entrantsOf(lotteryId).document(entrantId)
-        db.runTransaction { t ->
+        val lottery = db.runTransaction { t ->
             val lottery = t.get(lotRef).toLottery()
             val joined = t.get(entryRef).exists()
             WaitlistPolicy.checkJoin(lottery, joined, lottery.entrantCount, now)?.let { throw WaitlistException(it) }
@@ -358,7 +358,10 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
             )
             t.set(entryRef, entry.toMap())
             t.update(lotRef, "entrantCount", FieldValue.increment(1))
+            lottery
         }.await()
+        // Filed after the join, so joining still works if the notice can't be saved.
+        if (notify) runCatching { notificationsOf(entrantId).document().set(LotteryDrawer.joinedNotice(lottery, entrantId, now).toMap()).await() }
     }
 
     override suspend fun leaveWaitlist(lotteryId: String, entrantId: String, now: Long) {

@@ -243,7 +243,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
     override fun observeEntriesForEntrant(entrantId: String): Flow<List<WaitlistEntry>> =
         select { s -> s.entries.filter { it.entrantId == entrantId } }
 
-    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long) {
+    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long, notify: Boolean) {
         state.update { s ->
             val lottery = s.lotteries[lotteryId] ?: error("No lottery $lotteryId")
             val list = s.entries.filter { it.lotteryId == lotteryId }
@@ -252,6 +252,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             s.copy(
                 entries = s.entries + WaitlistEntry(lotteryId, entrantId, entrantName, now),
                 lotteries = s.lotteries + (lotteryId to lottery.copy(entrantCount = list.size + 1)),
+                notifications = if (notify) s.notifications + LotteryDrawer.joinedNotice(lottery, entrantId, now).copy(id = newId("note")) else s.notifications,
             )
         }
     }
