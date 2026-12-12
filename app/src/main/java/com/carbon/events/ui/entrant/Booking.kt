@@ -249,7 +249,7 @@ private fun BookDatesContent(
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(170.dp)) { CampsiteImage(lot.campsiteId, site?.imageBase64) }
+            Box(Modifier.fillMaxWidth().height(170.dp)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64) }
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = PageMargin).padding(bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -407,7 +407,7 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
             )
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
                 Box(Modifier.fillMaxWidth().height(110.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
-                    CampsiteImage(lot.campsiteId, site?.imageBase64)
+                    CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64)
                 }
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(lot.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text)
