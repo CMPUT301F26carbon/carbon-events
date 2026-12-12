@@ -3,7 +3,8 @@
  *
  * Purpose: Compose UI (intent) tests for the bottom tab bar on pages opened over a tab: the
  * notifications page (entrant and owner) and a campsite's manage page keep the bar, and every
- * tab tapped there opens that tab instead of leaving the page stuck where it was.
+ * tab tapped there opens that tab instead of leaving the page stuck where it was; and a lottery's
+ * notice opens that lottery's page, with back returning to the list.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
  * tests that the bottom tabs work from the notifications page." Reviewed, edited and run by Team Carbon.
@@ -97,5 +98,15 @@ class BottomBarFromBellTest {
         tab("Lotteries"); waitFor(hasTestTag("owner_new_lottery"))
         tab("Campsites"); waitFor(hasTestTag("owner_campsites"))
         compose.onAllNodes(hasTestTag("manage_name"), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun entrant_aLotterysNotice_opensItsPage_andBackReturns() {
+        launch(Role.ENTRANT); waitFor(hasTestTag("explore"))
+        runBlocking { store.joinWaitlist("lot-two-jack", "test-phone", "Adam Kent", now) }
+        entrantBell()
+        compose.onNodeWithTag("notification_JOINED").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor(hasTestTag("lottery_page"))
+        androidx.test.espresso.Espresso.pressBack()
+        waitFor(notifications)
     }
 }
