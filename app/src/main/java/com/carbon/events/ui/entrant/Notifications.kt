@@ -58,6 +58,7 @@ fun NotificationsScreen(
     onChat: (Chat) -> Unit = {},
     onManage: () -> Unit = {},
     onNotification: ((AppNotification) -> Unit)? = null,
+    onLottery: ((String) -> Unit)? = null,
 ) {
     val vm = containerViewModel(container) { NotificationsViewModel(it) }
     val stored by vm.notifications.collectAsStateWithLifecycle()
@@ -80,7 +81,14 @@ fun NotificationsScreen(
             val (today, earlier) = rows.orEmpty().partition { isToday(it.at, now) }
             val row: @Composable (InboxRow) -> Unit = { r ->
                 val n = r.notification
-                if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) { if (onNotification != null) onNotification(n) else onOpen(n.campsiteId) }
+                if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) {
+                    // A notice about a lottery opens that lottery; one that only names a campsite opens the campsite.
+                    when {
+                        onNotification != null -> onNotification(n)
+                        onLottery != null && n.lotteryId.isNotBlank() && n.type != NotificationType.WARNING -> onLottery(n.lotteryId)
+                        n.campsiteId.isNotBlank() -> onOpen(n.campsiteId)
+                    }
+                }
                 else InboxChatRow(r, now) { chatById[r.chatId]?.let(onChat) }
             }
             if (today.isNotEmpty()) item { GroupLabel("Today") }
@@ -88,8 +96,9 @@ fun NotificationsScreen(
             if (earlier.isNotEmpty()) item { GroupLabel("Earlier") }
             items(earlier, key = { it.key }) { row(it) }
             item {
+                // Set apart from the list so it isn't tapped by mistake.
                 Row(
-                    Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp).testTag("notifs_manage"),
+                    Modifier.padding(top = 16.dp).clip(EventsShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp, horizontal = 4.dp).testTag("notifs_manage"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     EventsIcon(R.drawable.ic_info, size = 16.dp, tint = EventsColors.Coral)
