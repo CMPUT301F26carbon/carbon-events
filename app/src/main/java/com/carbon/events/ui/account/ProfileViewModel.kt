@@ -52,6 +52,7 @@ data class ProfileFormState(
     val errors: Map<Field, String> = emptyMap(),
     val saving: Boolean = false,
     val message: String? = null,
+    val askPassword: Boolean = false,
 )
 
 /** How long opening the app waits to learn whether this phone is still trusted. */
@@ -224,10 +225,14 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
 
     /**
      * Validates and saves the edited details, keeping role, admin flag and account (US 01.07.03).
+     * When Firebase wants a fresh sign-in to change the email, the form asks for the password
+     * ([ProfileFormState.askPassword]) and the next save confirms it first, so nobody has to sign
+     * out and back in.
      *
      * @param onSaved called after a successful save.
+     * @param password the person's password, when the form asked for it.
      */
-    fun save(onSaved: () -> Unit = {}) {
+    fun save(password: String? = null, onSaved: () -> Unit = {}) {
         val f = _form.value
         val existing = (state.value as? ProfileState.Ready)?.profile ?: return
         // US 01.07.03: name, email, phone and photo can all change. A phone-only account may leave email blank.
@@ -243,6 +248,7 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             savingProfile = true
             runCatching {
+                if (password != null) container.auth.confirmPassword(password)
                 // The sign-in email moves straight away. Only where Firebase sends a link instead does
                 // the profile keep the email the person still signs in with until it's opened.
                 val linkSent = emailChanged && profile.email.isNotBlank() && container.auth.changeEmail(profile.email)
@@ -252,8 +258,11 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
                 // A new name also goes to the copies other screens show (B12); the profile is already saved.
                 if (profile.name != existing.name) runCatching { container.profiles.renameEverywhere(profile.id, profile.name) }
             }.also { savingProfile = false }
-                .onSuccess { _form.value = _form.value.copy(saving = false); _saved.value = true; onSaved() }
-                .onFailure { _form.value = _form.value.copy(saving = false, message = it.userMessage()) }
+                .onSuccess { _form.value = _form.value.copy(saving = false, askPassword = false); _saved.value = true; onSaved() }
+                .onFailure { e ->
+                    _form.value = if ((e as? AuthException)?.error == AuthError.SIGN_IN_AGAIN) _form.value.copy(saving = false, askPassword = true, message = null)
+                    else _form.value.copy(saving = false, message = e.userMessage())
+                }
         }
     }
 

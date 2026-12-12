@@ -61,7 +61,7 @@ enum class AuthError(val message: String) {
     NETWORK("Couldn't reach the server. Check your connection and try again."),
     PROVIDER_OFF("That sign-in option is turned off for this app. In Firebase → Authentication → Sign-in method, enable Email/Password and Anonymous."),
     TOO_MANY("Too many attempts. Wait a few minutes and try again."),
-    SIGN_IN_AGAIN("For your security, log out and sign in again before changing your email."),
+    SIGN_IN_AGAIN("Enter your password to change your email."),
     OTHER("Firebase sign-in failed. Check the app's Firebase setup and try again."),
 }
 

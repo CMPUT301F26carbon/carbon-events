@@ -23,6 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,7 @@ import kotlinx.coroutines.launch
 fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> Unit) {
     LaunchedEffect(profile.id) { vm.startEditing(profile) }
     val form by vm.form.collectAsStateWithLifecycle()
+    var password by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().imePadding()) {
         BackTopBar("Edit Profile", onDone, Modifier.statusBarsPadding())
         Column(
@@ -67,7 +70,12 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
                 form.email, vm::onEmailChange, "Email", Modifier.testTag("profile_email"), error = form.errors[Field.EMAIL],
                 leadingIcon = R.drawable.ic_mail, keyboardType = KeyboardType.Email,
                 supporting = if (profile.email.isBlank()) "Optional. You sign in with your phone number."
-                    else "If you change it, we'll email a link to the new address. You'll sign in with it after you open the link.",
+                    else "If you change it, you'll sign in with the new email from then on.",
+            )
+            // Firebase wants a fresh sign-in to change the email: the password stands in for signing out and back in.
+            if (form.askPassword) EventsTextField(
+                password, { password = it }, "Password", Modifier.testTag("profile_password"), placeholder = "Your password",
+                isPassword = true, supporting = "Enter your password to change your email.",
             )
             EventsTextField(form.phone, vm::onPhoneChange, "Phone (optional)", Modifier.testTag("profile_phone"), error = form.errors[Field.PHONE], leadingIcon = R.drawable.ic_phone, keyboardType = KeyboardType.Phone)
             if (form.message != null) Text(form.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
@@ -75,7 +83,10 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
         }
         ActionBar {
             SecondaryButton("Cancel", onDone, Modifier.weight(1f))
-            PrimaryButton("Save changes", { vm.save(onDone) }, Modifier.weight(1f).testTag("profile_save"), loading = form.saving)
+            PrimaryButton(
+                "Save changes", { vm.save(password.takeIf { form.askPassword }, onDone) }, Modifier.weight(1f).testTag("profile_save"),
+                loading = form.saving, enabled = !form.askPassword || password.isNotBlank(),
+            )
         }
     }
 }
