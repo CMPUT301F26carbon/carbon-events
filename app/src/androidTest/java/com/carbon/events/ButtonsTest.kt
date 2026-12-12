@@ -1,8 +1,9 @@
 /*
  * ButtonsTest.kt (Aditya)
  *
- * Purpose: Compose UI tests for Buttons.kt: each button runs its action once, and a disabled or
- * loading button does nothing.
+ * Purpose: Compose UI tests for Buttons.kt: each button runs its action once, a disabled or
+ * loading button does nothing, and the red count on a round button sits whole over its edge with
+ * the number centred inside it.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for the buttons in Buttons.kt."
  * Reviewed, edited and run by Team Carbon.
@@ -11,7 +12,11 @@
  */
 package com.carbon.events
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
+import androidx.compose.ui.unit.height
+import kotlin.math.abs
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
@@ -62,6 +67,38 @@ class ButtonsTest {
         compose.onNodeWithContentDescription("Notifications").performClick()
         assertEquals(1, taps)
         compose.onNodeWithText("3").assertExists()
+    }
+
+    @Test fun glassIconButtonCount_isntCutOffByTheButtonsRoundTapArea() {
+        compose.setContent { EventsTheme { androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { GlassIconButton(R.drawable.ic_bell, "Notifications", {}, badgeText = "1") } } }
+        compose.onNodeWithTag("count_badge").assertIsDisplayed()
+        compose.onNode(hasTestTag("count_badge") and hasAnyAncestor(hasClickAction())).assertDoesNotExist()
+    }
+
+    @Test fun glassIconButtonCount_overlapsTheCirclesTopRightEdge() {
+        compose.setContent { EventsTheme { androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { GlassIconButton(R.drawable.ic_bell, "Notifications", {}, badgeText = "1") } } }
+        val button = compose.onNode(hasClickAction()).getBoundsInRoot()
+        val count = compose.onNodeWithTag("count_badge").getBoundsInRoot()
+        assertTrue("reaches past the right edge", count.right > button.right)
+        assertTrue("reaches above the top edge", count.top < button.top)
+        assertTrue("still overlaps the circle", count.left < button.right && count.bottom > button.top)
+    }
+
+    @Test fun countBadge_centresItsNumberInsideTheCircle() {
+        compose.setContent { EventsTheme { CountBadge("1") } }
+        val circle = compose.onNodeWithTag("count_badge").getBoundsInRoot()
+        val number = compose.onNodeWithText("1").getBoundsInRoot()
+        assertTrue("inside left and right", number.left >= circle.left && number.right <= circle.right)
+        assertTrue("inside top and bottom", number.top >= circle.top && number.bottom <= circle.bottom)
+        assertTrue("centred", abs(((number.top + number.bottom) - (circle.top + circle.bottom)).value) <= 2f)
+    }
+
+    @Test fun countBadge_staysRound_andTwoDigitsStayInside() {
+        compose.setContent { EventsTheme { CountBadge("9+") } }
+        val circle = compose.onNodeWithTag("count_badge").getBoundsInRoot()
+        val number = compose.onNodeWithText("9+").getBoundsInRoot()
+        assertTrue("at least as wide as tall", circle.width >= circle.height)
+        assertTrue("$number in $circle", number.left >= circle.left && number.right <= circle.right && number.top >= circle.top && number.bottom <= circle.bottom)
     }
 
     @Test fun glassIconButton_canBeTappedAnywhereIn48dp() {
