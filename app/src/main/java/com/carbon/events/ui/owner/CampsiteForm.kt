@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +71,8 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMap by rememberSaveable { mutableStateOf(false) }
+    var geoStart by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    val scope = rememberCoroutineScope()
     var customTag by rememberSaveable { mutableStateOf("") }
     var addingTag by rememberSaveable { mutableStateOf(false) }
     var photoError by remember { mutableStateOf(false) }
@@ -79,6 +82,9 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             photoError = data == null
             if (data != null) vm.update { it.copy(imageBase64 = data) }
         }
+    }
+    val openMap = {
+        if (s.latitude == null && s.location.isNotBlank()) scope.launch { geoStart = Geocoding.find(s.location); showMap = true } else showMap = true
     }
     androidx.activity.compose.BackHandler { if (!vm.back()) onBack() }
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -120,9 +126,9 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             EventsTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
             // Figma O-EDIT: a map preview under the location; tap it to set or move the pin.
             Box(
-                Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { showMap = true }.testTag("form_map"),
+                Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { openMap() }.testTag("form_map"),
             ) {
-                if (s.latitude != null && s.longitude != null) MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { showMap = true })
+                if (s.latitude != null && s.longitude != null) MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { openMap() })
                 else Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
                     MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
                 }
@@ -153,7 +159,7 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
         }
     }
     if (showMap) {
-        MapPickerDialog(s.latitude?.let { lat -> s.longitude?.let { lat to it } }, onConfirm = { lat, lng -> vm.setPin(lat, lng); showMap = false }, onDismiss = { showMap = false })
+        MapPickerDialog(s.latitude?.let { lat -> s.longitude?.let { lat to it } } ?: geoStart, onConfirm = { lat, lng -> vm.setPin(lat, lng); showMap = false }, onDismiss = { showMap = false })
     }
 }
 
