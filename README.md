@@ -1,37 +1,58 @@
-# Events
+<p align="center">
+  <img src="images/readme-banner.png" alt="Events: Stop refreshing. Start camping.">
+</p>
 
-**Fair campsite booking by lottery, on Android.**
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
+  <img src="https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white" alt="Firebase">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
+  <img src="https://img.shields.io/badge/tests-1%2C000%2B-2ea44f" alt="1,000+ tests">
+</p>
 
-Popular campsites sell out in seconds. Events replaces first-come, first-served with a lottery:
-owners open a waiting list, anyone can join, and when registration closes the app draws winners
-at random, who then pick their nights and book.
+# Events 🏕️
+
+You know the drill. Bookings open at 7:00 a.m., you hit refresh at 7:00:01, and every site is gone.
+**Events fixes that with a lottery.** Everyone who's interested gets the same shot, and the app
+draws the winners fairly. Being fastest doesn't matter.
+
+*Built by Team Carbon for CMPUT 301 at the University of Alberta, Fall 2026.*
+
+## How it works
+
+| 🏕️ | 🙋 | 🎲 | 🌲 |
+|:---:|:---:|:---:|:---:|
+| **Owners open a lottery** for a block of dates | **Campers join** the waiting list, any time before it closes | **The app draws winners** at random when registration ends | **Winners pick their nights** and book, or pass the spot on |
+
+Didn't win? Stay on the list. When a winner declines or cancels, their spot is drawn again among
+everyone still waiting, and the new winner gets a notification.
 
 <p align="center">
   <img src="images/readme-screens.png" width="900" alt="Explore, lottery details, choosing a campsite after winning, messaging the host, and the owner's lotteries">
 </p>
 
-Built by Team Carbon for CMPUT 301 at the University of Alberta (Fall 2026).
-**Kotlin · Jetpack Compose · Firebase**
+## Why it's more than a booking app
 
-## Highlights
+- 🛡️ **Cheat-proof draws.** The fairness lives in Firestore's security rules, not just the app.
+  A draw only runs once registration has closed by the *server's* clock, and nobody (owners
+  included) can mark themselves or a friend as a winner.
+- 💬 **Real-time chat with your host.** Photos, emoji reactions, unread badges and announcements,
+  so "is firewood available?" gets answered before you arrive.
+- 🤝 **Shared lotteries.** One lottery can cover several campsites, even ones run by different owners.
+- 🔔 **You hear about it first.** Wins, open spots, new lotteries and messages arrive as phone
+  notifications, even while the app is closed.
+- ✈️ **Runs with no backend at all.** Every data layer has a Firestore and an in-memory version,
+  so you can demo it offline and most tests run without a network.
+- ✅ **Over 1,000 automated tests**, plus security-rule tests against the Firebase emulators, all in CI.
 
-- **Fair by design.** Firestore security rules, not just the app, guard the draw. Winners are
-  drawn only after registration closes by the server's clock, and no one can pick themselves.
-- **Real-time messaging.** Owner–guest chat with photos, reactions, unread counts and announcements.
-- **Shared lotteries.** One lottery can span several campsites, even ones run by other owners.
-- **Works offline.** Every repository has a Firestore and an in-memory version, so the app runs
-  without a backend and most tests need no network.
-- **Well tested.** About 1,000 automated tests, plus security-rule tests on the Firebase
-  emulators, run in GitHub Actions.
+## Three apps in one
 
-## What it does
-
-| Entrants | Campsite owners | Admins |
+| 🎒 Campers | 🏡 Campsite owners | 🛡️ Admins |
 |---|---|---|
-| Search and filter campsites, or scan a promo QR code | List campsites with photos, prices, rules and a map pin | Browse, search and remove campsites and profiles |
-| Join a lottery's waiting list and get notified of results | Run lotteries with registration and stay dates | Remove photos and policy-breaking reviews |
-| Pick your nights after winning, or decline | See waiting lists, booked dates and reservations | Warn or block users |
-| Cancel and download bookings, rate and review stays | Message guests and send notices | Review notification and message logs |
+| Search by place, dates, guests or vibe, or scan a campsite's QR code | List campsites with photos, prices, rules and a map pin | Browse and remove campsites and profiles |
+| Join lotteries and follow campsites for new ones | Run lotteries and share them with other owners | Remove photos and policy-breaking reviews |
+| Pick your nights, cancel, and download confirmations | Track waiting lists, booked dates and reservations | Warn or block users |
+| Rate your stay and chat with your host | Message guests and send notices | Review notification and message logs |
 
 ## Architecture
 
