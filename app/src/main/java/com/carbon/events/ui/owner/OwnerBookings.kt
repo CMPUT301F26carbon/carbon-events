@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -171,23 +172,41 @@ private fun GuestReservationDialog(r: Reservation, site: Campsite?, today: Long,
     }
 }
 
-/** Figma "Booked dates" card: the next two weeks with a dot on every booked night. */
+/**
+ * Figma "Booked dates" card: two weeks at a time with a dot on every booked night, starting today.
+ * The arrows move two weeks at a time (never before today), and tapping a day says who is staying
+ * that night and where.
+ */
 @Composable
 private fun BookedDatesStrip(today: Long, reservations: List<Reservation>) {
-    val booked = remember(reservations) { reservations.flatMap { it.nightDays() }.toSet() }
-    val days = (today until today + 14).toList()
+    var start by rememberSaveable(today) { mutableStateOf(today) }
+    var picked by rememberSaveable(today) { mutableStateOf<Long?>(null) }
+    val byNight = remember(reservations) {
+        reservations.flatMap { r -> r.nightDays().map { it to r } }.groupBy({ it.first }, { it.second })
+    }
+    val days = (start until start + 14).toList()
+    val nights = days.count { it in byNight }
     DuskCard(Modifier.fillMaxWidth().testTag("booked_dates"), padding = PaddingValues(14.dp), spacing = 10.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Booked dates · ${monthLabel(today)}", style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
-            Text("${days.count { it in booked }} of 14 nights", style = EventsType.Caption, color = EventsColors.TextSecondary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Booked dates · ${bookedRangeLabel(days.first(), days.last())}", style = EventsType.BodyStrong, color = EventsColors.Text)
+                Text("$nights night${if (nights == 1) "" else "s"} booked", style = EventsType.Caption, color = EventsColors.TextSecondary)
+            }
+            WeekArrow(R.drawable.ic_chevron_right, "Earlier dates", enabled = start > today, Modifier.testTag("booked_prev"), flipped = true) {
+                start = maxOf(today, start - 14); picked = null
+            }
+            WeekArrow(R.drawable.ic_chevron_right, "Later dates", enabled = true, Modifier.testTag("booked_next")) {
+                start += 14; picked = null
+            }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             days.forEach { d ->
                 val date = java.time.LocalDate.ofEpochDay(d)
-                val on = d in booked
+                val on = d in byNight
+                val bg = when (d) { picked -> EventsColors.CoralContainer; today -> EventsColors.PrimaryContainer; else -> Color.Transparent }
                 Column(
-                    Modifier.width(40.dp).clip(RoundedCornerShape(12.dp))
-                        .background(if (d == today) EventsColors.PrimaryContainer else Color.Transparent).padding(vertical = 6.dp),
+                    Modifier.width(40.dp).clip(RoundedCornerShape(12.dp)).background(bg)
+                        .clickable { picked = if (picked == d) null else d }.padding(vertical = 6.dp).testTag("booked_day_$d"),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.CANADA), style = EventsType.Caption, color = EventsColors.TextSecondary)
@@ -196,11 +215,42 @@ private fun BookedDatesStrip(today: Long, reservations: List<Reservation>) {
                 }
             }
         }
+        picked?.let { d ->
+            val staying = byNight[d].orEmpty()
+            Column(Modifier.fillMaxWidth().testTag("booked_day_detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", java.util.Locale.CANADA).format(java.time.LocalDate.ofEpochDay(d)), style = EventsType.Caption, color = EventsColors.TextTertiary)
+                if (staying.isEmpty()) Text("No one booked this night.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                staying.forEach { r ->
+                    Text("${r.entrantName.ifBlank { "Guest" }} · ${r.campsiteName} · ${r.guests} guest${if (r.guests == 1) "" else "s"}", style = EventsType.BodySmall, color = EventsColors.Text)
+                }
+            }
+        }
     }
 }
 
-private fun monthLabel(day: Long): String =
-    java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", java.util.Locale.CANADA).format(java.time.LocalDate.ofEpochDay(day))
+@Composable
+private fun WeekArrow(icon: Int, label: String, enabled: Boolean, modifier: Modifier, flipped: Boolean = false, onClick: () -> Unit) {
+    Box(
+        modifier.size(32.dp).clip(CircleShape).background(EventsColors.Surface).clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.rotate(if (flipped) 180f else 0f)) {
+            EventsIcon(icon, size = 16.dp, tint = if (enabled) EventsColors.Text else EventsColors.TextTertiary, contentDescription = label)
+        }
+    }
+}
+
+/** The months two weeks from [first] to [last] (day numbers) cover, e.g. "Nov – Dec 2026". */
+internal fun bookedRangeLabel(first: Long, last: Long): String {
+    val a = java.time.LocalDate.ofEpochDay(first)
+    val b = java.time.LocalDate.ofEpochDay(last)
+    val month = java.time.format.DateTimeFormatter.ofPattern("MMM", java.util.Locale.CANADA)
+    return when {
+        a.year != b.year -> "${month.format(a)} ${a.year} – ${month.format(b)} ${b.year}"
+        a.month != b.month -> "${month.format(a)} – ${month.format(b)} ${b.year}"
+        else -> "${month.format(a)} ${a.year}"
+    }
+}
 
 /** One guest's stay (Figma O-BOOKINGS row): avatar, name, dates · guests, and message / reject buttons. */
 @Composable
