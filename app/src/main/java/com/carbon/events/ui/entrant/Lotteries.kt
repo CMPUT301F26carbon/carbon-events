@@ -84,7 +84,6 @@ fun MyLotteriesScreen(
         }
         items(items, key = { it.entry.lotteryId }) { item ->
             val lot = item.lottery!!
-            // The card opens the lottery's page; a winner's Choose your dates sits below with room to breathe.
             DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.id) }, padding = PaddingValues(16.dp), spacing = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: item.campsite?.imageBase64) }

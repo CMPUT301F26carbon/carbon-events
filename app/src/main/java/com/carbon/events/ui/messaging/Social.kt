@@ -77,7 +77,6 @@ fun InboxScreen(container: AppContainer, asOwner: Boolean, onOpen: (Chat) -> Uni
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().statusBarsPadding().testTag("inbox")) {
         if (onBack != null) BackTopBar("Messages", onBack)
-        // The owner's tabs (Lotteries, Bookings) title their page in large coral; Inbox matches them.
         else Row(Modifier.height(52.dp).padding(horizontal = PageMargin), verticalAlignment = Alignment.CenterVertically) {
             if (asOwner) Text("Inbox", style = EventsType.DisplaySmall, color = EventsColors.Coral)
             else Text("Inbox", style = EventsType.Headline, color = EventsColors.Text)

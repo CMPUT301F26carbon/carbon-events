@@ -237,7 +237,6 @@ private fun monthDay(millis: Long): String = java.time.Instant.ofEpochMilli(mill
 private fun LotteryRow(lot: Lottery, now: Long, later: Boolean, onView: (String) -> Unit) {
     val alpha = if (later) 0.6f else 1f
     Row(
-        // The whole row opens the lottery, and so does its View button.
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EventsColors.PrimaryContainer.copy(alpha = if (later) 0.5f else 1f))
             .clickable(role = Role.Button) { onView(lot.id) }
             .padding(horizontal = 14.dp, vertical = 12.dp).testTag("details_lottery_${lot.id}"),

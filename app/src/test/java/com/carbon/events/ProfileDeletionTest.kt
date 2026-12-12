@@ -49,7 +49,7 @@ class ProfileDeletionTest {
     }
 
     @Test fun deleting_takesALosingEntryOff_whileASpotCouldStillBeRedrawn() = runTest {
-        store.deleteProfile(person(3), now) // Johnston Canyon's stays are still going
+        store.deleteProfile(person(3), now)
         assertNull(entry("lot-johnston", 3))
     }
 
@@ -68,7 +68,6 @@ class ProfileDeletionTest {
         assertFalse("never won", won.copy(status = EntryStatus.WAITING).givesSpotBackOnDelete(now))
     }
 
-    // ---- After registration has closed ----
 
     /** A lottery that closed an hour ago, not drawn yet, with entrants 0 to 2 waiting. */
     private fun closed(): InMemoryEventsStore {

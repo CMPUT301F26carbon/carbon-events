@@ -360,7 +360,6 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
             t.update(lotRef, "entrantCount", FieldValue.increment(1))
             lottery
         }.await()
-        // Filed after the join, so joining still works if the notice can't be saved.
         if (notify) runCatching { notificationsOf(entrantId).document().set(LotteryDrawer.joinedNotice(lottery, entrantId, now).toMap()).await() }
     }
 

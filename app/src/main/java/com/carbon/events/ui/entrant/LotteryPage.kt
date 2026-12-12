@@ -183,7 +183,6 @@ fun LotteryPageScreen(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 120.dp).testTag("lottery_page"),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    // The campsite's photo, or the app's default scene when it has none, so the page doesn't open bare.
                     val hero = s.sites.firstOrNull { it.lottery.campsiteId == lot.campsiteId }?.campsite
                     Box(Modifier.fillMaxWidth().height(180.dp).clip(EventsShapes.Large).testTag("lottery_picture")) {
                         CampsiteImage(lot.campsiteId, lot.imageBase64 ?: hero?.imageBase64, Modifier.fillMaxSize())
@@ -200,7 +199,6 @@ fun LotteryPageScreen(
                 LotteryPageAction(s, onJoin = { askNotifications(); vm.join(profile.name) }, onLeave = { confirmLeave = true }, onMyLotteries, onBook, onReservation)
             }
         }
-        // Drops in at the top once joining or leaving has gone through, and hides after a few seconds.
         AnimatedVisibility(
             banner != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = PageMargin, vertical = 8.dp),
             enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut(),

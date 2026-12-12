@@ -191,8 +191,6 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
             return
         }
         run {
-            // Ask before the profile appears, so Home doesn't flash first. Whether this phone is blocked
-            // is only checked once signed in: the server doesn't let a signed-out phone read it.
             SignInTrust.askFor = ASK_PENDING
             val account = try {
                 container.auth.signIn(if (s.byPhone) PhoneLogin.emailFor(s.phone) else s.email, s.password)
