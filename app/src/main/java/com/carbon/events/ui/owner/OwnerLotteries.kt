@@ -77,6 +77,7 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
         item {
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Lotteries", style = EventsType.DisplaySmall, color = EventsColors.Coral, modifier = Modifier.weight(1f))
+                PrimaryButton("Add", onNew, Modifier.testTag("owner_new_lottery"), icon = R.drawable.ic_add, size = ButtonSize.SMALL)
             }
         }
         // Invitations to lotteries shared with other owners (US 02.04.08): new ones, ones put
@@ -98,7 +99,6 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
         if (drawn.isNotEmpty()) item { SectionTitle("Recently Drawn", Modifier.padding(top = 4.dp)) }
         items(drawn, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen, sentFor[lot.id].orEmpty()) }
         if (unplaced.isNotEmpty()) item { SentInvitesCard(unplaced) }
-        item { PrimaryButton("New lottery", onNew, Modifier.fillMaxWidth().padding(top = 4.dp).testTag("owner_new_lottery"), icon = R.drawable.ic_add) }
     }
 }
 
@@ -323,7 +323,7 @@ fun WaitlistScreen(
                     EmptyState(
                         R.drawable.ic_group,
                         if (tab == 0) (if (s.entries.isEmpty()) "No one has joined yet" else "Everyone was drawn") else if (lot.status != LotteryStatus.DRAWN) "Not drawn yet" else "No winners",
-                        if (tab == 0) "Share your promo QR code so campers can find this lottery." else "Winners are drawn automatically on ${formatDayTime(lot.registrationEnd)}.",
+                        if (tab == 0) "Campers can join once the waitlist opens." else "Winners are drawn automatically on ${formatDayTime(lot.registrationEnd)}.",
                     )
                 }
             }
