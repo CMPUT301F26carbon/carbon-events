@@ -45,6 +45,7 @@ object OwnerRoutes {
     const val EDIT_LOTTERY = "owner/lottery/edit/{id}"
     const val CAMPSITE_BOOKINGS = "owner/bookings/{id}"
     const val INBOX = "owner/inbox"
+    const val NOTIFICATIONS = "owner/notifications"
     const val CHAT = "owner/chat/{id}"
     const val NOTIFY = "owner/notify/{id}"
     const val AVAILABILITY = "owner/availability/{id}"
@@ -115,7 +116,7 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     composable(OwnerRoutes.CAMPSITES) {
                         OwnerCampsitesScreen(
                             container, profile, onAdd = { nav.navigate(OwnerRoutes.NEW) }, onOpen = { nav.navigate(OwnerRoutes.manage(it)) },
-                            onBell = { nav.goToTab(OwnerRoutes.INBOX) },
+                            onBell = { nav.navigate(OwnerRoutes.NOTIFICATIONS) },
                         )
                     }
                     composable(OwnerRoutes.NEW) {
@@ -168,6 +169,13 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     composable(OwnerRoutes.BOOKINGS) { OwnerBookingsScreen(container, profile, onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) }) }
                     composable(OwnerRoutes.CAMPSITE_BOOKINGS, arguments = idArg) {
                         OwnerBookingsScreen(container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }, onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) })
+                    }
+                    // The bell: the owner's conversations and app updates (invitation answers, warnings), newest first.
+                    composable(OwnerRoutes.NOTIFICATIONS) {
+                        NotificationsScreen(
+                            container, onBack = { nav.popBackStack() }, onOpen = { nav.goToTab(OwnerRoutes.LOTTERIES) },
+                            onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) }, onManage = { nav.goToTab(OwnerRoutes.PROFILE) },
+                        )
                     }
                     composable(OwnerRoutes.INBOX) { InboxScreen(container, asOwner = true, onOpen = { c -> nav.navigate(OwnerRoutes.chat(c)) }) }
                     composable(OwnerRoutes.CHAT, arguments = idArg) {
