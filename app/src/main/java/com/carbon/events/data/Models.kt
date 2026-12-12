@@ -254,6 +254,7 @@ enum class LotteryStatus {
  * @property closedAt when the host closed the waitlist early with Close lottery, or null.
  * @property spots how many of the campsite's places a night this lottery uses: up to that many
  *   winners can stay the same night. A spot for one night is one slot.
+ * @property imageBase64 optional promo photo for the lottery as a small base64 JPEG; entrants see the campsite's photo when null.
  */
 data class Lottery(
     val id: String,
@@ -275,6 +276,7 @@ data class Lottery(
     val hostId: String = "",
     val closedAt: Long? = null,
     val spots: Int = 1,
+    val imageBase64: String? = null,
 ) {
     /** The owner who created the lottery and can close it. */
     val host: String get() = hostId.ifBlank { ownerId }

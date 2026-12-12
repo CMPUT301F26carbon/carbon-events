@@ -82,7 +82,7 @@ fun MyLotteriesScreen(
             val lot = item.lottery!!
             DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.campsiteId) }, padding = PaddingValues(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, item.campsite?.imageBase64) }
+                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: item.campsite?.imageBase64) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                         MetaItem(
@@ -246,7 +246,7 @@ fun MessageOwnerPickerScreen(container: AppContainer, profile: UserProfile, lott
                     },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(52.dp).clip(EventsShapes.Medium)) { CampsiteImage(site.lottery.campsiteId, c?.imageBase64) }
+                        Box(Modifier.size(52.dp).clip(EventsShapes.Medium)) { CampsiteImage(site.lottery.campsiteId, site.lottery.imageBase64 ?: c?.imageBase64) }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(site.lottery.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                             Text("Campsite owner · ${c?.ownerName?.ifBlank { null } ?: "Owner"}", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1)

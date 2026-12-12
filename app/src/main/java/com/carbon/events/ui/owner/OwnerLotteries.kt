@@ -211,7 +211,8 @@ private fun SentInvitesCard(invites: List<LotteryInvite>) {
  */
 @Composable
 private fun OwnerLotteryCard(lot: Lottery, site: Campsite?, now: Long, onOpen: (String) -> Unit, invitesSent: List<LotteryInvite> = emptyList()) {
-    val campsite = site ?: Campsite(id = lot.campsiteId, name = lot.campsiteName, location = "", ownerId = lot.ownerId, ownerName = "", maxOccupancy = 0)
+    val campsite = (site ?: Campsite(id = lot.campsiteId, name = lot.campsiteName, location = "", ownerId = lot.ownerId, ownerName = "", maxOccupancy = 0))
+        .let { c -> if (lot.imageBase64 != null) c.copy(imageBase64 = lot.imageBase64) else c }
     val siteName = campsite.name.ifBlank { lot.campsiteName }
     CampsiteListCard(
         campsite, { onOpen(lot.id) }, Modifier.testTag("owner_lottery_${lot.id}"), thumb = 72.dp,

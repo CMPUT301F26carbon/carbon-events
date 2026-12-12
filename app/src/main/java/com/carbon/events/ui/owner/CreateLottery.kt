@@ -8,12 +8,21 @@
  */
 package com.carbon.events
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,9 +33,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -69,6 +84,7 @@ fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBa
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            LotteryPhotoPicker(s.imageBase64, vm::setImage)
             EventsTextField(
                 s.name, vm::setName, "Lottery name", Modifier.testTag("lottery_name"), "e.g. Summer Weekends", s.errors[Field.LOTTERY_NAME],
             )
@@ -221,6 +237,7 @@ data class CreateLotteryState(
     val original: Lottery? = null,
     /** What the owner calls the lottery; required. */
     val name: String = "",
+    val imageBase64: String? = null,
     val campsites: List<Campsite> = emptyList(),
     val selectedId: String? = null,
     /** More campsites listed in the same new lottery (Figma O-LOTTERY-NEW-CAMPSITES), in the order picked. */
@@ -315,7 +332,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                 _state.value.copy(loading = false, message = "This lottery no longer exists.")
             } else {
                 _state.value.copy(
-                    loading = false, original = lot, name = lot.title, selectedId = lot.campsiteId, registrationStart = lot.registrationStart,
+                    loading = false, original = lot, name = lot.title, imageBase64 = lot.imageBase64, selectedId = lot.campsiteId, registrationStart = lot.registrationStart,
                     registrationEnd = lot.registrationEnd, bookingStartDay = lot.bookingStartDay, bookingEndDay = lot.bookingEndDay,
                     winners = lot.winnerCount, cap = lot.waitlistCap, spotsBy = mapOf(lot.campsiteId to lot.spots),
                     siblings = LotteryGroups.ownSiblings(lot, all, container.userId), sharedWithOthers = LotteryGroups.sharedWithOthers(lot, all),
@@ -362,6 +379,9 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
     /** Sets the spots a night at campsite [id] (at least 1). */
     fun setSpots(id: String, n: Int) = edit(Field.SPOTS) { it.copy(spotsBy = it.spotsBy + (id to n.coerceAtLeast(1))) }
 
+    /** Sets the lottery's promo photo, or clears it with null. */
+    fun setImage(data: String?) { _state.value = _state.value.copy(imageBase64 = data) }
+
     /** Sets the lottery's name. */
     fun setName(name: String) = edit(Field.LOTTERY_NAME) { it.copy(name = name.take(LotteryValidator.MAX_NAME)) }
 
@@ -400,7 +420,7 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
             registrationStart = 0L, registrationEnd = 0L, winnerCount = 1, hostId = container.userId,
         )
         val lottery = base.copy(
-            name = s.name.trim(), registrationStart = s.registrationStart!!, registrationEnd = s.registrationEnd!!, winnerCount = s.winners, spots = s.spotsFor(site.id),
+            name = s.name.trim(), imageBase64 = s.imageBase64, registrationStart = s.registrationStart!!, registrationEnd = s.registrationEnd!!, winnerCount = s.winners, spots = s.spotsFor(site.id),
             waitlistCap = s.cap, bookingStartDay = s.bookingStartDay, bookingEndDay = s.bookingEndDay,
         )
         _state.value = s.copy(saving = true, message = null)
@@ -439,4 +459,37 @@ class CreateLotteryViewModel(private val container: AppContainer, presetCampsite
                 .onFailure { _state.value = _state.value.copy(saving = false, message = it.userMessage()) }
         }
     }
+}
+
+
+@Composable
+private fun LotteryPhotoPicker(imageBase64: String?, onChange: (String?) -> Unit) {
+    val context = LocalContext.current
+    var photoError by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val data = compressImageToBase64(context, uri)
+            photoError = data == null
+            if (data != null) onChange(data)
+        }
+    }
+    val preview = remember(imageBase64) { decodeBase64Image(imageBase64) }
+    Box(
+        Modifier.fillMaxWidth().height(104.dp).clip(EventsShapes.Large).background(EventsColors.Surface)
+            .border(1.dp, Color(0x1AFFFFFF), EventsShapes.Large)
+            .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.testTag("lottery_photo"),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (preview != null) {
+            Image(preview, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { EventsIcon(R.drawable.ic_upload, size = 20.dp, tint = EventsColors.OnPrimaryContainer) }
+                Text("Add a lottery photo", style = EventsType.BodyStrong, color = EventsColors.Primary)
+                Text("Optional · shows the campsite photo if left empty", style = EventsType.Caption, color = EventsColors.TextSecondary)
+            }
+        }
+    }
+    if (imageBase64 != null) TextLinkButton("Remove photo", { onChange(null) }, color = EventsColors.Danger)
+    if (photoError) Text("Couldn’t read that photo. Try another one.", style = EventsType.Caption, color = EventsColors.Danger)
 }

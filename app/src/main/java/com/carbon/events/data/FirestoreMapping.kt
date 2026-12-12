@@ -91,7 +91,7 @@ fun Lottery.toMap(): Map<String, Any?> = mapOf(
     "opensAt" to registrationStart.toTimestamp(), "closesAt" to registrationEnd.toTimestamp(), "winnerCount" to winnerCount, "waitlistCap" to waitlistCap,
     "stayFrom" to bookingStartDay?.toIsoDay(), "stayUntil" to bookingEndDay?.toIsoDay(),
     "status" to status.word(), "drawnAt" to drawnAt?.toTimestamp(), "entrantCount" to entrantCount, "spotsFree" to spotsFree,
-    "groupId" to groupId, "name" to name, "hostId" to hostId, "closedAt" to closedAt?.toTimestamp(), "spots" to spots,
+    "groupId" to groupId, "name" to name, "hostId" to hostId, "closedAt" to closedAt?.toTimestamp(), "spots" to spots, "image" to imageBase64,
 )
 
 /** `lotteries` document -> lottery (its app ID is "campsiteId/lotteryId"). */
@@ -101,7 +101,7 @@ fun DocumentSnapshot.toLottery(): Lottery = Lottery(
     registrationStart = time("opensAt"), registrationEnd = time("closesAt"), winnerCount = int("winnerCount"), waitlistCap = getLong("waitlistCap")?.toInt(),
     status = enum("status", LotteryStatus.OPEN), drawnAt = timeOrNull("drawnAt"), entrantCount = int("entrantCount"),
     bookingStartDay = day("stayFrom"), bookingEndDay = day("stayUntil"), spotsFree = int("spotsFree"),
-    groupId = str("groupId"), name = str("name"), hostId = str("hostId"), closedAt = timeOrNull("closedAt"), spots = (getLong("spots") ?: 1L).toInt().coerceAtLeast(1),
+    groupId = str("groupId"), name = str("name"), hostId = str("hostId"), closedAt = timeOrNull("closedAt"), spots = (getLong("spots") ?: 1L).toInt().coerceAtLeast(1), imageBase64 = getString("image"),
 )
 
 /** Waiting-list entry -> `entrants` document (keyed by the user ID). */

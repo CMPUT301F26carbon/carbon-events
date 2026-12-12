@@ -186,7 +186,7 @@ fun LotteryPageScreen(
                     // The campsite's photo, or the app's default scene when it has none, so the page doesn't open bare.
                     val hero = s.sites.firstOrNull { it.lottery.campsiteId == lot.campsiteId }?.campsite
                     Box(Modifier.fillMaxWidth().height(180.dp).clip(EventsShapes.Large).testTag("lottery_picture")) {
-                        CampsiteImage(lot.campsiteId, hero?.imageBase64, Modifier.fillMaxSize())
+                        CampsiteImage(lot.campsiteId, lot.imageBase64 ?: hero?.imageBase64, Modifier.fillMaxSize())
                     }
                     LotteryOverview(lot, s.sites, s.action, s.now)
                     CampsitesDropdown(s.sites, onCampsite)
