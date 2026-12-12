@@ -3,8 +3,8 @@
  *
  * Purpose: Unit tests for where the campsite form's map picker opens (mapPickerStart in
  * CampsiteForm.kt): on the campsite's pin when it has one, otherwise where the owner's phone is,
- * otherwise on the picker's Banff default; and the pin a new campsite is saved with (pinOrDefault),
- * Banff when the owner never set one.
+ * otherwise on the picker's Banff default; and the pin a new campsite is saved with (pinOrDefault):
+ * the one the owner set, else where their phone is, else Banff.
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, December 2, 2026). Prompt: "Write
  * tests for the map opening on the phone's location." Reviewed, edited and run by Team Carbon.
@@ -36,4 +36,10 @@ class MapPickerStartTest {
     @Test fun aCampsiteSavedWithAPin_keepsIt() = assertEquals(51.5 to -116.0, pinOrDefault(51.5, -116.0))
 
     @Test fun aHalfSetPin_getsTheDefault() = assertEquals(DEFAULT_MAP_PIN, pinOrDefault(51.5, null))
+
+    @Test fun aCampsiteSavedWithoutAPin_goesWhereThePhoneIs() = assertEquals(51.089 to -115.358, pinOrDefault(null, null, canmore))
+
+    @Test fun aPinTheOwnerSet_beatsThePhonesLocation() = assertEquals(51.5 to -116.0, pinOrDefault(51.5, -116.0, canmore))
+
+    @Test fun withNoPinAndNoLocation_itsSavedInBanff() = assertEquals(DEFAULT_MAP_PIN, pinOrDefault(null, null, null))
 }

@@ -4,7 +4,8 @@
  * Purpose: Compose UI (intent) tests for the details an owner gives a campsite in the form:
  * amenities, tags (suggested and their own), the map pin and what the form refuses, including
  * names and locations longer than the server keeps, and a new campsite never saved without a map
- * pin: left unset, it's put in Banff (US 02.01.02).
+ * pin: left unset, it's put where the owner's phone is (shown on the form, and changeable on the
+ * map), or in Banff when the phone's location isn't known, with a button to use it (US 02.01.02).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
  * UI (intent) tests for the campsite details an owner enters in the campsite form." Reviewed,
@@ -137,7 +138,26 @@ class OwnerCampsiteDetailsTest {
         field("form_location").assert(hasText("L".repeat(CampsiteValidator.MAX_LOCATION)))
     }
 
+    @Test fun aNewCampsite_startsWhereThePhoneIs_andIsSavedThere() {
+        DeviceLocation.set(GeoPoint(51.089, -115.358))
+        launch()
+        compose.onNode(hasText("Your location", substring = true) and hasAnyAncestor(hasTestTag("form_map")), useUnmergedTree = true).assertExists()
+        field("form_name").performTextInput("Bow River Sites")
+        field("form_location").performTextInput("Canmore, AB")
+        save()
+        assertEquals(51.089, saved().latitude!!, 1e-9)
+        assertEquals(-115.358, saved().longitude!!, 1e-9)
+        DeviceLocation.set(null)
+    }
+
+    @Test fun withoutThePhonesLocation_theFormOffersToUseIt() {
+        DeviceLocation.set(null)
+        launch()
+        compose.onNodeWithTag("form_use_location").assertExists()
+    }
+
     @Test fun aNewCampsiteWithNoPinSet_isSavedOnTheMapInBanff() {
+        DeviceLocation.set(null)
         launch()
         field("form_name").performTextInput("Bow River Sites")
         field("form_location").performTextInput("Canmore, AB")
