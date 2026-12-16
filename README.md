@@ -111,26 +111,14 @@ explained in [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 ## Team
 
-[Aditya Nair](https://github.com/nair-adi) ·
-[Ansh Rajput](https://github.com/rajputansh09) ·
-[Rayner Dcunha](https://github.com/raynerdcunha) ·
-[Suvir Duggal](https://github.com/SiliconBeast) ·
-[Tausif Hasnine Choudhury](https://github.com/TausifHasnineChoudhury) ·
-[Vaibhav Baswala](https://github.com/RedCyrus14)
-
-<details>
-<summary>CCIDs</summary>
-
-| Name | CCID |
-|---|---|
-| Aditya Nair | anair5 |
-| Ansh Rajput | arajput3 |
-| Rayner Dcunha | rdcunha |
-| Suvir Duggal | suvir1 |
-| Tausif Hasnine Choudhury | tausifha |
-| Vaibhav Baswala | baswala |
-
-</details>
+| Name | GitHub | LinkedIn |
+|---|---|---|
+| Aditya Nair | [@nair-adi](https://github.com/nair-adi) | [Connect](https://www.linkedin.com/in/aditya-nair-511770215/) |
+| Ansh Rajput | [@rajputansh09](https://github.com/rajputansh09) | [Connect](https://www.linkedin.com/in/rajputansh09/) |
+| Rayner Dcunha | [@raynerdcunha](https://github.com/raynerdcunha) | [Connect](https://www.linkedin.com/in/raynerdcunha/) |
+| Suvir Duggal | [@SiliconBeast](https://github.com/SiliconBeast) | [Connect](https://www.linkedin.com/in/suvirduggal/) |
+| Tausif Hasnine Choudhury | [@TausifHasnineChoudhury](https://github.com/TausifHasnineChoudhury) | [Connect](https://www.linkedin.com/in/tausifhasninechoudhury/) |
+| Vaibhav Baswala | [@RedCyrus14](https://github.com/RedCyrus14) | [Connect](https://www.linkedin.com/in/vaibhavbaswala/) |
 
 ## Project documents
 
