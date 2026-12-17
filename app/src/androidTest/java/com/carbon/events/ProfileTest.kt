@@ -3,7 +3,8 @@
  *
  * Purpose: Compose UI (intent) tests for Profile.kt: turning notifications off (US 01.10.01), "Log out of
  * all devices", and the password Delete my profile asks for when Firebase wants a fresh sign-in
- * (US 01.08.01), and the note while a new sign-in email waits for its link (US 01.07.03).
+ * (US 01.08.01), and a new sign-in email taking effect straight away, or showing a note while it waits
+ * for its link where Firebase wants one (US 01.07.03).
  *
  * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the profile page."
  * Reviewed, edited and run by Team Carbon.
@@ -137,8 +138,20 @@ class ProfileTest {
 
     // ---- Changing the sign-in email ----
 
-    @Test fun aNewEmail_showsANoteUntilItsLinkIsOpened() {
+    @Test fun aNewEmail_takesEffectStraightAway_withNoNoteAboutALink() {
         val auth = InMemoryAuth()
+        launch(auth = auth) { store.saveProfile(adam.copy(authUid = auth.signUp("adam@example.com", "campfire8").uid)) }
+        tap("profile_edit")
+        waitFor("profile_email")
+        field("profile_email").performTextClearance()
+        field("profile_email").performTextInput("adam.kent@example.com")
+        tap("profile_save")
+        compose.waitUntil(10_000) { store.snapshot.profiles.getValue(phone).email == "adam.kent@example.com" }
+        compose.onNodeWithTag("profile_email_pending").assertDoesNotExist()
+    }
+
+    @Test fun whereFirebaseWantsALink_aNewEmail_showsANoteUntilItsLinkIsOpened() {
+        val auth = InMemoryAuth().apply { emailChangeNeedsLink = true }
         launch(auth = auth) { store.saveProfile(adam.copy(authUid = auth.signUp("adam@example.com", "campfire8").uid)) }
         tap("profile_edit")
         waitFor("profile_email")

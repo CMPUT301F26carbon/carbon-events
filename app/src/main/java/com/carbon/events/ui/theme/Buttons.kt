@@ -7,7 +7,7 @@
  */
 package com.carbon.events
 
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -37,6 +37,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 
 /** Button sizes from the Figma Button component. */
 enum class ButtonSize(val height: Dp, val padding: Dp, val icon: Dp) { LARGE(52.dp, 28.dp, 20.dp), SMALL(40.dp, 18.dp, 18.dp) }
@@ -109,23 +114,34 @@ fun TextLinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
 /** Round glass icon button: a 44dp circle (#121846 at 38%, 16% white outline, 22dp icon) inside a 48dp tap area. */
 @Composable
 fun GlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, badge: Boolean = false, badgeText: String? = null) {
-    // The circle is drawn by an inner box so the count badge can sit over its edge without being cut off.
-    Box(
-        modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x61121846)).border(1.dp, Color(0x29FFFFFF), CircleShape))
-        EventsIcon(icon, contentDescription = contentDescription)
-        if (badgeText != null) CountBadge(badgeText, Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = 0.dp))
-        else if (badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 13.dp).size(8.dp).clip(CircleShape).background(EventsColors.Coral))
+    // Only the tap area is round; the count sits beside it so it shows whole over the circle's edge.
+    Box(modifier.size(48.dp)) {
+        Box(
+            Modifier.matchParentSize().clip(CircleShape).clickable(role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x61121846)).border(1.dp, Color(0x29FFFFFF), CircleShape))
+            EventsIcon(icon, contentDescription = contentDescription)
+            if (badgeText == null && badge) Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 13.dp).size(8.dp).clip(CircleShape).background(EventsColors.Coral))
+        }
+        if (badgeText != null) CountBadge(badgeText, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp))
     }
 }
 
-/** A small red pill with a count, for unread messages. */
+/** A small red pill with a count, for unread messages: a circle for one digit, wider for more, the number centred. */
 @Composable
 fun CountBadge(text: String, modifier: Modifier = Modifier) {
     Box(
-        modifier.defaultMinSize(minWidth = 18.dp, minHeight = 18.dp).clip(CircleShape).background(EventsColors.Danger).padding(horizontal = 5.dp),
+        modifier.testTag("count_badge").height(20.dp).widthIn(min = 20.dp).clip(CircleShape).background(EventsColors.Danger).padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = EventsType.Caption, color = Color.White, maxLines = 1) }
+    ) {
+        Text(
+            text, color = Color.White, maxLines = 1, softWrap = false,
+            style = EventsType.Caption.copy(
+                fontWeight = FontWeight.Bold, lineHeight = 11.sp,
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+            ),
+        )
+    }
 }

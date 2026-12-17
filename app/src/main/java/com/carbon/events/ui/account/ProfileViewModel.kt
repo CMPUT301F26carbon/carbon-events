@@ -83,6 +83,15 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
 
     private val _pendingEmail = MutableStateFlow<String?>(null)
 
+    /** True while [save] runs, so the profile doesn't also follow the email it's moving the login to. */
+    private var savingProfile = false
+
+    /** The sign-in email the profile last followed or was saved with. */
+    private var followedEmail: String? = null
+
+    /** The sign-in email the login last reported, so the profile only follows it when it changes. */
+    private var lastLoginEmail: String? = null
+
     /** The new sign-in email waiting for its confirmation link to be opened, or null. */
     val pendingEmail: StateFlow<String?> = _pendingEmail.asStateFlow()
 
@@ -119,12 +128,18 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
             }
             trustChecked.value = true
         }
-        // Once Firebase has moved the sign-in email (its link was opened), the profile follows.
+        // Once Firebase has moved the sign-in email (its link was opened), the profile follows. It only
+        // follows a change in the login's email, so a login still reporting the old one can't undo one.
         viewModelScope.launch {
             combine(container.auth.observeAccount(), state) { account, s -> account to s }.collect { (account, s) ->
                 val profile = (s as? ProfileState.Ready)?.profile ?: return@collect
+                if (savingProfile) return@collect
                 val email = account?.email.orEmpty()
+                if (email.equals(lastLoginEmail, ignoreCase = true)) return@collect
+                lastLoginEmail = email
+                if (email.equals(followedEmail, ignoreCase = true)) return@collect
                 if (email.isNotBlank() && !email.equals(profile.email, ignoreCase = true)) {
+                    followedEmail = email
                     runCatching { container.profiles.saveProfile(profile.copy(email = email)) }
                     if (email.equals(_pendingEmail.value, ignoreCase = true)) _pendingEmail.value = null
                 }
@@ -226,15 +241,17 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         val emailChanged = !f.email.trim().equals(existing.email.trim(), ignoreCase = true)
         _form.value = f.copy(saving = true, message = null)
         viewModelScope.launch {
+            savingProfile = true
             runCatching {
-                // A sign-in email only moves once Firebase confirms it (the link it emails is opened),
-                // so until then the profile keeps the email the person still signs in with.
+                // The sign-in email moves straight away. Only where Firebase sends a link instead does
+                // the profile keep the email the person still signs in with until it's opened.
                 val linkSent = emailChanged && profile.email.isNotBlank() && container.auth.changeEmail(profile.email)
                 container.profiles.saveProfile(if (linkSent) profile.copy(email = existing.email) else profile)
+                if (emailChanged && !linkSent && profile.email.isNotBlank()) followedEmail = profile.email
                 _pendingEmail.value = if (linkSent) profile.email else null
                 // A new name also goes to the copies other screens show (B12); the profile is already saved.
                 if (profile.name != existing.name) runCatching { container.profiles.renameEverywhere(profile.id, profile.name) }
-            }
+            }.also { savingProfile = false }
                 .onSuccess { _form.value = _form.value.copy(saving = false); _saved.value = true; onSaved() }
                 .onFailure { _form.value = _form.value.copy(saving = false, message = it.userMessage()) }
         }

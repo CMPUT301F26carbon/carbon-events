@@ -217,6 +217,14 @@ object LotteryDrawer {
         lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
     )
 
+    /** The notification an entrant gets after joining [lottery]'s waiting list, saying when the draw is. */
+    fun joinedNotice(lottery: Lottery, entrantId: String, now: Long) = AppNotification(
+        id = "", recipientId = entrantId, type = NotificationType.JOINED,
+        title = "You joined ${lottery.title}",
+        body = "You're on the waiting list. The draw is ${formatDayTime(lottery.registrationEnd)}, and you'll be told here whether you're selected.",
+        lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
+    )
+
     /** The notification a guest gets when the owner rejects their reservation. */
     fun rejectedNotice(lottery: Lottery, entrantId: String, reason: String, now: Long) = AppNotification(
         id = "", recipientId = entrantId, type = NotificationType.REJECTED,

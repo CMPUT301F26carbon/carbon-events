@@ -140,6 +140,7 @@ private fun NotificationCard(n: AppNotification, isNew: Boolean, now: Long, onCl
         NotificationType.CANCELLED -> R.drawable.ic_event_check
         NotificationType.REMOVED -> R.drawable.ic_delete
         NotificationType.SLOTS -> R.drawable.ic_group
+        NotificationType.JOINED -> R.drawable.ic_ticket
     }
     DuskCard(
         Modifier.fillMaxWidth().testTag("notification_${n.type.name}"),

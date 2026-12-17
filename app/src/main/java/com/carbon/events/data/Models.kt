@@ -79,7 +79,7 @@ data class UserProfile(
  * Which phone notifications a person wants (Figma S-NOTIFS, S-NOTIFS-OWNER and the Profile
  * switch). The in-app Notifications tab always keeps everything.
  *
- * @property results entrant: lottery wins, losses and spots that open up.
+ * @property results entrant: lottery wins, losses, spots that open up and waiting lists joined.
  * @property reservations entrant: reservation updates (rejections, cancellations).
  * @property messages entrant "Messages from owners" / owner "Messages from entrants".
  * @property news entrant: news & tips (no such notifications are sent yet).
@@ -105,7 +105,7 @@ data class NotificationPrefs(
         type == NotificationType.WARNING -> true
         optOut -> false
         else -> when (type) {
-            NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST, NotificationType.SPOT_OPENED, NotificationType.SLOTS -> results
+            NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST, NotificationType.SPOT_OPENED, NotificationType.SLOTS, NotificationType.JOINED -> results
             NotificationType.REJECTED, NotificationType.CANCELLED, NotificationType.REMOVED -> reservations
             NotificationType.MESSAGE -> messages
             NotificationType.OPENED -> openings
@@ -450,12 +450,16 @@ enum class NotificationType {
     REMOVED,
 
     /** A winner booked nights: how many of the lottery's slots are booked and how many are left. */
-    SLOTS;
+    SLOTS,
+
+    /** The entrant joined a lottery's waiting list (US 01.02.01). */
+    JOINED;
 
     /** The word stored in Firestore ("won", "lost", "spot", ...). */
     val word: String get() = when (this) {
         LOTTERY_WON -> "won"; LOTTERY_LOST -> "lost"; SPOT_OPENED -> "spot"; REJECTED -> "rejected"
         MESSAGE -> "message"; OPENED -> "opened"; WARNING -> "warning"; CANCELLED -> "cancelled"; REMOVED -> "removed"; SLOTS -> "slots"
+        JOINED -> "joined"
     }
 
     companion object {
