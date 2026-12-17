@@ -1,7 +1,7 @@
 /*
  * FirestorePersistenceTest.kt (Vaibhav)
  *
- * Purpose: Firestore persistence tests (Lab 5) on the local emulators, never the production
+ * Purpose: Firestore persistence tests on the local emulators, never the production
  * project (enabled only when FIRESTORE_EMULATOR and AUTH_EMULATOR are set).
  *
  * Outstanding issues: none known.
@@ -33,7 +33,7 @@ import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
 /**
- * Lab 5 persistence contracts on local services, never the production Firebase project.
+ * Persistence contracts on local services, never the production Firebase project.
  * Enabled only with FIRESTORE_EMULATOR and AUTH_EMULATOR pointing at local emulators.
  * A separate Firebase client and server-only reads prevent cache state from faking persistence.
  */

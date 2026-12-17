@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    // Lab 6: turns our KDoc comments into an HTML site (./gradlew :app:dokkaGenerateHtml).
+    // Turns our KDoc comments into an HTML site (./gradlew :app:dokkaGenerateHtml).
     id("org.jetbrains.dokka") version "2.2.0"
 }
 
