@@ -19,6 +19,20 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Everything the in-memory store holds, as one immutable snapshot.
+ *
+ * @property profiles profiles by ID.
+ * @property devices trusted phones by device ID.
+ * @property campsites campsites by ID.
+ * @property lotteries lotteries by ID.
+ * @property entries every waiting-list entry.
+ * @property notifications every notification.
+ * @property ratings every rating and review.
+ * @property follows campsite follows, as (user ID, campsite ID) pairs.
+ * @property chats chats by ID.
+ * @property messages every chat message.
+ * @property announcements notices owners sent.
+ * @property reports campsites reported to admins.
+ * @property invites shared-lottery invitations.
  */
 data class EventsSnapshot(
     val profiles: Map<String, UserProfile> = emptyMap(),
@@ -33,6 +47,7 @@ data class EventsSnapshot(
     val messages: List<ChatMessage> = emptyList(),
     val announcements: List<Announcement> = emptyList(),
     val reports: List<Report> = emptyList(),
+    val invites: List<LotteryInvite> = emptyList(),
 )
 
 /**
@@ -83,6 +98,18 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         state.update { it.copy(devices = it.devices + (device.deviceId to device.copy(blocked = false))) }
     }
 
+    override suspend fun renameEverywhere(userId: String, name: String) {
+        state.update { s ->
+            s.copy(
+                campsites = s.campsites.mapValues { (_, c) -> if (c.ownerId == userId) c.copy(ownerName = name) else c },
+                entries = s.entries.map { if (it.entrantId == userId) it.copy(entrantName = name) else it },
+                chats = s.chats.mapValues { (_, c) ->
+                    when (userId) { c.ownerId -> c.copy(ownerName = name); c.entrantId -> c.copy(entrantName = name); else -> c }
+                },
+            )
+        }
+    }
+
     override suspend fun saveProfile(profile: UserProfile) {
         state.update { it.copy(profiles = it.profiles + (profile.id to profile)) }
     }
@@ -131,12 +158,25 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         state.value.entries.filter { it.entrantId == profile.id }.forEach { entry ->
             runCatching {
                 when {
-                    entry.status == EntryStatus.WAITING -> leaveWaitlist(entry.lotteryId, profile.id, now)
+                    entry.status == EntryStatus.WAITING || entry.status == EntryStatus.LOST -> withdraw(entry.lotteryId, profile.id, now)
                     entry.givesSpotBackOnDelete(now) -> giveUpSpot(entry.lotteryId, profile.id, now)
                 }
             }
         }
         state.value.campsites.values.filter { it.ownerId == profile.id }.forEach { deleteCampsite(it.id) }
+    }
+
+    /** Takes a deleted or removed person off a waiting list even after registration has closed. */
+    private fun withdraw(lotteryId: String, entrantId: String, now: Long) {
+        state.update { s ->
+            val lottery = s.lotteries[lotteryId] ?: return@update s
+            val entry = s.entries.firstOrNull { it.lotteryId == lotteryId && it.entrantId == entrantId } ?: return@update s
+            if (!LotteryDrawer.leavesOnDelete(lottery, entry, now)) return@update s
+            s.copy(
+                entries = s.entries.filterNot { it.lotteryId == lotteryId && it.entrantId == entrantId },
+                lotteries = s.lotteries + (lotteryId to lottery.copy(entrantCount = (lottery.entrantCount - 1).coerceAtLeast(0))),
+            )
+        }
     }
 
     override suspend fun deleteProfile(profile: UserProfile, now: Long) {
@@ -172,10 +212,14 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         }
     }
 
-    override suspend fun deleteCampsite(id: String) {
+    override suspend fun deleteCampsite(id: String, now: Long) {
         state.update { s ->
             val lotteryIds = s.lotteries.values.filter { it.campsiteId == id }.map { it.id }.toSet()
+            val site = s.campsites[id]
+            val notices = if (site == null) emptyList()
+            else CampsiteRemoval.notices(site, s.entries.filter { it.lotteryId in lotteryIds }, dayOf(now), now).map { it.copy(id = newId("note")) }
             s.copy(
+                notifications = s.notifications + notices,
                 campsites = s.campsites - id,
                 lotteries = s.lotteries - lotteryIds,
                 entries = s.entries.filterNot { it.lotteryId in lotteryIds },
@@ -200,7 +244,10 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
 
     override suspend fun createLottery(lottery: Lottery): String {
         val id = newId("lot")
-        state.update { it.copy(lotteries = it.lotteries + (id to lottery.copy(id = id, entrantCount = 0))) }
+        state.update {
+            StayPeriods.requireRoom(lottery, it.lotteries.values.toList(), it.campsites[lottery.campsiteId]?.maxOccupancy)
+            it.copy(lotteries = it.lotteries + (id to lottery.copy(id = id, entrantCount = 0)))
+        }
         return id
     }
 
@@ -210,7 +257,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
     override fun observeEntriesForEntrant(entrantId: String): Flow<List<WaitlistEntry>> =
         select { s -> s.entries.filter { it.entrantId == entrantId } }
 
-    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long) {
+    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long, notify: Boolean) {
         state.update { s ->
             val lottery = s.lotteries[lotteryId] ?: error("No lottery $lotteryId")
             val list = s.entries.filter { it.lotteryId == lotteryId }
@@ -219,6 +266,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             s.copy(
                 entries = s.entries + WaitlistEntry(lotteryId, entrantId, entrantName, now),
                 lotteries = s.lotteries + (lotteryId to lottery.copy(entrantCount = list.size + 1)),
+                notifications = if (notify) s.notifications + LotteryDrawer.joinedNotice(lottery, entrantId, now).copy(id = newId("note")) else s.notifications,
             )
         }
     }
@@ -262,7 +310,9 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
                 registrationStart = updated.registrationStart, registrationEnd = updated.registrationEnd,
                 winnerCount = updated.winnerCount, waitlistCap = updated.waitlistCap,
                 bookingStartDay = updated.bookingStartDay, bookingEndDay = updated.bookingEndDay,
+                name = updated.name.ifBlank { current.name }, spots = updated.spots,
             )
+            StayPeriods.requireRoom(merged, s.lotteries.values.toList(), s.campsites[current.campsiteId]?.maxOccupancy)
             s.copy(lotteries = s.lotteries + (merged.id to merged))
         }
     }
@@ -276,13 +326,15 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             val winners = s.entries.filter { it.lotteryId == lotteryId && it.status == EntryStatus.WON }
             val mine = winners.firstOrNull { it.entrantId == entrantId }
             BookingPolicy.check(lottery, mine, checkInDay, checkOutDay, winners)?.let { throw BookingException(it) }
-            s.copy(entries = s.entries.map {
+            val entries = s.entries.map {
                 if (it.lotteryId == lotteryId && it.entrantId == entrantId) it.copy(
                     checkInDay = checkInDay, checkOutDay = checkOutDay, bookedAt = now,
                     campsiteId = lottery.campsiteId, campsiteName = lottery.campsiteName, ownerId = lottery.ownerId,
                     guests = guests, agreedToRules = agreedToRules,
                 ) else it
-            })
+            }
+            val notices = LotteryDrawer.slotsNotices(lottery, s.campsites[lottery.campsiteId], entries, now)
+            s.copy(entries = entries, notifications = s.notifications + notices.map { it.copy(id = newId("note")) })
         }
     }
 
@@ -300,7 +352,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             val booked = entries[i]
             entries[i] = booked.copy(status = if (booked.isBooked) EntryStatus.CANCELLED else EntryStatus.DECLINED, endedAt = now)
             val notice = if (!booked.isBooked) emptyList()
-                else listOf(LotteryDrawer.cancelledNotice(lottery, entrantId, booked.checkInDay!!, booked.checkOutDay!!, now).copy(id = newId("note")))
+                else listOf(LotteryDrawer.cancelledNotice(lottery, entrantId, booked.checkInDay!!, booked.checkOutDay!!, now, s.campsites[lottery.campsiteId]).copy(id = newId("note")))
             s.copy(entries = entries, lotteries = s.lotteries + (lotteryId to lottery.copy(spotsFree = lottery.spotsFree + 1)), notifications = s.notifications + notice)
         }
     }
@@ -329,12 +381,30 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             filled = result.entries.size
             val promoted = result.winnerIds
             s.copy(
-                entries = s.entries.map { if (it.lotteryId == lotteryId && it.entrantId in promoted) it.copy(status = EntryStatus.WON) else it },
+                entries = s.entries.map { if (it.lotteryId == lotteryId && it.entrantId in promoted) it.copy(status = EntryStatus.WON, wonAt = now) else it },
                 lotteries = s.lotteries + (lotteryId to lottery.copy(spotsFree = 0)),
                 notifications = s.notifications + result.notifications.map { it.copy(id = newId("note")) },
             )
         }
         return filled
+    }
+
+    override suspend fun expireUnbookedWinners(lotteryId: String, now: Long): Int {
+        var expired = 0
+        state.update { s ->
+            expired = 0
+            val lottery = s.lotteries[lotteryId] ?: return@update s
+            if (lottery.status != LotteryStatus.DRAWN) return@update s
+            val result = LotteryDrawer.expireUnbooked(lottery, s.entries.filter { it.lotteryId == lotteryId }, now)
+            expired = result.entries.size
+            val byId = result.entries.associateBy { it.entrantId }
+            s.copy(
+                entries = s.entries.map { if (it.lotteryId == lotteryId) byId[it.entrantId] ?: it else it },
+                lotteries = s.lotteries + (lotteryId to lottery.copy(spotsFree = lottery.spotsFree + expired)),
+                notifications = s.notifications + result.notifications.map { it.copy(id = newId("note")) },
+            )
+        }
+        return expired
     }
 
     override fun observeEndedReservationsForOwner(ownerId: String): Flow<List<Reservation>> = select { s ->
@@ -362,6 +432,57 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         }
     }
 
+    // ---- Lotteries shared with other owners (US 02.04.08) ----
+
+    override suspend fun inviteToLottery(invite: LotteryInvite): String {
+        val id = newId("invite")
+        state.update { s ->
+            s.copy(
+                invites = s.invites + invite.copy(id = id),
+                notifications = s.notifications + LotteryInvites.invitedNotice(invite, invite.createdAt).copy(id = newId("note")),
+            )
+        }
+        return id
+    }
+
+    override fun observeInvitesTo(ownerId: String): Flow<List<LotteryInvite>> =
+        select { s -> s.invites.filter { it.toOwnerId == ownerId }.sortedByDescending { it.createdAt } }
+
+    override fun observeInvitesFrom(ownerId: String): Flow<List<LotteryInvite>> =
+        select { s -> s.invites.filter { it.fromOwnerId == ownerId }.sortedByDescending { it.createdAt } }
+
+    override suspend fun answerInvite(inviteId: String, ownerId: String, accept: Boolean, now: Long, spots: Int): String? {
+        val invite = state.value.invites.firstOrNull { it.id == inviteId } ?: throw LotteryEditException("This invitation no longer exists.")
+        val group = state.value.lotteries.values.filter { it.groupId == invite.groupId }
+        if (!accept) {
+            if (invite.toOwnerId != ownerId || !LotteryInvites.isUnanswered(invite)) throw LotteryEditException("This invitation has already been answered.")
+            if (LotteryInvites.isClosed(invite, group, now)) throw LotteryEditException(LotteryInvites.CLOSED)
+            val answered = invite.copy(status = InviteStatus.DECLINED, answeredAt = now)
+            state.update { s -> s.copy(invites = s.invites.map { if (it.id == inviteId) answered else it }, notifications = s.notifications + LotteryInvites.answeredNotice(answered, false, now).copy(id = newId("note"))) }
+            return null
+        }
+        LotteryInvites.checkAccept(invite, ownerId, state.value.campsites[invite.campsiteId], now, group)?.let { throw LotteryEditException(it) }
+        val lotteryId = createLottery(LotteryInvites.lotteryFor(invite, spots))
+        val answered = invite.copy(status = InviteStatus.ACCEPTED, lotteryId = lotteryId, answeredAt = now)
+        state.update { s -> s.copy(invites = s.invites.map { if (it.id == inviteId) answered else it }, notifications = s.notifications + LotteryInvites.answeredNotice(answered, true, now).copy(id = newId("note"))) }
+        return lotteryId
+    }
+
+    override suspend fun postponeInvite(inviteId: String, ownerId: String, now: Long) {
+        val invite = state.value.invites.firstOrNull { it.id == inviteId } ?: throw LotteryEditException("This invitation no longer exists.")
+        if (invite.toOwnerId != ownerId || invite.status != InviteStatus.PENDING) throw LotteryEditException("This invitation has already been answered.")
+        if (LotteryInvites.isClosed(invite, state.value.lotteries.values.toList(), now)) throw LotteryEditException(LotteryInvites.CLOSED)
+        state.update { s -> s.copy(invites = s.invites.map { if (it.id == inviteId) it.copy(status = InviteStatus.LATER) else it }) }
+    }
+
+    override suspend fun closeEarly(lotteryId: String, now: Long) {
+        state.update { s ->
+            val lot = s.lotteries[lotteryId] ?: throw LotteryEditException("This lottery no longer exists.")
+            if (!lot.isRegistrationOpen(now)) throw LotteryEditException(LotteryClosing.NOT_OPEN)
+            s.copy(lotteries = s.lotteries + (lotteryId to lot.copy(registrationEnd = now, closedAt = now)))
+        }
+    }
+
     // ---- Ratings, follows, chats, announcements, reports ----
 
     override fun observeRatings(campsiteId: String): Flow<List<Rating>> =
@@ -376,6 +497,27 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
                 ratings = s.ratings.filterNot { it === previous } + rating,
                 campsites = s.campsites + (site.id to site.copy(rating = average, ratingCount = count)),
             )
+        }
+    }
+
+    override suspend fun removeRating(campsiteId: String, userId: String) {
+        state.update { s ->
+            val gone = s.ratings.firstOrNull { it.campsiteId == campsiteId && it.userId == userId } ?: return@update s
+            val site = s.campsites[campsiteId]
+            val left = s.ratings - gone
+            s.copy(
+                ratings = left,
+                campsites = if (site == null) s.campsites else {
+                    val (average, count) = RatingPolicy.summary(left.filter { it.campsiteId == campsiteId }.map { it.stars })
+                    s.campsites + (site.id to site.copy(rating = average, ratingCount = count))
+                },
+            )
+        }
+    }
+
+    override suspend fun removeReview(campsiteId: String, userId: String) {
+        state.update { s ->
+            s.copy(ratings = s.ratings.map { if (it.campsiteId == campsiteId && it.userId == userId) it.copy(comment = "") else it })
         }
     }
 
@@ -407,7 +549,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             s.copy(
                 chats = s.chats + (chat.id to (s.chats[chat.id] ?: chat).let { c ->
                     c.copy(
-                        lastText = preview, lastAt = now, lastSenderId = senderId,
+                        lastText = preview, lastAt = now, lastSenderId = senderId, lotteryKey = chat.lotteryKey,
                         unreadForOwner = if (fromOwner) c.unreadForOwner else c.unreadForOwner + 1,
                         unreadForEntrant = if (fromOwner) c.unreadForEntrant + 1 else c.unreadForEntrant,
                     )

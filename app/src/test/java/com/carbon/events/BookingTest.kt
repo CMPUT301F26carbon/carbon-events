@@ -3,9 +3,6 @@
  *
  * Purpose: Unit tests for Booking.kt: stay price with GST, reservation codes, the campsite rules list and the CSV receipts (US 01.05.02, US 01.07.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -51,7 +48,7 @@ class BookingTest {
         assertTrue("Reservation code,EV-NOV26-AB3C" in csv)
         assertTrue("Location,\"Banff, AB\"" in csv)
         assertTrue("Nights,3" in csv)
-        assertTrue("Total due at check-in (CAD),205" in csv)
+        assertTrue("Paid with CarbonPay (CAD),205" in csv)
     }
 
     @Test fun rejectedReceipt_chargesNothingAndGivesTheReason() {

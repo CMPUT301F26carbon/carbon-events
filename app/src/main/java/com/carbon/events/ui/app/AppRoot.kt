@@ -27,6 +27,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,7 +73,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/** What every area of the app needs: the data, the profile and any waiting promo link. */
+/**
+ * What every area of the app needs: the data, the profile and any waiting promo link.
+ *
+ * @property container repositories and services.
+ * @property profileVm the signed-in profile’s ViewModel.
+ * @property profile the signed-in profile, or null.
+ * @property deepLinkCampsiteId campsite a scanned QR code or link should open, or null.
+ * @property onDeepLinkConsumed called once that campsite has been opened.
+ */
 data class AppSession(
     val container: AppContainer,
     val profileVm: ProfileViewModel,
@@ -110,13 +119,16 @@ fun EventsApp(
     val state by profileVm.state.collectAsStateWithLifecycle()
     // Saved across rotation: the activity is recreated when a phone or tablet turns, and the
     // splash must only show on a real launch, not every time the screen rotates.
-    var splashDone by rememberSaveable { mutableStateOf(!showSplash) }
-    LaunchedEffect(Unit) { if (showSplash) { delay(1_100); splashDone = true } }
+    // The splash shows once per launch of the app: coming back to it while it's still running
+    // (from Recents or a notification) goes straight in.
+    var splashDone by rememberSaveable { mutableStateOf(!showSplash || SplashOnce.shown) }
+    LaunchedEffect(Unit) { if (!splashDone) { delay(1_100); splashDone = true }; SplashOnce.shown = true }
 
     val screen = if (!splashDone) ProfileState.Loading else state
-    Crossfade(targetState = screen::class, label = "root") { kind ->
+    LoadErrorFrame { Crossfade(targetState = screen::class, label = "root") { kind ->
         when (kind) {
             ProfileState.Loading::class -> splash()
+            ProfileState.Failed::class -> ProfileLoadFailedScreen(onRetry = profileVm::retryLoad, onSignOut = profileVm::signOut)
             ProfileState.Missing::class -> CompositionLocalProvider(LocalAppSession provides AppSession(container, profileVm, null)) {
                 // Signed out: stop greeting the last person on the splash.
                 val context = androidx.compose.ui.platform.LocalContext.current
@@ -139,6 +151,11 @@ fun EventsApp(
                     BlockedScreen(profile, onSignOut = profileVm::signOut)
                     return@Crossfade
                 }
+                // Just signed in on a phone that isn't trusted yet: ask before opening Home.
+                when (SignInTrust.askFor) {
+                    ASK_PENDING -> { splash(); return@Crossfade }
+                    profile.id -> { SignInTrustScreen(container, profile); return@Crossfade }
+                }
                 // From here on the app acts as the person, whichever of their phones this is.
                 val session = AppSession(container.forUser(profile.id), profileVm, profile, deepLinkCampsiteId, onDeepLinkConsumed)
                 CompositionLocalProvider(LocalAppSession provides session) {
@@ -154,6 +171,7 @@ fun EventsApp(
                 }
             }
         }
+    }
     }
 }
 
@@ -175,6 +193,29 @@ fun OfflineDemoFrame(enabled: Boolean, content: @Composable () -> Unit) {
                 .background(EventsColors.Danger).statusBarsPadding().padding(vertical = 2.dp)
                 .testTag("offline_demo_banner"),
         )
+    }
+}
+
+/**
+ * Shows [content] with a strip across the top while some live data couldn't be loaded after its
+ * retries ([LoadErrors]), saying so with Try again, so an empty list isn't mistaken for "nothing
+ * here" (B15).
+ */
+@Composable
+fun LoadErrorFrame(content: @Composable () -> Unit) {
+    val problem by LoadErrors.problem.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize()) {
+        content()
+        problem?.let { message ->
+            Row(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().background(EventsColors.AmberContainer).statusBarsPadding()
+                    .padding(start = PageMargin, end = 4.dp).testTag("load_error_banner"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(message, style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+                TextLinkButton("Try again", LoadErrors::tryAgain, Modifier.testTag("load_error_retry"))
+            }
+        }
     }
 }
 
@@ -233,9 +274,6 @@ fun Throwable.userMessage(): String {
     return "Something went wrong. Try again."
 }
 
-/** Maps are OpenStreetMap, which needs no key, so they're always available. */
-val mapsAvailable: Boolean get() = true
-
 /** Small map with a pin at the campsite (OpenStreetMap). [onClick] makes it tappable. */
 @Composable
 fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 96.dp, onClick: (() -> Unit)? = null) {
@@ -252,7 +290,7 @@ fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Mod
  */
 @Composable
 fun MapPickerDialog(initial: Pair<Double, Double>?, onConfirm: (Double, Double) -> Unit, onDismiss: () -> Unit) {
-    var pin by remember { mutableStateOf(initial ?: (51.1784 to -115.5708)) }
+    var pin by remember { mutableStateOf(initial ?: DEFAULT_MAP_PIN) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         TwilightSky {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -399,4 +437,32 @@ fun BlockedScreen(profile: UserProfile, onSignOut: () -> Unit) {
             SecondaryButton("Sign out", onSignOut, Modifier.fillMaxWidth(), icon = R.drawable.ic_logout)
         }
     }
+}
+
+/** The profile couldn't be read: offer to try again instead of showing sign-up, which would make a second profile. */
+@Composable
+fun ProfileLoadFailedScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
+    TwilightSky {
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(24.dp).semanticsTag("profile_load_failed"),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            IconTile(R.drawable.ic_warning, bg = EventsColors.CoralContainer)
+            Text("Couldn't load your profile", style = EventsType.Headline, color = EventsColors.Text)
+            Text(
+                "Check your connection and try again. Your profile and bookings are safe.",
+                style = EventsType.Body, color = EventsColors.TextSecondary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            PrimaryButton("Try again", onRetry, Modifier.fillMaxWidth().testTag("profile_load_retry"))
+            SecondaryButton("Sign out", onSignOut, Modifier.fillMaxWidth().testTag("profile_load_sign_out"), icon = R.drawable.ic_logout)
+        }
+    }
+}
+
+/** Whether the splash has already shown since the app process started. */
+object SplashOnce {
+    /** Whether the splash has been shown since the app started. */
+    @Volatile var shown: Boolean = false
 }

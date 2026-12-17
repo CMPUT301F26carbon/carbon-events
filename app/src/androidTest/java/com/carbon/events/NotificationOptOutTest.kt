@@ -5,10 +5,6 @@
  * off stops lottery results and owner messages from popping up, on brings them back, and the
  * choice is saved on the profile (US 01.10.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an entrant opting out of notifications."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

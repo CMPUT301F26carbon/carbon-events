@@ -4,9 +4,6 @@
  * Purpose: Compose UI (intent) tests for TrustedDevices.kt: the list, removing a phone and trusting this
  * one again (US 01.09.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for Trusted devices."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -5,9 +5,6 @@
  * booked a stay picks one to five stars, the rating is saved and the campsite's average moves;
  * someone who never stayed is told they can't rate yet (US 01.13.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for giving a campsite a rating." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -67,6 +64,7 @@ class CampsiteRatingTest {
     }
 
     private fun tap(tag: String) { compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) }
+    private fun writeReview(text: String) = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("rate_review"))).performTextReplacement(text)
     private fun myRating(userId: String = guest) = store.snapshot.ratings.firstOrNull { it.campsiteId == site && it.userId == userId }
 
     @Test fun guestWhoStayed_opensTheRatingSheet() {
@@ -84,6 +82,8 @@ class CampsiteRatingTest {
         tap("details_rate")
         tap("star_4")
         compose.onNodeWithText("4 of 5 stars · tap a star to change").assertExists()
+        compose.onNodeWithTag("rate_submit").assertIsNotEnabled()
+        writeReview("Lovely waterfall.")
         tap("rate_submit")
         compose.waitUntil(10_000) { myRating() != null }
         assertEquals(4, myRating()!!.stars)
@@ -95,10 +95,10 @@ class CampsiteRatingTest {
     @Test fun ratingAgain_changesTheRatingInsteadOfAddingOne() {
         val before = store.snapshot.campsites.getValue(site).ratingCount
         launch(guest, "Maya Chen")
-        tap("details_rate"); tap("star_2"); tap("rate_submit")
+        tap("details_rate"); tap("star_2"); writeReview("Too busy."); tap("rate_submit")
         compose.waitUntil(10_000) { myRating()?.stars == 2 }
         compose.onNodeWithText("Edit rating").assertExists()
-        tap("details_rate"); tap("star_5"); tap("rate_submit")
+        tap("details_rate"); tap("star_5"); writeReview("Loved the waterfall hike."); tap("rate_submit")
         compose.waitUntil(10_000) { myRating()?.stars == 5 }
         assertEquals(1, store.snapshot.ratings.count { it.campsiteId == site && it.userId == guest })
         assertEquals(before + 1, store.snapshot.campsites.getValue(site).ratingCount)

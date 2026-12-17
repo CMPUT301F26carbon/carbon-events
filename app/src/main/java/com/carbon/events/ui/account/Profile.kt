@@ -92,6 +92,17 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
             EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 18.dp)
             Text("Profile updated", style = EventsType.BodyStrong, color = EventsColors.Green)
         }
+        val pendingEmail by vm.pendingEmail.collectAsStateWithLifecycle()
+        pendingEmail?.let { email ->
+            Row(
+                Modifier.fillMaxWidth().clip(EventsShapes.Medium).background(EventsColors.PrimaryContainer).padding(14.dp).testTag("profile_email_pending"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                EventsIcon(R.drawable.ic_mail, tint = EventsColors.Primary, size = 18.dp)
+                Text("Open the link we emailed to $email to finish changing your email. Until then, keep signing in with ${profile.email}.",
+                    style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
+            }
+        }
         DuskCard(Modifier.fillMaxWidth(), spacing = 12.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProfileAvatar(profile, 56.dp)
@@ -108,7 +119,7 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
                 if (!profile.isAdmin) SecondaryButton("Edit", onEdit, Modifier.testTag("profile_edit"), icon = R.drawable.ic_edit, size = ButtonSize.SMALL)
             }
             CardDivider()
-            MetaItem(R.drawable.ic_mail, profile.email.ifBlank { "Signed in with this phone" }, iconTint = EventsColors.Primary)
+            MetaItem(R.drawable.ic_mail, profile.email.ifBlank { "No email · signs in with phone number" }, iconTint = EventsColors.Primary)
             if (profile.phone.isNotBlank()) MetaItem(R.drawable.ic_phone, profile.phone, iconTint = EventsColors.Primary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -145,13 +156,12 @@ fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit
     }
     if (confirmSignOut) ConfirmDialog(
         R.drawable.ic_logout, "Sign out?",
-        if (profile.email.isBlank()) "This profile only lives on this phone. Add an email in Edit profile first, or you won't be able to sign back in."
-        else "You'll need your email and password to sign in on this phone again.",
+        "You'll need your email or phone number and password to sign in on this phone again.",
         "Sign out", onConfirm = { confirmSignOut = false; vm.signOut() }, onDismiss = { confirmSignOut = false },
     )
     if (confirmSignOutAll) ConfirmDialog(
         R.drawable.ic_smartphone, "Log out of all devices?",
-        "Every phone signed in as you, including this one, signs out and stops being trusted. You'll need your email and password to sign in again.",
+        "Every phone signed in as you, including this one, signs out and stops being trusted. You'll need your email or phone number and password to sign in again.",
         "Log out all", onConfirm = { confirmSignOutAll = false; vm.logOutEverywhere() }, onDismiss = { confirmSignOutAll = false }, destructive = true,
     )
     if (confirmDelete) DeleteProfileDialog(profile, vm) { confirmDelete = false }
@@ -192,7 +202,7 @@ private fun DeleteProfileDialog(profile: UserProfile, vm: ProfileViewModel, onDi
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) { DeleteProfileCard(profile, vm, onDismiss) }
 }
 
-/** The Delete Your Profile card shown in [DeleteProfileDialog]. */
+/** The Delete Your Profile card shown in the delete-profile dialog. */
 @Composable
 fun DeleteProfileCard(profile: UserProfile, vm: ProfileViewModel, onDismiss: () -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
@@ -225,7 +235,11 @@ fun DeleteProfileCard(profile: UserProfile, vm: ProfileViewModel, onDismiss: () 
     }
 }
 
-/** Pages reachable from Profile. Every role's area registers them with [profilePages]. */
+/**
+ * Pages reachable from Profile. Every role's area registers them with [profilePages].
+ *
+ * @property path route segment for the page.
+ */
 enum class ProfilePage(val path: String) { EDIT("edit"), DEVICES("devices"), HELP("help"), POLICIES("policies") }
 
 /**

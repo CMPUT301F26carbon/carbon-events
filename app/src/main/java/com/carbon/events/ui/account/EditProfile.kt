@@ -1,7 +1,7 @@
 /*
  * EditProfile.kt (Tausif)
  *
- * Edit profile: name, email, phone and photo (US 01.07.03).
+ * Edit profile: name, email, phone (US 01.07.03) and photo (US 01.08.02).
  *
  * Outstanding issues: none known.
  */
@@ -23,9 +23,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -33,8 +41,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 
 /**
- * Edits name, phone and photo. The sign-in email is displayed read-only; email changes are not
- * implemented by this screen. This is partial coverage of US 01.07.03.
+ * Edits name, email, phone (US 01.07.03) and the profile photo, which can be added, changed or
+ * removed (US 01.08.02). A new email is confirmed by a link sent to it before it becomes the
+ * sign-in email.
  *
  * @param onDone called after saving or when backing out.
  */
@@ -42,6 +51,7 @@ import kotlinx.coroutines.launch
 fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> Unit) {
     LaunchedEffect(profile.id) { vm.startEditing(profile) }
     val form by vm.form.collectAsStateWithLifecycle()
+    var password by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().imePadding()) {
         BackTopBar("Edit Profile", onDone, Modifier.statusBarsPadding())
         Column(
@@ -65,16 +75,38 @@ fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> 
             EventsTextField(
                 form.email, vm::onEmailChange, "Email", Modifier.testTag("profile_email"), error = form.errors[Field.EMAIL],
                 leadingIcon = R.drawable.ic_mail, keyboardType = KeyboardType.Email,
-                supporting = if (profile.email.isBlank()) "Optional. You sign in with this phone."
-                    else "If you change it, we'll email a link to the new address. You'll sign in with it after you open the link.",
+                supporting = if (profile.email.isBlank()) "Optional. You sign in with your phone number."
+                    else "If you change it, you'll sign in with the new email from then on.",
             )
+            if (form.askPassword) {
+                val focus = remember { FocusRequester() }
+                val bring = remember { BringIntoViewRequester() }
+                LaunchedEffect(Unit) { bring.bringIntoView(); runCatching { focus.requestFocus() } }
+                DuskCard(
+                    Modifier.fillMaxWidth().bringIntoViewRequester(bring).testTag("profile_password_prompt"),
+                    color = EventsColors.AmberContainer, borderColor = EventsColors.Amber, padding = PaddingValues(14.dp), spacing = 8.dp,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EventsIcon(R.drawable.ic_shield, size = 18.dp, tint = EventsColors.Amber)
+                        Text("Confirm it's you", style = EventsType.BodyStrong, color = EventsColors.Text)
+                    }
+                    Text("Enter your password to change your email, then tap Save changes.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                    EventsTextField(
+                        password, { password = it }, "Password", Modifier.focusRequester(focus).testTag("profile_password"), placeholder = "Your password",
+                        isPassword = true,
+                    )
+                }
+            }
             EventsTextField(form.phone, vm::onPhoneChange, "Phone (optional)", Modifier.testTag("profile_phone"), error = form.errors[Field.PHONE], leadingIcon = R.drawable.ic_phone, keyboardType = KeyboardType.Phone)
             if (form.message != null) Text(form.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
             Box(Modifier.height(8.dp))
         }
         ActionBar {
             SecondaryButton("Cancel", onDone, Modifier.weight(1f))
-            PrimaryButton("Save changes", { vm.save(onDone) }, Modifier.weight(1f).testTag("profile_save"), loading = form.saving)
+            PrimaryButton(
+                "Save changes", { vm.save(password.takeIf { form.askPassword }, onDone) }, Modifier.weight(1f).testTag("profile_save"),
+                loading = form.saving, enabled = !form.askPassword || password.isNotBlank(),
+            )
         }
     }
 }

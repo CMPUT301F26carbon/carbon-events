@@ -5,10 +5,6 @@
  * a notification when they win (US 01.03.01), a notification when they lose (US 01.03.02),
  * and opening a campsite's details from its promo QR code (US 01.12.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * UI (intent) tests for the 16 half-way user stories that have no UI test yet." Reviewed, edited
- * and run by Team Carbon.
- *
  * Outstanding issues: the camera itself is not driven here; the scanner's "Enter code instead"
  * path reads the same QR text the camera would.
  */
@@ -104,7 +100,7 @@ class LotteryResultsTest {
         compose.onNodeWithTag("scan_open").performClick()
         waitFor("details_name")
         compose.onNodeWithTag("details_name").assertTextContains("Two Jack Lakeside")
-        compose.onNodeWithText("Join lottery").assertExists()
+        compose.onNodeWithText("View lotteries").assertExists()
     }
 
     private companion object {

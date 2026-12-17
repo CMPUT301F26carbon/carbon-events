@@ -51,7 +51,15 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
 // ---- Bookings tab and reservation details ----
 
-/** State of the entrant's Bookings tab. */
+/**
+ * State of the entrant's Bookings tab.
+ *
+ * @property loading whether bookings are still loading.
+ * @property reservations current and upcoming stays.
+ * @property ended cancelled and rejected stays.
+ * @property campsites campsites by ID.
+ * @property today today (day number).
+ */
 data class EntrantBookingsState(
     val loading: Boolean = true,
     val reservations: List<Reservation> = emptyList(),
@@ -131,7 +139,7 @@ fun EntrantBookingsScreen(container: AppContainer, onOpen: (String) -> Unit, onE
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         EventsIcon(R.drawable.ic_warning, tint = EventsColors.Text, size = 18.dp)
                         Text(message, style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
-                        Box(Modifier.size(32.dp).clip(CircleShape).clickable(onClick = vm::dismissError).testTag("cancel_error_dismiss"), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = vm::dismissError).testTag("cancel_error_dismiss"), contentAlignment = Alignment.Center) {
                             EventsIcon(R.drawable.ic_close, tint = EventsColors.Text, size = 16.dp, contentDescription = "Dismiss")
                         }
                     }
@@ -172,7 +180,8 @@ fun EntrantBookingsScreen(container: AppContainer, onOpen: (String) -> Unit, onE
     confirmCancel?.let { r ->
         ConfirmDialog(
             R.drawable.ic_delete, "Cancel This Booking?",
-            "${r.campsiteName} · ${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")}. Your spot goes to the next person on the waitlist, and you'll get a cancellation confirmation.",
+            "${r.campsiteName} · ${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")}. Your spot goes to the next person on the waitlist, and you'll get a cancellation confirmation. " +
+                (s.campsites[r.campsiteId]?.let { c -> c.cancellation.chargeLine(r.checkInDay, s.today, c.pricePerNight) } ?: ""),
             "Cancel booking", onConfirm = { confirmCancel = null; vm.cancel(r.lotteryId, onOpen) }, onDismiss = { confirmCancel = null }, dismissText = "Keep it",
         )
     }

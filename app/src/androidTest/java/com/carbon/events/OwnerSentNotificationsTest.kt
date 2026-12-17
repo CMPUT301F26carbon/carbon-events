@@ -5,10 +5,6 @@
  * sent: under the message box on Notify for that lottery, and all of them together in
  * Inbox > Sent (US 02.10.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner viewing the notifications they have sent."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

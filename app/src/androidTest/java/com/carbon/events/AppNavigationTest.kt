@@ -6,6 +6,9 @@
  * campsite (US 02.01.01), active / past reservations (US 02.07.01, US 02.07.02) and admin
  * campsite removal (US 03.01.01).
  *
+ * Owners create campsites with the phone at a known spot (Canmore), since a new campsite needs a
+ * map pin.
+ *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -17,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +42,10 @@ class AppNavigationTest {
     private val store = InMemoryEventsStore(SampleData.snapshot(clock.now()))
     private val device = "test-phone"
 
+    @After fun forgetPhoneLocation() = DeviceLocation.set(null)
+
     private fun launch(role: Role = Role.ENTRANT, id: String = device) {
+        DeviceLocation.set(if (role == Role.OWNER) GeoPoint(51.089, -115.358) else null)
         runBlocking {
             store.saveProfile(UserProfile(id, "Adam Kent", "adam@example.com", activeRole = role, isAdmin = role == Role.ADMIN))
             store.linkDevice(id, id)
@@ -74,10 +81,15 @@ class AppNavigationTest {
         compose.onNodeWithTag("explore").assertIsDisplayed()
     }
 
-    @Test fun entrant_joinsThenLeavesLotteryFromDetails() {
+    @Test fun entrant_joinsThenLeavesLotteryFromItsPage() {
         launch()
         compose.onNodeWithTag("explore").performScrollToNode(hasTestTag("campsite_card_two-jack"))
         compose.onNodeWithTag("campsite_card_two-jack").performClick()
+        // The campsite page has no Join: View lotteries scrolls to its lotteries, and View opens one.
+        compose.onNodeWithText("Join lottery").assertDoesNotExist()
+        compose.onNodeWithTag("details_view_lotteries").performClick()
+        compose.onNodeWithTag("details_lottery_view_lot-two-jack").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Join lottery").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Join lottery").performClick()
         compose.onNodeWithText("Leave waitlist").assertIsDisplayed().performClick()
         compose.onNodeWithText("Leave").performClick()
@@ -124,9 +136,11 @@ class AppNavigationTest {
 
     @Test fun admin_browsesAndConfirmsCampsiteRemoval() {
         launch(Role.ADMIN)
-        compose.onNodeWithTag("campsite_card_two-jack").performClick()
+        compose.onNodeWithTag("campsite_card_two-jack").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("admin_remove").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("admin_remove").performClick()
         compose.onNodeWithText("Remove").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("removed_banner").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("removed_banner").assertIsDisplayed()
         assertFalse(store.snapshot.campsites.containsKey("two-jack"))
     }

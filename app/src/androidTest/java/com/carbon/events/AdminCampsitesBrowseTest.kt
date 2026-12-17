@@ -5,9 +5,6 @@
  * listed with its owner and lottery, the list can be searched, and a row
  * opens the campsite's review screen (US 03.04.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the admin browsing campsites." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

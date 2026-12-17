@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -31,14 +33,38 @@ sealed interface ProfileState {
     /**
      * Signed out ([account] is null), or signed in to an account that has no profile yet
      * (sign-up was interrupted): show the Welcome / Create Account flow.
+     *
+     * @property account the signed-in login with no profile yet, or null.
      */
     data class Missing(val account: AuthAccount? = null) : ProfileState
 
-    /** Signed in with a profile. */
+    /**
+     * Signed in with a profile.
+     *
+     * @property profile the signed-in profile.
+     */
     data class Ready(val profile: UserProfile) : ProfileState
+
+    /**
+     * Signed in, but the profile couldn't be loaded: say so and offer to try again, never sign-up.
+     *
+     * @property account the signed-in login whose profile couldn’t be loaded.
+     */
+    data class Failed(val account: AuthAccount) : ProfileState
 }
 
-/** State of the edit-profile form. */
+/**
+ * State of the edit-profile form.
+ *
+ * @property name name in the form.
+ * @property email email in the form.
+ * @property phone phone number in the form.
+ * @property photoBase64 profile photo as compressed base64 JPEG, or null.
+ * @property errors problems to show under each field.
+ * @property saving whether a save is in progress.
+ * @property message error to show, or null.
+ * @property askPassword whether the password is needed to change the email.
+ */
 data class ProfileFormState(
     val name: String = "",
     val email: String = "",
@@ -47,6 +73,7 @@ data class ProfileFormState(
     val errors: Map<Field, String> = emptyMap(),
     val saving: Boolean = false,
     val message: String? = null,
+    val askPassword: Boolean = false,
 )
 
 /** How long opening the app waits to learn whether this phone is still trusted. */
@@ -67,21 +94,40 @@ private const val SERVER_WAIT_MS = 15_000L
 class ProfileViewModel(private val container: AppContainer) : ViewModel() {
     private val trustChecked = MutableStateFlow(false)
 
+    /** Bumped by [retryLoad] to read the profile again after it failed to load. */
+    private val loadAttempt = MutableStateFlow(0)
+
     /** Set while this person removes this phone in Trusted devices, so that doesn't sign them out. */
     private var removingThisPhone = false
 
     /** Set while "Log out of all devices" runs here, so its own steps don't sign out half-way. */
     private var loggingOutEverywhere = false
 
+    private val _pendingEmail = MutableStateFlow<String?>(null)
+
+    /** True while [save] runs, so the profile doesn't also follow the email it's moving the login to. */
+    private var savingProfile = false
+
+    /** The sign-in email the profile last followed or was saved with. */
+    private var followedEmail: String? = null
+
+    /** The sign-in email the login last reported, so the profile only follows it when it changes. */
+    private var lastLoginEmail: String? = null
+
+    /** The new sign-in email waiting for its confirmation link to be opened, or null. */
+    val pendingEmail: StateFlow<String?> = _pendingEmail.asStateFlow()
+
     /** The person's profile as it loads and changes. */
     val state: StateFlow<ProfileState> = trustChecked
         .flatMapLatest { checked -> if (!checked) flowOf(null) else container.auth.observeAccount() }
+        .combine(loadAttempt) { account, _ -> account }
         .flatMapLatest { account ->
             when {
                 !trustChecked.value -> flowOf(ProfileState.Loading)
                 account == null -> flowOf(ProfileState.Missing(null))
                 else -> container.profiles.observeProfileForAccount(account.uid)
-                    .map { if (it == null) ProfileState.Missing(account) else ProfileState.Ready(it) }
+                    .map<UserProfile?, ProfileState> { if (it == null) ProfileState.Missing(account) else ProfileState.Ready(it) }
+                    .catch { emit(ProfileState.Failed(account)) }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileState.Loading)
@@ -103,6 +149,21 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
             trustChecked.value = true
+        }
+        viewModelScope.launch {
+            combine(container.auth.observeAccount(), state) { account, s -> account to s }.collect { (account, s) ->
+                val profile = (s as? ProfileState.Ready)?.profile ?: return@collect
+                if (savingProfile) return@collect
+                val email = account?.email.orEmpty()
+                if (email.equals(lastLoginEmail, ignoreCase = true)) return@collect
+                lastLoginEmail = email
+                if (email.equals(followedEmail, ignoreCase = true)) return@collect
+                if (email.isNotBlank() && !email.equals(profile.email, ignoreCase = true)) {
+                    followedEmail = email
+                    runCatching { container.profiles.saveProfile(profile.copy(email = email)) }
+                    if (email.equals(_pendingEmail.value, ignoreCase = true)) _pendingEmail.value = null
+                }
+            }
         }
         // While the app is open, sign out here too if the profile is removed (by an admin or on
         // another phone), if this trusted phone is removed, or if "Log out of all devices" is used
@@ -141,6 +202,9 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    /** Reads the profile again after it failed to load. */
+    fun retryLoad() { loadAttempt.value++ }
+
     /** The phones this person trusts (empty until the profile loads). */
     val devices: StateFlow<List<TrustedDevice>> = state
         .flatMapLatest { s -> if (s is ProfileState.Ready) container.profiles.observeDevices(s.profile.id) else flowOf(emptyList()) }
@@ -176,14 +240,19 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
     /** Updates the phone field and clears its error. */
     fun onEmailChange(v: String) { _form.value = _form.value.copy(email = v, errors = _form.value.errors - Field.EMAIL) }
 
+    /** Updates the phone number in the form and clears its error. */
     fun onPhoneChange(v: String) { _form.value = _form.value.copy(phone = v, errors = _form.value.errors - Field.PHONE) }
 
     /**
      * Validates and saves the edited details, keeping role, admin flag and account (US 01.07.03).
+     * When Firebase wants a fresh sign-in to change the email, the form asks for the password
+     * ([ProfileFormState.askPassword]) and the next save confirms it first, so nobody has to sign
+     * out and back in.
      *
      * @param onSaved called after a successful save.
+     * @param password the person's password, when the form asked for it.
      */
-    fun save(onSaved: () -> Unit = {}) {
+    fun save(password: String? = null, onSaved: () -> Unit = {}) {
         val f = _form.value
         val existing = (state.value as? ProfileState.Ready)?.profile ?: return
         // US 01.07.03: name, email, phone and photo can all change. A phone-only account may leave email blank.
@@ -197,13 +266,21 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         val emailChanged = !f.email.trim().equals(existing.email.trim(), ignoreCase = true)
         _form.value = f.copy(saving = true, message = null)
         viewModelScope.launch {
+            savingProfile = true
             runCatching {
-                container.profiles.saveProfile(profile)
-                // Moves the sign-in email too, once the link Firebase emails to the new address is opened.
-                if (emailChanged && profile.email.isNotBlank()) container.auth.changeEmail(profile.email)
-            }
-                .onSuccess { _form.value = _form.value.copy(saving = false); _saved.value = true; onSaved() }
-                .onFailure { _form.value = _form.value.copy(saving = false, message = it.userMessage()) }
+                if (password != null) container.auth.confirmPassword(password)
+                val linkSent = emailChanged && profile.email.isNotBlank() && container.auth.changeEmail(profile.email)
+                container.profiles.saveProfile(if (linkSent) profile.copy(email = existing.email) else profile)
+                if (emailChanged && !linkSent && profile.email.isNotBlank()) followedEmail = profile.email
+                _pendingEmail.value = if (linkSent) profile.email else null
+                // A new name also goes to the copies other screens show (B12); the profile is already saved.
+                if (profile.name != existing.name) runCatching { container.profiles.renameEverywhere(profile.id, profile.name) }
+            }.also { savingProfile = false }
+                .onSuccess { _form.value = _form.value.copy(saving = false, askPassword = false); _saved.value = true; onSaved() }
+                .onFailure { e ->
+                    _form.value = if ((e as? AuthException)?.error == AuthError.SIGN_IN_AGAIN) _form.value.copy(saving = false, askPassword = true, message = null)
+                    else _form.value.copy(saving = false, message = e.userMessage())
+                }
         }
     }
 

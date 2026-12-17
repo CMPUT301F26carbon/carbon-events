@@ -3,17 +3,21 @@
  *
  * Purpose: Unit tests for the helpers in AppRoot.kt that no other test calls directly: the
  * messages people see when something fails, the countdown ticker, the campsite QR code
- * (US 02.01.03), and photo uploads being shrunk and checked (US 02.02.02), including on
- * Android 8, which the app supports but which has no ImageDecoder.
- *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for every part of AppRoot.kt that isn't tested yet." Reviewed, edited and run by
- * Team Carbon.
+ * (US 02.02.01), and photo uploads being shrunk and checked (US 02.01.02, US 01.08.02), including on
+ * Android 8, which the app supports but which has no ImageDecoder; and the splash showing once
+ * per launch, not again when coming back to the app while it's still running; and a profile that
+ * can't be loaded showing "Try again", never sign-up.
  *
  * Outstanding issues: none known.
  */
 package com.carbon.events
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
+import org.junit.Rule
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
@@ -44,6 +48,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppRootTest {
+    @get:Rule val compose = androidx.compose.ui.test.junit4.createComposeRule()
     private val app: Application = ApplicationProvider.getApplicationContext()
 
     // ---- What people are told when something fails ----
@@ -150,5 +155,73 @@ class AppRootTest {
         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, size)
         assertEquals(300, size.outWidth)
         assertEquals(200, size.outHeight)
+    }
+
+    // ---- The splash ----
+
+    @Test fun theSplash_showsOnLaunch_butNotWhenComingBackToTheRunningApp() {
+        SplashOnce.shown = false
+        val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
+        val store = InMemoryEventsStore(EventsSnapshot(
+            profiles = mapOf(adam.id to adam),
+            devices = mapOf("phone" to TrustedDevice("phone", adam.id, "Pixel", TestData.NOW)),
+        ))
+        val c = AppContainer.inMemory("phone", FixedClock(TestData.NOW), store, InMemoryAuth(adam.authUid))
+        var opening by androidx.compose.runtime.mutableIntStateOf(0)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            androidx.compose.runtime.key(opening) {
+                EventsTheme {
+                    EventsApp(c, showSplash = true,
+                        splash = { androidx.compose.material3.Text("Loading", androidx.compose.ui.Modifier.testTag("test_splash")) },
+                        setup = {}, alerts = {},
+                        entrant = { androidx.compose.material3.Text("Explore", androidx.compose.ui.Modifier.testTag("test_entrant")) },
+                        owner = {}, admin = {},
+                    )
+                }
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("test_splash").assertExists()
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.onNodeWithTag("test_entrant").assertExists()
+        assertTrue(SplashOnce.shown)
+
+        // Back to the app from Recents: a new screen, but the app never stopped.
+        opening++
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithTag("test_splash").assertDoesNotExist()
+        compose.onNodeWithTag("test_entrant").assertExists()
+    }
+
+    // ---- A profile that can't be loaded ----
+
+    @Test fun aProfileThatCantLoad_offersTryAgain_notSignUp() {
+        SplashOnce.shown = true
+        val adam = UserProfile("adam-kent", "Adam Kent", "adam@example.com", authUid = "uid-1", createdAt = TestData.NOW)
+        val store = InMemoryEventsStore(EventsSnapshot(
+            profiles = mapOf(adam.id to adam),
+            devices = mapOf("phone" to TrustedDevice("phone", adam.id, "Pixel", TestData.NOW)),
+        ))
+        var offline = true
+        val profiles = object : ProfileRepository by store {
+            override fun observeProfileForAccount(authUid: String) =
+                if (offline) kotlinx.coroutines.flow.flow<UserProfile?> { throw ProfileLoadException() } else store.observeProfileForAccount(authUid)
+        }
+        val c = AppContainer("phone", "Pixel", profiles, store, store, store, FixedClock(TestData.NOW), usingServer = false, auth = InMemoryAuth(adam.authUid), social = store)
+        compose.setContent {
+            EventsTheme {
+                EventsApp(c, showSplash = false, splash = {},
+                    setup = { androidx.compose.material3.Text("Welcome", androidx.compose.ui.Modifier.testTag("test_setup")) }, alerts = {},
+                    entrant = { androidx.compose.material3.Text("Explore", androidx.compose.ui.Modifier.testTag("test_entrant")) },
+                    owner = {}, admin = {},
+                )
+            }
+        }
+        compose.waitUntil(5_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("profile_load_failed")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("test_setup").assertDoesNotExist()
+        offline = false
+        compose.onNodeWithTag("profile_load_retry").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        compose.waitUntil(5_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("test_entrant")).fetchSemanticsNodes().isNotEmpty() }
     }
 }

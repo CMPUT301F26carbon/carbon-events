@@ -6,10 +6,6 @@
  * that Firebase wants before deleting an old sign-in, and the login being gone afterwards, so
  * nothing is left behind in Authentication (US 01.08.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for deleting a profile together with its Firebase sign-in." Reviewed, edited and run by
- * Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

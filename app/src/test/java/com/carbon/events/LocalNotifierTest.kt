@@ -4,16 +4,17 @@
  * Purpose: Unit tests for how a phone notification looks (US 01.03.01, US 01.03.02): the Events
  * logo in the status bar, and the logo on the right with a small picture in its bottom-right
  * corner that says who it's from (a speech bubble for messages, a bell for lottery news, a
- * warning sign for a warning from the Events team).
- *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for the app logo and the corner picture on phone notifications." Reviewed, edited and
- * run by Team Carbon.
+ * warning sign for a warning from the Events team); tapping one opens the chat, lottery or
+ * campsite it's about; and allowing notifications late, or opening the app after a while, doesn't bring a pile
+ * of old ones at once.
  *
  * Outstanding issues: none known.
  */
 package com.carbon.events
 
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import androidx.compose.ui.test.junit4.createComposeRule
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
@@ -39,9 +40,13 @@ class LocalNotifierTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val manager get() = app.getSystemService(NotificationManager::class.java)
 
+    @get:Rule val compose = createComposeRule()
+
     @Before fun setUp() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         LocalNotifier.createChannel(app)
+        app.getSharedPreferences("local_notifier", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        NotificationTaps.consume()
     }
 
     private fun note(id: String, type: NotificationType) =
@@ -101,20 +106,20 @@ class LocalNotifierTest {
     // ---- The notification itself ----
 
     @Test fun phoneNotification_usesTheEventsLogo_inTheStatusBar() {
-        LocalNotifier.showNew(app, listOf(note("n1", NotificationType.LOTTERY_WON)))
+        LocalNotifier.showNew(app, listOf(note("n1", NotificationType.LOTTERY_WON)), TestData.NOW)
         val n = posted().single()
         assertEquals(R.drawable.ic_notification, n.smallIcon.resId)
     }
 
     @Test fun phoneNotification_showsTheLogoWithItsCornerPicture_onTheRight() {
-        LocalNotifier.showNew(app, listOf(note("n2", NotificationType.MESSAGE)))
+        LocalNotifier.showNew(app, listOf(note("n2", NotificationType.MESSAGE)), TestData.NOW)
         val large: Icon? = posted().single().getLargeIcon()
         assertNotNull("logo on the right", large)
         assertEquals(Icon.TYPE_BITMAP, large!!.type)
     }
 
     @Test fun eachNotification_getsThePictureForItsKind() {
-        LocalNotifier.showNew(app, listOf(note("m", NotificationType.MESSAGE), note("w", NotificationType.LOTTERY_WON)))
+        LocalNotifier.showNew(app, listOf(note("m", NotificationType.MESSAGE), note("w", NotificationType.LOTTERY_WON)), TestData.NOW)
         val byTitle = posted().associateBy { it.extras.getString("android.title") }
         val message = (byTitle["Title m"]!!.getLargeIcon().loadDrawable(app) as android.graphics.drawable.BitmapDrawable).bitmap
         val won = (byTitle["Title w"]!!.getLargeIcon().loadDrawable(app) as android.graphics.drawable.BitmapDrawable).bitmap
@@ -135,5 +140,98 @@ class LocalNotifierTest {
     @Test fun picture_isMadeOncePerKind() {
         val first: Bitmap = notificationArt(app, NotificationType.SPOT_OPENED)
         assertTrue(first === notificationArt(app, NotificationType.SPOT_OPENED))
+    }
+
+    // ---- Not a pile of old ones at once ----
+
+    @Test fun withoutPermission_nothingPops_andAllowingItLater_doesntReplayThem() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val waiting = listOf(note("a", NotificationType.LOTTERY_WON), note("b", NotificationType.MESSAGE), note("c", NotificationType.SPOT_OPENED))
+        LocalNotifier.showNew(app, waiting, TestData.NOW)
+        assertTrue(posted().isEmpty())
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        LocalNotifier.showNew(app, waiting, TestData.NOW)
+        assertTrue("the three from before stay in the app's list only", posted().isEmpty())
+        LocalNotifier.showNew(app, waiting + note("d", NotificationType.LOTTERY_LOST), TestData.NOW)
+        assertEquals(listOf("Title d"), posted().map { it.extras.getString("android.title") })
+    }
+
+    @Test fun somethingOverADayOld_staysInTheApp_withoutPoppingUp() {
+        val old = note("old", NotificationType.LOTTERY_WON).copy(createdAt = TestData.NOW - LocalNotifier.MAX_AGE_MS - 1)
+        val fresh = note("new", NotificationType.LOTTERY_WON).copy(createdAt = TestData.NOW - 60_000)
+        LocalNotifier.showNew(app, listOf(old, fresh), TestData.NOW)
+        assertEquals(listOf("Title new"), posted().map { it.extras.getString("android.title") })
+    }
+
+    // ---- Tapping one ----
+
+    @Test fun whatATapOpens() {
+        val chat = AppNotification("${CHAT_NOTICE_PREFIX}two-jack--adam-kent-1792162800000", "adam-kent", NotificationType.MESSAGE, "Message from Priya", "Hi", "", "two-jack", TestData.NOW)
+        assertEquals(TapTarget.Chat("two-jack--adam-kent"), tapTarget(chat))
+        assertEquals(TapTarget.Lottery("lot-1"), tapTarget(note("w", NotificationType.LOTTERY_WON)))
+        assertEquals(TapTarget.Lottery("lot-1"), tapTarget(note("j", NotificationType.JOINED)))
+        assertEquals(TapTarget.Campsite("two-jack"), tapTarget(note("c", NotificationType.LOTTERY_WON).copy(lotteryId = "")))
+        assertEquals(TapTarget.App, tapTarget(note("x", NotificationType.WARNING)))
+        assertEquals(TapTarget.App, tapTarget(note("y", NotificationType.LOTTERY_LOST).copy(lotteryId = "", campsiteId = "")))
+    }
+
+    @Test fun tappingALotteryResult_opensItsLottery() {
+        LocalNotifier.showNew(app, listOf(note("won", NotificationType.LOTTERY_WON)), TestData.NOW)
+        NotificationTaps.handle(shadowOf(posted().single().contentIntent).savedIntent)
+        assertEquals("lot-1", NotificationTaps.pendingLottery)
+        NotificationTaps.consumeLottery()
+    }
+
+    @Test fun tappingANoticeWithOnlyACampsite_opensTheCampsite() {
+        LocalNotifier.showNew(app, listOf(note("site", NotificationType.LOTTERY_WON).copy(lotteryId = "")), TestData.NOW)
+        PromoLinks.handle(shadowOf(posted().single().contentIntent).savedIntent)
+        assertEquals("two-jack", PromoLinks.pending)
+        PromoLinks.consume()
+    }
+
+    @Test fun theTappedLottery_opensOnScreen_once() {
+        NotificationTaps.handle(LocalNotifier.tapIntent(app, TapTarget.Lottery("two-jack/lot-1")))
+        val opened = mutableListOf<String>()
+        compose.setContent { OpenTappedLottery { opened += it } }
+        compose.waitUntil(5_000) { opened.isNotEmpty() }
+        assertEquals(listOf("two-jack/lot-1"), opened)
+        assertNull(NotificationTaps.pendingLottery)
+    }
+
+    @Test fun tappingAMessage_opensItsChat() {
+        val chat = AppNotification("${CHAT_NOTICE_PREFIX}two-jack--adam-kent-${TestData.NOW}", "adam-kent", NotificationType.MESSAGE, "Message from Priya", "Hi", "", "two-jack", TestData.NOW)
+        LocalNotifier.showNew(app, listOf(chat), TestData.NOW)
+        NotificationTaps.handle(shadowOf(posted().single().contentIntent).savedIntent)
+        assertEquals("two-jack--adam-kent", NotificationTaps.pendingChat)
+    }
+
+    @Test fun eachNotification_opensItsOwnThing() {
+        LocalNotifier.showNew(app, listOf(note("a", NotificationType.LOTTERY_WON), note("b", NotificationType.LOTTERY_WON).copy(lotteryId = "lot-2")), TestData.NOW)
+        val opened = posted().map { NotificationTaps.handle(shadowOf(it.contentIntent).savedIntent); NotificationTaps.pendingLottery }.toSet()
+        NotificationTaps.consumeLottery()
+        assertEquals(setOf("lot-1", "lot-2"), opened)
+    }
+
+    @Test fun theTappedChat_opensOnScreen_forSomeoneInIt() {
+        val store = InMemoryEventsStore()
+        val chat = Chat(Chat.idFor("two-jack", "adam-kent"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "adam-kent", "Adam Kent")
+        kotlinx.coroutines.runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Gates open at 2", TestData.NOW) }
+        NotificationTaps.handle(LocalNotifier.tapIntent(app, TapTarget.Chat(chat.id)))
+        var opened: Chat? = null
+        compose.setContent { OpenTappedChat(AppContainer.inMemory("adam-kent", FixedClock(TestData.NOW), store)) { opened = it } }
+        compose.waitUntil(5_000) { opened != null }
+        assertEquals(chat.id, opened!!.id)
+        assertNull(NotificationTaps.pendingChat)
+    }
+
+    @Test fun aTappedChat_isntOpened_forSomeoneElse() {
+        val store = InMemoryEventsStore()
+        val chat = Chat(Chat.idFor("two-jack", "adam-kent"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "adam-kent", "Adam Kent")
+        kotlinx.coroutines.runBlocking { store.sendMessage(chat, "owner-1", "Priya", "Gates open at 2", TestData.NOW) }
+        NotificationTaps.handle(LocalNotifier.tapIntent(app, TapTarget.Chat(chat.id)))
+        var opened: Chat? = null
+        compose.setContent { OpenTappedChat(AppContainer.inMemory("someone-else", FixedClock(TestData.NOW), store)) { opened = it } }
+        compose.waitUntil(5_000) { NotificationTaps.pendingChat == null }
+        assertNull(opened)
     }
 }

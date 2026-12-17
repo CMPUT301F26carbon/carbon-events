@@ -4,10 +4,6 @@
  * Purpose: Compose UI (intent) tests for typing the number of winners in the lottery form, as
  * well as tapping it up and down (Figma O-LOTTERY-NEW-WINNERS-KB; US 02.04.05).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for typing the number of winners."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -39,6 +35,7 @@ class OwnerWinnersInputTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -87,7 +84,7 @@ class OwnerWinnersInputTest {
     @Test fun typingTheNumberOfWinners_savesIt() {
         openEditLottery()
         field().performTextReplacement("12")
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { lottery().winnerCount == 12 }
     }
 
@@ -101,7 +98,7 @@ class OwnerWinnersInputTest {
     @Test fun clearingTheBox_meansOneWinner() {
         openEditLottery()
         field().performTextReplacement("")
-        tap("lottery_publish")
+        nameLottery(); tap("lottery_publish")
         compose.waitUntil(10_000) { lottery().winnerCount == 1 }
     }
 

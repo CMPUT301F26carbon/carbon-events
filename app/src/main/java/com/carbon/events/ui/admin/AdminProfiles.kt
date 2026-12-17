@@ -99,9 +99,13 @@ fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) 
                         if (p.removed) StatusTag("Removed", TagTone.RED) else if (p.blocked) StatusTag("Blocked", TagTone.RED)
                         // Figma A-PROFILES: a delete button on each row.
                         Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(EventsColors.DangerContainer).clickable { removing = row }.testTag("profile_remove_${p.id}"),
+                            Modifier.size(48.dp).clip(CircleShape).clickable { removing = row }.testTag("profile_remove_${p.id}"),
                             contentAlignment = Alignment.Center,
-                        ) { EventsIcon(R.drawable.ic_delete, size = 18.dp, tint = EventsColors.Danger, contentDescription = "Remove ${p.name}") }
+                        ) {
+                            Box(Modifier.size(36.dp).clip(CircleShape).background(EventsColors.DangerContainer), contentAlignment = Alignment.Center) {
+                                EventsIcon(R.drawable.ic_delete, size = 18.dp, tint = EventsColors.Danger, contentDescription = "Remove ${p.name}")
+                            }
+                        }
                     }
                 }
             }
@@ -199,10 +203,23 @@ private fun monthYear(millis: Long): String =
     java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", java.util.Locale.CANADA)
         .format(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()))
 
-/** One profile in the admin browser, with how many campsites they own. */
+/**
+ * One profile in the admin browser, with how many campsites they own.
+ *
+ * @property profile the profile.
+ * @property campsites how many campsites it owns.
+ */
 data class AdminProfileRow(val profile: UserProfile, val campsites: Int)
 
-/** State of the admin profile browser. */
+/**
+ * State of the admin profile browser.
+ *
+ * @property loading whether the list is still loading.
+ * @property query search text.
+ * @property entrants entrant profiles matching the search.
+ * @property owners owner profiles matching the search.
+ * @property total number of profiles in the app.
+ */
 data class AdminProfilesState(
     val loading: Boolean = true,
     val query: String = "",
@@ -234,7 +251,17 @@ class AdminProfilesViewModel(container: AppContainer) : ViewModel() {
     fun onQueryChange(q: String) { query.value = q }
 }
 
-/** State of the admin's view of one profile. */
+/**
+ * State of the admin's view of one profile.
+ *
+ * @property loading whether the profile is still loading.
+ * @property profile the profile, or null if not found.
+ * @property lotteriesJoined how many lotteries they joined.
+ * @property wins how many times they won.
+ * @property bookings their reservations.
+ * @property campsites campsites they own.
+ * @property liveLotteries how many of their lotteries are open.
+ */
 data class AdminProfileDetailState(
     val loading: Boolean = true,
     val profile: UserProfile? = null,

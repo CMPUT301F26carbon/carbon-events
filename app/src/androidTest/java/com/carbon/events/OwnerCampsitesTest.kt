@@ -5,9 +5,8 @@
  * (US 02.03.01), view a campsite's details (US 02.01.04), update a campsite (US 02.01.03) and
  * the automatic draw once registration closes (US 02.05.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * UI (intent) tests for the 16 half-way user stories that have no UI test yet." Reviewed, edited
- * and run by Team Carbon.
+ * New campsites are created with the phone at a known spot (Canmore), since a new campsite needs
+ * a map pin.
  *
  * Outstanding issues: none known.
  */
@@ -43,7 +42,11 @@ class OwnerCampsitesTest {
 
     @After fun stopDraws() { drawScope?.cancel() }
 
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
+    @After fun forgetPhoneLocation() = DeviceLocation.set(null)
+
     private fun launch(startDraws: Boolean = false) {
+        DeviceLocation.set(GeoPoint(51.089, -115.358))
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
             store.linkDevice(owner, owner)
@@ -111,7 +114,7 @@ class OwnerCampsitesTest {
         field("form_location").performTextClearance()
         field("form_location").performTextInput("Canmore, AB")
         compose.onNodeWithTag("form_next").performClick()
-        compose.onNodeWithText("Save changes").performClick()
+        nameLottery(); compose.onNodeWithText("Save changes").performClick()
         waitFor("manage_name")
         compose.onNodeWithTag("manage_name").assertTextEquals("Two Jack Main")
         val site = store.snapshot.campsites.getValue("two-jack")

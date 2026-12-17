@@ -91,7 +91,7 @@ fun Lottery.toMap(): Map<String, Any?> = mapOf(
     "opensAt" to registrationStart.toTimestamp(), "closesAt" to registrationEnd.toTimestamp(), "winnerCount" to winnerCount, "waitlistCap" to waitlistCap,
     "stayFrom" to bookingStartDay?.toIsoDay(), "stayUntil" to bookingEndDay?.toIsoDay(),
     "status" to status.word(), "drawnAt" to drawnAt?.toTimestamp(), "entrantCount" to entrantCount, "spotsFree" to spotsFree,
-    "groupId" to groupId,
+    "groupId" to groupId, "name" to name, "hostId" to hostId, "closedAt" to closedAt?.toTimestamp(), "spots" to spots, "image" to imageBase64,
 )
 
 /** `lotteries` document -> lottery (its app ID is "campsiteId/lotteryId"). */
@@ -101,7 +101,7 @@ fun DocumentSnapshot.toLottery(): Lottery = Lottery(
     registrationStart = time("opensAt"), registrationEnd = time("closesAt"), winnerCount = int("winnerCount"), waitlistCap = getLong("waitlistCap")?.toInt(),
     status = enum("status", LotteryStatus.OPEN), drawnAt = timeOrNull("drawnAt"), entrantCount = int("entrantCount"),
     bookingStartDay = day("stayFrom"), bookingEndDay = day("stayUntil"), spotsFree = int("spotsFree"),
-    groupId = str("groupId"),
+    groupId = str("groupId"), name = str("name"), hostId = str("hostId"), closedAt = timeOrNull("closedAt"), spots = (getLong("spots") ?: 1L).toInt().coerceAtLeast(1), imageBase64 = getString("image"),
 )
 
 /** Waiting-list entry -> `entrants` document (keyed by the user ID). */
@@ -110,6 +110,7 @@ fun WaitlistEntry.toMap(): Map<String, Any?> = mapOf(
     "checkIn" to checkInDay?.toIsoDay(), "checkOut" to checkOutDay?.toIsoDay(), "bookedAt" to bookedAt?.toTimestamp(),
     "campsiteId" to campsiteId, "campsiteName" to campsiteName, "lotteryId" to Paths.keyOf(lotteryId), "ownerId" to ownerId,
     "guests" to guests, "agreedToRules" to agreedToRules, "note" to note, "endedAt" to endedAt?.toTimestamp(),
+    "wonAt" to wonAt?.toTimestamp(),
 )
 
 /** `entrants` document -> waiting-list entry. */
@@ -123,6 +124,7 @@ internal fun UserProfile.removedRecord(): UserProfile = copy(blocked = true, rem
 internal fun WaitlistEntry.givesSpotBackOnDelete(now: Long): Boolean =
     status == EntryStatus.WON && (checkOutDay == null || checkOutDay >= dayOf(now))
 
+/** A waiting-list entry from its Firestore document; the campsite and lottery come from the document’s path when not stored on it. */
 fun DocumentSnapshot.toEntry(): WaitlistEntry {
     val lotteryRef = reference.parent.parent
     val campsiteId = lotteryRef?.parent?.parent?.id ?: str("campsiteId")
@@ -132,7 +134,7 @@ fun DocumentSnapshot.toEntry(): WaitlistEntry {
         checkInDay = day("checkIn"), checkOutDay = day("checkOut"), bookedAt = timeOrNull("bookedAt"),
         campsiteId = campsiteId, campsiteName = str("campsiteName"), ownerId = str("ownerId"),
         guests = getLong("guests")?.toInt(), agreedToRules = getBoolean("agreedToRules") ?: false,
-        note = str("note"), endedAt = timeOrNull("endedAt"),
+        note = str("note"), endedAt = timeOrNull("endedAt"), wonAt = timeOrNull("wonAt"),
     )
 }
 
@@ -212,3 +214,26 @@ fun Report.toMap(): Map<String, Any?> = mapOf(
 /** `reports` document -> report. */
 fun DocumentSnapshot.toReport(): Report =
     Report(id, str("campsiteId"), str("campsiteName"), str("reporterId"), str("reporterName"), str("reason"), time("createdAt"))
+
+/** Invitation to a shared lottery (US 02.04.08) -> `lotteryInvites` document. */
+fun LotteryInvite.toMap(): Map<String, Any?> = mapOf(
+    "groupId" to groupId, "fromOwnerId" to fromOwnerId, "fromOwnerName" to fromOwnerName,
+    "fromCampsiteId" to fromCampsiteId, "fromCampsiteName" to fromCampsiteName,
+    "campsiteId" to campsiteId, "campsiteName" to campsiteName, "toOwnerId" to toOwnerId,
+    "opensAt" to registrationStart.toTimestamp(), "closesAt" to registrationEnd.toTimestamp(),
+    "stayFrom" to bookingStartDay?.toIsoDay(), "stayUntil" to bookingEndDay?.toIsoDay(),
+    "winnerCount" to winnerCount, "waitlistCap" to waitlistCap, "status" to status.word(),
+    "lotteryId" to lotteryId, "createdAt" to createdAt.toTimestamp(), "answeredAt" to answeredAt?.toTimestamp(),
+    "lotteryName" to lotteryName,
+)
+
+/** `lotteryInvites` document -> invitation to a shared lottery. */
+fun DocumentSnapshot.toInvite(): LotteryInvite = LotteryInvite(
+    id = id, groupId = str("groupId"), fromOwnerId = str("fromOwnerId"), fromOwnerName = str("fromOwnerName"),
+    fromCampsiteId = str("fromCampsiteId"), fromCampsiteName = str("fromCampsiteName"),
+    campsiteId = str("campsiteId"), campsiteName = str("campsiteName"), toOwnerId = str("toOwnerId"),
+    registrationStart = time("opensAt"), registrationEnd = time("closesAt"), bookingStartDay = day("stayFrom"), bookingEndDay = day("stayUntil"),
+    winnerCount = int("winnerCount"), waitlistCap = getLong("waitlistCap")?.toInt(), status = enum("status", InviteStatus.PENDING),
+    lotteryId = str("lotteryId"), createdAt = time("createdAt"), answeredAt = timeOrNull("answeredAt"),
+    lotteryName = str("lotteryName"),
+)

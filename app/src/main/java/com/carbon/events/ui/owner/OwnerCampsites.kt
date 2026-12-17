@@ -85,7 +85,13 @@ fun OwnerCampsitesScreen(container: AppContainer, profile: UserProfile, onAdd: (
     }
 }
 
-/** State of the owner's campsites list. */
+/**
+ * State of the owner's campsites list.
+ *
+ * @property loading whether campsites are still loading.
+ * @property items the owner’s campsites with their current lottery.
+ * @property now current time (epoch ms).
+ */
 data class OwnerCampsitesState(val loading: Boolean = true, val items: List<CampsiteWithLottery> = emptyList(), val now: Long = 0L)
 
 /** The owner's campsites with their current lottery (US 02.03.01). */

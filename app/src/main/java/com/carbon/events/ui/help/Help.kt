@@ -35,7 +35,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
-/** One question and answer on Help & support. */
+/**
+ * One question and answer on Help & support.
+ *
+ * @property topic section it belongs to.
+ * @property question the question.
+ * @property answer the answer.
+ */
 data class HelpArticle(val topic: String, val question: String, val answer: String)
 
 /** Email address the Contact us button writes to. */
@@ -52,12 +58,11 @@ val HELP_ARTICLES = listOf(
     HelpArticle("Lotteries", "Can I leave a waiting list?", "Yes, any time before registration closes. Open the campsite and tap Leave waitlist."),
     HelpArticle("Lotteries", "What happens if a winner turns their spot down?", "Their spot goes to someone else on the waiting list who wasn't selected, picked at random. You'll get a notification if it's you."),
     HelpArticle("Bookings", "I won. How do I book?", "Open My Lotteries and tap Choose your dates. Pick nights inside the booking period, choose how many guests are coming, accept the campsite rules and confirm."),
-    HelpArticle("Bookings", "How do I pay?", "Events doesn't take payments. You pay the owner at check-in. Rejected or cancelled reservations cost nothing."),
+    HelpArticle("Bookings", "How do I pay?", "With CarbonPay, when you confirm your dates. Refunds go back to CarbonPay under the campsite's cancellation policy; rejected reservations are refunded in full."),
     HelpArticle("Bookings", "Can I cancel?", "Yes. Open Bookings, pick the reservation and tap Cancel reservation. Your spot goes to someone else on the waiting list."),
     HelpArticle("Bookings", "Why was my reservation rejected?", "The owner gives a reason, which is in your inbox. Message the owner from Bookings or My Lotteries if you have questions."),
     HelpArticle("Lotteries", "Can I message the owner?", "Everyone who joins sees the owner's notices under the bell. Once you're selected, you can reply and message the owner directly."),
-    HelpArticle("Account", "How do I stay signed in?", "Choose Trust this device when you sign up, or tick Remember me when you sign in. Remove a phone from Profile > Trusted devices to sign it out."),
-    HelpArticle("Account", "I forgot my password", "Password reset isn't available yet. Ask your campsite owner or an Events admin for help getting back in."),
+    HelpArticle("Account", "How do I stay signed in?", "Choose Yes, trust this device when you sign up or the first time you sign in on a phone. Remove a phone from Profile > Trusted devices to sign it out."),
     HelpArticle("Account", "How do I sign out everywhere?", "Profile > Log out of all devices signs out every phone and stops trusting them. You'll sign in with your email and password next time."),
     HelpArticle("Account", "Can I change my email?", "Your email is your sign-in, so it can't be changed in the app. You can change your name, phone and photo in Edit Profile."),
     HelpArticle("Owners", "How do I list a campsite?", "Sign up as a Campsite Owner (Create an Account > Campsite Owner). In My Campsites, tap Add, then fill in the details, a photo and the location on the map."),
@@ -114,14 +119,20 @@ private fun HelpItem(article: HelpArticle) {
     }
 }
 
-/** A policy page: a title and its sections. */
+/**
+ * A policy page: a title and its sections.
+ *
+ * @property title policy name.
+ * @property icon drawable shown beside it.
+ * @property sections headings and their text.
+ */
 data class Policy(val title: String, val icon: Int, val sections: List<Pair<String, String>>)
 
 /** Terms, privacy and campsite guidelines. */
 val POLICIES = listOf(
     Policy("Terms of Service", R.drawable.ic_policy, listOf(
         "Fair draws" to "Lottery winners are chosen uniformly at random. Each person can join a waiting list once.",
-        "Reservations" to "A reservation is between you and the campsite owner. Events doesn't take payments; you pay the owner at check-in.",
+        "Reservations" to "A reservation is between you and the campsite owner. You pay with CarbonPay when you book, and refunds go back to CarbonPay.",
         "Cancelling" to "Winners may decline or cancel. The spot is offered to someone else who entered.",
         "Accounts" to "One person, one profile. Admins may warn, block or remove profiles and listings that break these terms.",
     )),

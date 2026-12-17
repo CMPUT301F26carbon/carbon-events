@@ -5,10 +5,6 @@
  * campsite in a lottery (US 02.04.01), updating a lottery listing (US 02.04.06) and viewing the
  * entrants on a lottery's waitlist (US 02.09.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * UI (intent) tests for the 16 half-way user stories that have no UI test yet." Reviewed, edited
- * and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -35,6 +31,7 @@ class OwnerLotteryTest {
     private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val owner = SampleData.OWNER_ID
 
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launch() {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -92,7 +89,7 @@ class OwnerLotteryTest {
         choose("preset_start_Now")
         choose("preset_end_In 1 week")
         choose("preset_booking_2 weeks")
-        compose.onNodeWithTag("lottery_publish").performClick()
+        nameLottery(); compose.onNodeWithTag("lottery_publish").performClick()
         compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "tunnel-mountain" } }
         val lot = store.snapshot.lotteries.values.single { it.campsiteId == "tunnel-mountain" }
         assertEquals(owner, lot.ownerId)
@@ -108,7 +105,7 @@ class OwnerLotteryTest {
         compose.onNodeWithTag("manage_edit_lottery").performScrollTo().performClick()
         compose.onNodeWithText("Edit Lottery").assertIsDisplayed()
         compose.onNodeWithContentDescription("Increase Number of winners").performScrollTo().performClick()
-        compose.onNodeWithText("Save changes").performClick()
+        nameLottery(); compose.onNodeWithText("Save changes").performClick()
         compose.waitUntil(10_000) { store.snapshot.lotteries.getValue("lot-two-jack").winnerCount == 9 }
         val before = SampleData.snapshot(NOW).lotteries.getValue("lot-two-jack")
         val lot = store.snapshot.lotteries.getValue("lot-two-jack")

@@ -7,10 +7,6 @@
  * someone else, an emoji that isn't on offer, editing a message, and reacting in someone else's
  * chat are refused.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 21, 2026). Prompt: "Write
- * tests for emoji reactions in the chat on the Firebase emulators." Reviewed, edited and run by
- * Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

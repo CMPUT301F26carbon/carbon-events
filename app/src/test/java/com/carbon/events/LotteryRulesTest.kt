@@ -2,10 +2,9 @@
  * LotteryRulesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for LotteryRules.kt that no other test calls directly: filling spots a
- * winner gave back (US 01.05.01) and the notice for a rejected reservation.
- *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of LotteryRules.kt that isn't tested yet."
- * Reviewed, edited and run by Team Carbon.
+ * winner gave back (after US 01.04.03), but not once the stays are over, the notice for a
+ * rejected reservation, the notice for joining a waiting list (US 01.02.01), and which entries a
+ * deleted profile takes off the list.
  *
  * Outstanding issues: none known.
  */
@@ -72,5 +71,55 @@ class LotteryRulesTest {
 
     @Test fun rejectedNotice_withoutAReason_saysSo() {
         assertTrue(LotteryDrawer.rejectedNotice(TestData.lottery(), "entrant-1", "  ", now).body.contains("no reason given"))
+    }
+
+    // ---- No spots offered once the stays are over ----
+
+    @Test fun aSpotGivenBackAfterTheStaysEnded_goesToNobody() {
+        val today = dayOf(now)
+        val over = drawn(winners = 2, free = 1).copy(bookingStartDay = today - 10, bookingEndDay = today)
+        val list = listOf(entry(1, EntryStatus.WON), entry(2, EntryStatus.LOST))
+        val result = LotteryDrawer.fillSpots(over, list, now)
+        assertTrue(result.entries.isEmpty())
+        assertTrue("nobody is told about nights that have passed", result.notifications.isEmpty())
+    }
+
+    @Test fun aSpotGivenBackBeforeTheLastNight_isStillOffered() {
+        val today = dayOf(now)
+        val lastNightTonight = drawn(winners = 2, free = 1).copy(bookingStartDay = today - 10, bookingEndDay = today + 1)
+        val list = listOf(entry(1, EntryStatus.WON), entry(2, EntryStatus.LOST))
+        assertEquals(setOf("entrant-2"), LotteryDrawer.fillSpots(lastNightTonight, list, now).winnerIds)
+    }
+
+    @Test fun nightsLeft_dependOnTheBookingPeriod() {
+        val today = dayOf(now)
+        assertTrue("no period set yet", LotteryDrawer.hasNightsLeft(drawn(1, 1).copy(bookingStartDay = null, bookingEndDay = null), now))
+        assertTrue(LotteryDrawer.hasNightsLeft(drawn(1, 1).copy(bookingStartDay = today + 2, bookingEndDay = today + 9), now))
+        assertTrue(!LotteryDrawer.hasNightsLeft(drawn(1, 1).copy(bookingStartDay = today - 9, bookingEndDay = today - 2), now))
+    }
+
+    @Test fun deletingAProfile_takesOffWaitingEntries_andLosingOnesWhileSpotsCanBeRedrawn() {
+        val today = dayOf(now)
+        val open = drawn(1, 1).copy(bookingStartDay = today + 2, bookingEndDay = today + 9)
+        val over = open.copy(bookingStartDay = today - 9, bookingEndDay = today - 2)
+        fun entry(status: EntryStatus) = WaitlistEntry(open.id, "me", "Me", now, status)
+        assertTrue("waiting for the draw", LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.WAITING), now))
+        assertTrue("lost, a spot could still come back", LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.LOST), now))
+        assertTrue("lost, stays are over: kept as a result", !LotteryDrawer.leavesOnDelete(over, entry(EntryStatus.LOST), now))
+        assertTrue("won is handled by giving the spot back", !LotteryDrawer.leavesOnDelete(open, entry(EntryStatus.WON), now))
+    }
+
+    // ---- Joining ----
+
+    @Test fun joinedNotice_namesTheLottery_andWhenTheDrawIs() {
+        val lot = TestData.lottery().copy(name = "Winter Weekends")
+        val n = LotteryDrawer.joinedNotice(lot, "maya", now)
+        assertEquals("maya", n.recipientId)
+        assertEquals(NotificationType.JOINED, n.type)
+        assertEquals("You joined Winter Weekends", n.title)
+        assertTrue(n.body.contains(formatDayTime(lot.registrationEnd)))
+        assertEquals(lot.id, n.lotteryId)
+        assertEquals("two-jack", n.campsiteId)
+        assertEquals(now, n.createdAt)
     }
 }

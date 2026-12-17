@@ -5,9 +5,6 @@
  * the lottery's owner draw it, both in the background pass and while the app is open. An
  * admin's phone draws only the lotteries of campsites the admin owns.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 18, 2026). Prompt: "Write
- * tests that the automatic draw only runs on the owner's phones." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

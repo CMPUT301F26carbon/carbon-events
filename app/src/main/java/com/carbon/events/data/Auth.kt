@@ -12,6 +12,7 @@ import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import kotlinx.coroutines.channels.awaitClose
@@ -28,19 +29,51 @@ import kotlinx.coroutines.tasks.await
  */
 data class AuthAccount(val uid: String, val email: String, val emailVerified: Boolean)
 
-/** Why signing up or in failed. */
+/**
+ * Phone-number logins. Firebase signs in with an email and password, so an account made with a
+ * phone number signs in with an address built from the number's digits; the person never sees
+ * it, and it is reported as no sign-in email ([AuthAccount.email] is blank).
+ */
+object PhoneLogin {
+    /** Domain of the addresses phone-number logins use. */
+    const val DOMAIN = "phone.carbon-events.app"
+
+    /** Digits of [phone], with a leading 1 added to 10-digit North American numbers. */
+    fun digits(phone: String): String = phone.filter(Char::isDigit).let { if (it.length == 10) "1$it" else it }
+
+    /** The sign-in address for [phone]. */
+    fun emailFor(phone: String): String = "${digits(phone)}@$DOMAIN"
+
+    /** Whether [email] is a phone-number login's address. */
+    fun isPhoneLogin(email: String?): Boolean = email?.trim()?.lowercase()?.endsWith("@$DOMAIN") == true
+
+    /** The email to show for a login: blank for phone-number logins. */
+    fun visible(email: String?): String = email.orEmpty().takeUnless(::isPhoneLogin).orEmpty()
+}
+
+/**
+ * Why signing up or in failed.
+ *
+ * @property message what the person is told.
+ */
 enum class AuthError(val message: String) {
-    WRONG_PASSWORD("Incorrect email or password."),
+    WRONG_PASSWORD("Incorrect email, phone number or password."),
     EMAIL_TAKEN("An account already uses this email. Sign in instead."),
+    PHONE_TAKEN("An account already uses this phone number. Sign in instead."),
     WEAK_PASSWORD("Use 8 or more characters with at least one number."),
     BAD_EMAIL("Enter a valid email address."),
     NETWORK("Couldn't reach the server. Check your connection and try again."),
     PROVIDER_OFF("That sign-in option is turned off for this app. In Firebase → Authentication → Sign-in method, enable Email/Password and Anonymous."),
     TOO_MANY("Too many attempts. Wait a few minutes and try again."),
+    SIGN_IN_AGAIN("Enter your password to change your email."),
     OTHER("Firebase sign-in failed. Check the app's Firebase setup and try again."),
 }
 
-/** Thrown by [AuthRepository] when signing up or in fails. */
+/**
+ * Thrown by [AuthRepository] when signing up or in fails.
+ *
+ * @property error which sign-in problem happened.
+ */
 class AuthException(val error: AuthError) : Exception(error.message)
 
 /**
@@ -64,10 +97,14 @@ interface AuthRepository {
     suspend fun signInWithDevice(): AuthAccount
 
     /**
-     * Starts changing the sign-in email (US 01.07.03): emails a confirmation link to [newEmail];
-     * the change applies once it's opened. Does nothing for phone-only accounts.
+     * Changes the sign-in email to [newEmail] straight away (US 01.07.03). Only if the Firebase
+     * project refuses that (its email enumeration protection is on) is a confirmation link emailed
+     * instead, and the change applies once it's opened. Does nothing for phone-only accounts.
+     *
+     * @return true if the change waits for a link, false if it's done or there's no sign-in email.
+     * @throws AuthException
      */
-    suspend fun changeEmail(newEmail: String)
+    suspend fun changeEmail(newEmail: String): Boolean
 
     /** Emails a link that verifies the address. */
     suspend fun sendEmailVerification()
@@ -112,7 +149,7 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
     /** Makes the current email login count as signed in long ago, as Firebase sees it after a while (tests). */
     fun requireFreshSignIn() { signedInLongAgo = true }
 
-    override fun needsPasswordToDelete(): Boolean = signedInLongAgo && current.value?.email?.isNotBlank() == true
+    override fun needsPasswordToDelete(): Boolean = signedInLongAgo && accounts.values.any { it.uid == current.value?.uid }
 
     override suspend fun confirmPassword(password: String) {
         val now = current.value ?: return
@@ -129,7 +166,39 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
     override suspend fun signInWithDevice(): AuthAccount =
         AuthAccount("uid-device-${++deviceLogins}", "", false).also { current.value = it }
 
-    override suspend fun changeEmail(newEmail: String) = Unit
+    /** Sign-in emails waiting for their link to be opened, by account. */
+    private val pendingEmails = mutableMapOf<String, String>()
+
+    /** Acts like a Firebase project with email enumeration protection on: a new email needs its link opened (tests). */
+    var emailChangeNeedsLink = false
+
+    override suspend fun changeEmail(newEmail: String): Boolean {
+        val now = current.value ?: return false
+        val account = accounts.values.firstOrNull { it.uid == now.uid } ?: return false
+        val key = newEmail.trim().lowercase()
+        if (key == account.email || PhoneLogin.isPhoneLogin(account.email)) return false
+        if (key in accounts) throw AuthException(AuthError.EMAIL_TAKEN)
+        if (!emailChangeNeedsLink) {
+            moveLogin(now, account, key, verified = false)
+            return false
+        }
+        pendingEmails[account.uid] = key
+        return true
+    }
+
+    /** Opens the link a pending email change sent, as Firebase does: the login moves to the new address (tests). */
+    fun openEmailChangeLink() {
+        val now = current.value ?: return
+        val newEmail = pendingEmails.remove(now.uid) ?: return
+        val account = accounts.values.firstOrNull { it.uid == now.uid } ?: return
+        moveLogin(now, account, newEmail, verified = true)
+    }
+
+    private fun moveLogin(now: AuthAccount, account: Account, newEmail: String, verified: Boolean) {
+        accounts.remove(account.email)
+        accounts[newEmail] = account.copy(email = newEmail, verified = verified)
+        current.value = now.copy(email = newEmail, emailVerified = verified)
+    }
 
     override suspend fun signUp(email: String, password: String): AuthAccount {
         val key = email.trim().lowercase()
@@ -138,13 +207,13 @@ class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
         val account = Account("uid-${accounts.size + 1}", key, password)
         accounts[key] = account
         signedInLongAgo = false
-        return AuthAccount(account.uid, key, false).also { current.value = it }
+        return AuthAccount(account.uid, PhoneLogin.visible(key), false).also { current.value = it }
     }
 
     override suspend fun signIn(email: String, password: String): AuthAccount {
         val account = accounts[email.trim().lowercase()]?.takeIf { it.password == password } ?: throw AuthException(AuthError.WRONG_PASSWORD)
         signedInLongAgo = false
-        return AuthAccount(account.uid, account.email, account.verified).also { current.value = it }
+        return AuthAccount(account.uid, PhoneLogin.visible(account.email), account.verified).also { current.value = it }
     }
 
     override suspend fun sendEmailVerification() {}
@@ -179,7 +248,7 @@ private const val FRESH_SIGN_IN_MS = 4 * 60_000L
  * @param auth the FirebaseAuth instance.
  */
 class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
-    private fun com.google.firebase.auth.FirebaseUser.toAccount() = AuthAccount(uid, email.orEmpty(), isEmailVerified)
+    private fun com.google.firebase.auth.FirebaseUser.toAccount() = AuthAccount(uid, PhoneLogin.visible(email), isEmailVerified)
 
     override fun observeAccount(): Flow<AuthAccount?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.toAccount()) }
@@ -189,6 +258,8 @@ class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
 
     private suspend fun <T> mapped(block: suspend () -> T): T = try {
         block()
+    } catch (e: FirebaseAuthRecentLoginRequiredException) {
+        throw AuthException(AuthError.SIGN_IN_AGAIN)
     } catch (e: FirebaseAuthWeakPasswordException) {
         throw AuthException(AuthError.WEAK_PASSWORD)
     } catch (e: FirebaseAuthUserCollisionException) {
@@ -216,10 +287,21 @@ class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
         auth.signInAnonymously().await().user!!.toAccount()
     }
 
-    override suspend fun changeEmail(newEmail: String) {
-        val user = auth.currentUser ?: return
-        if (user.isAnonymous || user.email.equals(newEmail.trim(), ignoreCase = true)) return
-        mapped { user.verifyBeforeUpdateEmail(newEmail.trim()).await() }
+    override suspend fun changeEmail(newEmail: String): Boolean {
+        val user = auth.currentUser ?: return false
+        if (user.isAnonymous || user.email.isNullOrBlank() || PhoneLogin.isPhoneLogin(user.email) || user.email.equals(newEmail.trim(), ignoreCase = true)) return false
+        val email = newEmail.trim()
+        return mapped {
+            try {
+                @Suppress("DEPRECATION")
+                user.updateEmail(email).await()
+                false
+            } catch (e: com.google.firebase.auth.FirebaseAuthException) {
+                if (e.errorCode != "ERROR_OPERATION_NOT_ALLOWED") throw e
+                user.verifyBeforeUpdateEmail(email).await()
+                true
+            }
+        }
     }
 
     override suspend fun signIn(email: String, password: String): AuthAccount =

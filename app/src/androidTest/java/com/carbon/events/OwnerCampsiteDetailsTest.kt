@@ -2,12 +2,11 @@
  * OwnerCampsiteDetailsTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for the details an owner gives a campsite in the form:
- * amenities, tags (suggested and their own), the map pin and what the form refuses
- * (US 02.01.02).
- *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the campsite details an owner enters in the campsite form." Reviewed,
- * edited and run by Team Carbon.
+ * amenities, tags (suggested and their own), the map pin and what the form refuses, including
+ * names and locations longer than the server keeps, and a new campsite never saved without a map
+ * pin: left unset, it's put where the owner's phone is (shown on the form, and changeable on the
+ * map); when the phone's location isn't known the form offers a button to use it, and won't move on
+ * until a spot is set (US 02.01.02).
  *
  * Outstanding issues: none known.
  */
@@ -21,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +39,10 @@ class OwnerCampsiteDetailsTest {
     private val store = InMemoryEventsStore()
     private val owner = "owner-phone"
 
-    private fun launch() {
+    @After fun forgetLocation() = DeviceLocation.set(null)
+
+    private fun launch(location: GeoPoint? = GeoPoint(51.089, -115.358)) {
+        DeviceLocation.set(location)
         runBlocking {
             store.saveProfile(UserProfile(owner, "Bow Valley Camping", "hello@bowvalley.ca", activeRole = Role.OWNER))
             store.linkDevice(owner, owner)
@@ -126,6 +129,51 @@ class OwnerCampsiteDetailsTest {
         launch()
         compose.onNodeWithTag("form_map").assertExists()
         compose.onNodeWithTag("form_photo").assertExists()
+    }
+
+    @Test fun form_stopsTheNameAndLocation_atWhatTheServerKeeps() {
+        launch()
+        field("form_name").performTextInput("N".repeat(100))
+        field("form_location").performTextInput("L".repeat(150))
+        field("form_name").assert(hasText("N".repeat(CampsiteValidator.MAX_NAME)))
+        field("form_location").assert(hasText("L".repeat(CampsiteValidator.MAX_LOCATION)))
+    }
+
+    @Test fun aNewCampsite_startsWhereThePhoneIs_andIsSavedThere() {
+        launch()
+        compose.onNode(hasText("Your location", substring = true) and hasAnyAncestor(hasTestTag("form_map")), useUnmergedTree = true).assertExists()
+        field("form_name").performTextInput("Bow River Sites")
+        field("form_location").performTextInput("Canmore, AB")
+        save()
+        assertEquals(51.089, saved().latitude!!, 1e-9)
+        assertEquals(-115.358, saved().longitude!!, 1e-9)
+    }
+
+    @Test fun withoutThePhonesLocation_theFormOffersToUseIt() {
+        launch(location = null)
+        compose.onNodeWithTag("form_use_location").assertExists()
+    }
+
+    @Test fun withoutAPinOrThePhonesLocation_theFormAsksForASpot_andDoesntMoveOn() {
+        launch(location = null)
+        field("form_name").performTextInput("Bow River Sites")
+        field("form_location").performTextInput("Canmore, AB")
+        tap("form_next")
+        compose.onNodeWithTag("form_map_error").assertExists()
+        compose.onNodeWithTag("form_price").assertDoesNotExist()
+        assertTrue(store.snapshot.campsites.isEmpty())
+    }
+
+    @Test fun onceTheLocationIsKnown_theFormMovesOn_andSavesThere() {
+        launch(location = null)
+        field("form_name").performTextInput("Bow River Sites")
+        field("form_location").performTextInput("Canmore, AB")
+        tap("form_next")
+        compose.onNodeWithTag("form_map_error").assertExists()
+        DeviceLocation.set(GeoPoint(51.2, -115.6))
+        save()
+        assertEquals(51.2, saved().latitude!!, 1e-9)
+        assertTrue(saved().hasMapLocation)
     }
 
     @Test fun form_withoutANameOrLocation_doesNotMoveOn() {

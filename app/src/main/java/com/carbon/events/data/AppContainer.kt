@@ -29,6 +29,9 @@ import kotlinx.coroutines.SupervisorJob
  * @property clock time source.
  * @property usingServer true when repositories use Firestore; this is not a network-health check.
  * @property social ratings, follows, chats, announcements, reports and moderation.
+ * @property deviceName name of this phone, shown in the trusted-devices list.
+ * @property userId profile ID of the signed-in user (the device ID until an account is linked).
+ * @property auth sign-in service: Firebase Authentication, or an in-memory stand-in.
  */
 open class AppContainer(
     val deviceId: String,
@@ -55,6 +58,7 @@ open class AppContainer(
     /** Runs automatic lottery draws while the app is open. */
     val drawScheduler: DrawScheduler by lazy { sharedScheduler ?: DrawScheduler(lotteries, clock) }
 
+    /** The container the whole app shares. */
     companion object {
         /** The app's container, set up by MainActivity.setupDataLayer(). */
         lateinit var instance: AppContainer

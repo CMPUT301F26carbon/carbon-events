@@ -17,7 +17,8 @@ rules_version = '2';
 //   - Everyone signs in with Firebase Authentication. accounts/{authUid} says which profile
 //     the login is, so every rule knows the caller's user ID and whether they're an admin.
 //   - Admins (isAdmin, set only in the Firebase console) can read and change everything.
-//   - Owners manage only their own campsites, lotteries, waiting lists and guests.
+//   - Owners manage only their own campsites, lotteries, waiting lists and guests, and notify
+//     only the people on their waiting lists and their followers.
 //   - Entrants manage only their own profile, phones, waiting-list entries, bookings,
 //     ratings, follows, chats and reports. Entrants can't delete campsites or lotteries,
 //     and can't make themselves winners (only the owner's phone draws, US 02.05.01).
@@ -76,7 +77,10 @@ service cloud.firestore {
         return readableId(data().userId) && str(data().model, 80) && data().addedAt is timestamp
           && data().get('blocked', false) == false && actsAs(data().userId);
       }
-      allow read: if signedIn();
+      // A phone looks up its own record by its Android ID when the app opens. Listing phones is only
+      // for your own (Trusted devices) or an admin's, so nobody can browse everyone's phone IDs and models.
+      allow get: if signedIn();
+      allow list: if isMe(resource.data.userId) || isAdmin();
       // "Trust this device" / "Remember me": only for yourself, and never on a phone of someone an
       // admin removed (US 03.02.01, US 03.07.01).
       allow create: if validDevice();
@@ -117,13 +121,42 @@ service cloud.firestore {
 
       match /notifications/{notificationId} {
         allow read: if isMe(userId) || isAdmin();
-        // Sent by the campsite's owner (draws, announcements, new lotteries, rejections) or an admin
-        // (warnings). A guest's own phone files the confirmation of their cancellation (US 01.07.02).
-        allow create: if data().type in ['won', 'lost', 'spot', 'rejected', 'message', 'opened', 'warning', 'cancelled']
+        // Draw results, rejections and a campsite's removal go only to people on that lottery's waiting list, and a new
+        // lottery only to the campsite's followers, from the campsite's owner. Admins send warnings.
+        // A guest's own phone files the confirmation of their cancellation (US 01.07.02), and an
+        // entrant's the notice that they joined a waiting list they're on (US 01.02.01).
+        function toEntrant() {
+          return data().type in ['won', 'lost', 'spot', 'rejected', 'removed'] && data().lotteryId is string && data().lotteryId.size() > 0
+            && exists(entrantDoc(data().campsiteId, data().lotteryId, userId));
+        }
+        function toFollower() {
+          return data().type == 'opened' && exists(/databases/$(database)/documents/campsites/$(data().campsiteId)/followers/$(userId));
+        }
+        // Lotteries shared with other owners (US 02.04.08): one owner tells the other about an
+        // invitation between the two of them, written together with that invitation.
+        function inviteDoc() { return /databases/$(database)/documents/lotteryInvites/$(data().inviteId); }
+        function aboutInvite() {
+          return data().type == 'message' && data().get('inviteId', '') is string && data().get('inviteId', '').size() > 0
+            && existsAfter(inviteDoc()) && hasAccount() && notBlocked(me())
+            && ((getAfter(inviteDoc()).data.fromOwnerId == me() && getAfter(inviteDoc()).data.toOwnerId == userId)
+                || (getAfter(inviteDoc()).data.toOwnerId == me() && getAfter(inviteDoc()).data.fromOwnerId == userId));
+        }
+        // A winner who books tells the lottery's winners and its owner how many slots are left.
+        function slotsUpdate() {
+          return data().type == 'slots' && data().lotteryId is string && data().lotteryId.size() > 0
+            && exists(entrantDoc(data().campsiteId, data().lotteryId, me()))
+            && get(entrantDoc(data().campsiteId, data().lotteryId, me())).data.status == 'won'
+            && (exists(entrantDoc(data().campsiteId, data().lotteryId, userId)) || userId == ownerOf(data().campsiteId));
+        }
+        allow create: if data().type in ['won', 'lost', 'spot', 'rejected', 'message', 'opened', 'warning', 'cancelled', 'removed', 'slots', 'joined']
           && str(data().title, 140) && str(data().body, 600) && data().read == false
           && (isAdmin()
-              || (data().type != 'warning' && data().type != 'cancelled' && ownsCampsite(data().campsiteId))
-              || (data().type == 'cancelled' && isMe(userId) && notBlocked(userId)));
+              || (ownsCampsite(data().campsiteId) && (toEntrant() || toFollower()))
+              || aboutInvite()
+              || (data().type == 'cancelled' && isMe(userId) && notBlocked(userId))
+              || (data().type == 'joined' && isMe(userId) && notBlocked(userId) && data().lotteryId is string && data().lotteryId.size() > 0
+                  && exists(entrantDoc(data().campsiteId, data().lotteryId, userId)))
+              || (slotsUpdate() && notBlocked(me())));
         allow update: if isMe(userId) && changed().hasOnly(['read']);
         allow delete: if isMe(userId) || isAdmin();
       }
@@ -139,9 +172,20 @@ service cloud.firestore {
           && (data().get('photo', null) == null || data().photo.size() < 900000)
           && str(data().get('rules', ''), 1000);
       }
+      // A guest's rating moves the average only by their own stars (no made-up averages): the count
+      // goes up by one for a new rating and stays for a changed one, and the new average times the
+      // count must equal the old total with their stars added (or swapped), give or take the rounding
+      // to 0.1 on both sides.
       function ratingOnly() {
+        let had = exists(ratingDoc(campsiteId, me()));
+        let oldStars = had ? get(ratingDoc(campsiteId, me())).data.stars : 0;
+        let n = resource.data.get('ratingCount', 0);
+        let newN = had ? n : n + 1;
+        let total = resource.data.get('rating', 0) * n - oldStars + getAfter(ratingDoc(campsiteId, me())).data.stars;
         return changed().hasOnly(['rating', 'ratingCount']) && hasAccount() && notBlocked(me())
-          && existsAfter(ratingDoc(campsiteId, me()));
+          && existsAfter(ratingDoc(campsiteId, me()))
+          && data().ratingCount == newN && data().rating >= 0 && data().rating <= 5
+          && math.abs(data().rating * newN - total) <= 0.05 * (n + newN) + 0.001;
       }
       allow read: if true;
       allow create: if readableId(campsiteId) && validCampsite() && actsAs(data().ownerId)
@@ -158,12 +202,17 @@ service cloud.firestore {
 
       match /ratings/{userId} {
         allow read: if true;
-        // Only guests who won and booked nights through this campsite's lottery.
+        // Only guests who won and booked nights through one of this campsite's lotteries.
         allow create, update: if actsAs(userId) && data().stars is int && data().stars >= 1 && data().stars <= 5
           && str(data().comment, 280) && str(data().lotteryId, 40)
           && get(entrantDoc(campsiteId, data().lotteryId, userId)).data.status == 'won'
           && get(entrantDoc(campsiteId, data().lotteryId, userId)).data.get('checkIn', null) != null;
-        allow delete: if isAdmin() || isMe(ownerOf(campsiteId));
+        // An admin removes a review that breaks the app policy (US 03.10.01): only its text goes,
+        // the stars stay.
+        allow update: if isAdmin() && changed().hasOnly(['comment']) && data().comment == '';
+        // Only admins remove a rating (US 03.09.01); owners can't delete ratings of their own campsites,
+        // except all of them together with the campsite itself, when they delete it.
+        allow delete: if isAdmin() || (isMe(ownerOf(campsiteId)) && !existsAfter(campsiteDoc(campsiteId)));
       }
 
       match /followers/{userId} {
@@ -177,7 +226,11 @@ service cloud.firestore {
           return data().closesAt is timestamp && data().opensAt is timestamp && data().closesAt > data().opensAt
             && data().winnerCount is int && data().winnerCount >= 0
             && isDay(data().get('stayFrom', null)) && isDay(data().get('stayUntil', null))
-            && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1));
+            && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1))
+            && data().get('name', '') is string && data().get('name', '').size() <= 60
+            && data().get('hostId', '') is string && data().get('hostId', '').size() <= 128
+            && data().get('spots', 1) is int && data().get('spots', 1) >= 1 && data().get('spots', 1) <= 50
+            && (data().get('closedAt', null) == null || data().closedAt is timestamp);
         }
         function entry() { return entrantDoc(campsiteId, lotteryId, me()); }
         // An entrant joining or leaving moves the count by one, together with their own entry.
@@ -197,11 +250,20 @@ service cloud.firestore {
           && data().campsiteId == campsiteId && data().status == 'open' && data().entrantCount == 0
           && data().get('spotsFree', 0) == 0 && data().ownerId == ownerOf(campsiteId)
           && (ownsCampsite(campsiteId) || isAdmin());
+        // The draw goes by the server's clock, not the phone's: only once registration has closed,
+        // and a drawn lottery stays drawn. A new closing time can't be in the past; Close lottery
+        // sets it to the server's time now.
+        function ownerChange() {
+          return ownsCampsite(campsiteId)
+            && !(resource.data.status == 'drawn' && data().status != 'drawn')
+            && (resource.data.status == data().status || (data().closesAt == resource.data.closesAt && request.time >= resource.data.closesAt))
+            && (data().closesAt == resource.data.closesAt || data().closesAt >= request.time);
+        }
         // Owner edits (US 02.04.06) and draws, or an entrant's join / leave / give back. Admins
         // can change a lottery but never draw it: the draw is the owner's (US 02.05.01).
         allow update: if validLottery() && data().campsiteId == resource.data.campsiteId && data().ownerId == resource.data.ownerId
           && data().status in ['open', 'drawn']
-          && (ownsCampsite(campsiteId) || joinOrLeave() || giveBack()
+          && (ownerChange() || joinOrLeave() || giveBack()
               || (isAdmin() && data().status == resource.data.status && data().get('drawnAt', null) == resource.data.get('drawnAt', null)));
         allow delete: if isMe(ownerOf(campsiteId)) || isAdmin();
 
@@ -211,14 +273,33 @@ service cloud.firestore {
           // this lottery's winners (who need everyone's booked nights to pick theirs) can read them.
           allow read: if isMe(userId) || isMe(ownerOf(campsiteId)) || isAdmin()
             || (hasAccount() && get(entrantDoc(campsiteId, lotteryId, me())).data.status == 'won');
-          // You join as yourself, only while registration is open and the list isn't full.
+          // You join as yourself, only while registration is open, before the draw, and the list isn't full.
           allow create: if actsAs(userId) && data().userId == userId && str(data().userName, 80)
-            && data().status == 'waiting' && data().joinedAt is timestamp
+            && data().status == 'waiting' && data().joinedAt is timestamp && lottery().status == 'open'
             && request.time >= lottery().opensAt && request.time < lottery().closesAt
             && (lottery().get('waitlistCap', null) == null || lottery().entrantCount < lottery().waitlistCap);
+          function lotBefore() { return get(lotteryDoc(campsiteId, lotteryId)).data; }
+          function lotAfter() { return getAfter(lotteryDoc(campsiteId, lotteryId)).data; }
+          // What the owner's phone may do to an entry: only the steps the app takes, each tied to the
+          // lottery change made in the same write, so an owner can't simply mark someone a winner.
+          function ownerStep() {
+            return ownsCampsite(campsiteId) && (
+              // The draw: someone waiting is won or not selected, in the write that marks the lottery drawn.
+              (resource.data.status == 'waiting' && data().status in ['won', 'lost']
+                && lotBefore().status == 'open' && lotAfter().status == 'drawn' && changed().hasOnly(['status', 'wonAt']))
+              // A spot given back goes to someone not selected, in the write that uses the free spots up.
+              || (resource.data.status == 'lost' && data().status == 'won' && lotBefore().status == 'drawn'
+                && lotBefore().get('spotsFree', 0) > 0 && lotAfter().get('spotsFree', 0) < lotBefore().get('spotsFree', 0)
+                && changed().hasOnly(['status', 'wonAt']))
+              // Rejecting a reservation, or a winner who didn't book in time: the spot is given back.
+              || (resource.data.status == 'won' && data().status in ['rejected', 'declined']
+                && lotAfter().get('spotsFree', 0) > lotBefore().get('spotsFree', 0)
+                && changed().hasOnly(['status', 'note', 'endedAt']))
+            );
+          }
           allow update: if data().userId == resource.data.userId && isDay(data().get('checkIn', null)) && isDay(data().get('checkOut', null)) && (
             // The owner's phone draws, offers spots and rejects reservations.
-            (ownsCampsite(campsiteId) && data().status in ['waiting', 'won', 'lost', 'declined', 'cancelled', 'rejected'])
+            ownerStep()
             // An admin removing someone hands back the spot they won, but never picks winners.
             || (isAdmin() && resource.data.status == 'won' && data().status in ['declined', 'cancelled']
                 && changed().hasOnly(['status', 'endedAt']))
@@ -226,12 +307,16 @@ service cloud.firestore {
             || (isMe(userId) && notBlocked(userId) && resource.data.status == 'won' && data().status == 'won'
                 && resource.data.get('checkIn', null) == null && data().checkIn != null
                 && changed().hasOnly(['checkIn', 'checkOut', 'bookedAt', 'guests', 'agreedToRules']))
+            // ...or puts their new name on it (B12), and only their real name.
+            || (isMe(userId) && changed().hasOnly(['userName']) && data().userName == get(userDoc(userId)).data.name)
             // ...or gives their spot back.
             || (isMe(userId) && resource.data.status == 'won' && data().status in ['declined', 'cancelled']
                 && changed().hasOnly(['status', 'endedAt']))
           );
-          // Leave while registration is open; owners and admins can remove anyone.
-          allow delete: if (isMe(userId) && request.time < lottery().closesAt) || isMe(ownerOf(campsiteId)) || isAdmin();
+          // Leave while registration is open, or later when deleting your profile (a waiting or
+          // lost entry, so no draw picks you); owners and admins can remove anyone.
+          allow delete: if (isMe(userId) && (request.time < lottery().closesAt || resource.data.status in ['waiting', 'lost']))
+            || isMe(ownerOf(campsiteId)) || isAdmin();
         }
 
         match /announcements/{announcementId} {
@@ -255,11 +340,16 @@ service cloud.firestore {
         && str(data().lastText, 600) && data().lotteryId is string && data().lotteryId.size() > 0
         && exists(entrantDoc(data().campsiteId, data().lotteryId, data().entrantId))
         && (actsAs(data().ownerId) || (actsAs(data().entrantId) && won(data(), data().entrantId)));
-      // The owner and a selected entrant can post; anyone else in it may only mark it read.
+      // The owner and a selected entrant can post; anyone else in it may only mark it read. A guest's
+      // post is checked against the lottery it names, which must be one they won at this campsite,
+      // so a returning guest isn't held to whichever lottery the conversation was last about.
       allow update: if data().entrantId == resource.data.entrantId && data().ownerId == resource.data.ownerId
         && data().campsiteId == resource.data.campsiteId && participant(resource.data) && notBlocked(me()) && str(data().lastText, 600)
-        && (isMe(resource.data.ownerId) || won(resource.data, me())
-            || data().diff(resource.data).affectedKeys().hasOnly(['unreadForEntrant']));
+        && (isMe(resource.data.ownerId) || won(data(), me())
+            || data().diff(resource.data).affectedKeys().hasOnly(['unreadForEntrant'])
+            // A guest puts their new name on the conversation (B12), and only their real name.
+            || (isMe(resource.data.entrantId) && data().diff(resource.data).affectedKeys().hasOnly(['entrantName'])
+                && data().entrantName == get(userDoc(me())).data.name));
       allow delete: if isAdmin();
 
       match /messages/{messageId} {
@@ -282,6 +372,29 @@ service cloud.firestore {
           && (!(me() in reactions(data())) || reactions(data())[me()] in ['👍', '❤️', '😂', '😮', '⛺', '🔥']);
         allow delete: if isAdmin();
       }
+    }
+
+    // ---- Lotteries shared with other owners (US 02.04.08) ----
+
+    match /lotteryInvites/{inviteId} {
+      // Only the two owners (and admins) see an invitation.
+      allow read: if isMe(resource.data.fromOwnerId) || isMe(resource.data.toOwnerId) || isAdmin();
+      // An owner invites another owner's campsite, alongside a campsite of their own, with the
+      // lottery's settings; it starts out pending.
+      allow create: if actsAs(data().fromOwnerId) && data().status == 'pending' && data().lotteryId == ''
+        && str(data().groupId, 64) && data().groupId.size() > 0
+        && exists(campsiteDoc(data().campsiteId)) && data().toOwnerId == ownerOf(data().campsiteId)
+        && data().toOwnerId != data().fromOwnerId && isMe(ownerOf(data().fromCampsiteId))
+        && data().closesAt is timestamp && data().opensAt is timestamp && data().closesAt > data().opensAt
+        && data().winnerCount is int && data().winnerCount >= 1
+        && (data().get('waitlistCap', null) == null || (data().waitlistCap is int && data().waitlistCap >= 1));
+      // Only the invited owner answers, once (or first puts it aside to answer later): accepting
+      // records the lottery it added. Nothing can be answered once the waitlist has closed.
+      allow update: if isMe(resource.data.toOwnerId) && notBlocked(me()) && resource.data.status in ['pending', 'later']
+        && request.time < resource.data.closesAt
+        && data().status in ['accepted', 'declined', 'later'] && changed().hasOnly(['status', 'lotteryId', 'answeredAt'])
+        && (data().status in ['declined', 'later'] || existsAfter(lotteryDoc(resource.data.campsiteId, data().lotteryId.split('/')[1])));
+      allow delete: if isAdmin();
     }
 
     // ---- Reports to admins ----

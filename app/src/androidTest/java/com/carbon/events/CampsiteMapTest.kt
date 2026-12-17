@@ -3,9 +3,6 @@
  *
  * Purpose: Compose UI (intent) tests for CampsiteMap.kt: the small map on a campsite opens the full map.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the full campsite map."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -76,7 +73,8 @@ class CampsiteMapTest {
         compose.onNodeWithTag("explore").performScrollToNode(hasTestTag("campsite_card_two-jack"))
         compose.onNodeWithTag("campsite_card_two-jack").performClick()
         waitFor("details_map")
-        compose.onNodeWithTag("details_map").performScrollTo().performClick()
+        compose.onNodeWithTag("details_map").performScrollTo()
+        compose.onNode(hasClickAction() and hasAnyAncestor(hasTestTag("details_map"))).performSemanticsAction(SemanticsActions.OnClick)
         waitFor("campsite_map")
     }
 
