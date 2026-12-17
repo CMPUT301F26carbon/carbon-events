@@ -2,11 +2,8 @@
  * RateStayTest.kt (Suvir)
  *
  * Purpose: Compose UI tests for RateStay.kt: tapping stars sets the rating, and a rating can only be
- * sent once a star is picked (US 01.06.01); a written review goes with it (US 01.13.02); stars that
+ * sent once a star is picked (US 01.13.01); a written review goes with it (US 01.13.02); stars that
  * only show a rating can't be tapped and read as "n of 5 stars"; each star is big enough to tap.
- *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for rating a stay."
- * Reviewed, edited and run by Team Carbon.
  *
  * Outstanding issues: none known.
  */
@@ -37,16 +34,19 @@ class RateStayTest {
         assertEquals(4, stars)
     }
 
-    @Test fun ratingCard_canOnlyBeSent_afterPickingAStar() {
+    @Test fun ratingCard_canOnlyBeSent_withStarsAndAReview() {
         var stars by mutableIntStateOf(0)
+        var text by mutableStateOf("")
         var sent = 0
         var later = 0
-        compose.setContent { EventsTheme { RateCard("Two Jack Lakeside", "Oct 11 – 14", stars, { stars = it }, { sent++ }, { later++ }) } }
+        compose.setContent { EventsTheme { RateCard("Two Jack Lakeside", "Oct 11 – 14", stars, { stars = it }, { sent++ }, { later++ }, text, { text = it }) } }
         compose.onNodeWithText("Rate Two Jack Lakeside").assertExists()
         compose.onNodeWithText("Tap a star to rate").assertExists()
         compose.onNodeWithTag("rate_submit").assertIsNotEnabled()
         compose.onNodeWithTag("star_5").performClick()
         compose.onNodeWithText("5 of 5 stars · tap a star to change").assertExists()
+        compose.onNodeWithTag("rate_submit").assertIsNotEnabled()
+        review().performTextInput("Lovely lake.")
         compose.onNodeWithTag("rate_submit").performClick()
         assertEquals(1, sent)
     }

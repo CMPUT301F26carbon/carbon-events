@@ -88,7 +88,7 @@ fun RateDialog(current: Rating?, onDismiss: () -> Unit, campsiteName: String = "
     }
 }
 
-/** The card inside [RateDialog]: stars, then an optional written review of up to [RatingPolicy.MAX_COMMENT] characters. */
+/** The card inside [RateDialog]: stars, then a written review of up to [RatingPolicy.MAX_COMMENT] characters; both are required. */
 @Composable
 fun RateCard(
     campsiteName: String, stayed: String?, stars: Int, onStars: (Int) -> Unit, onSubmit: () -> Unit, onNotNow: () -> Unit,
@@ -105,11 +105,11 @@ fun RateCard(
         StarRow(stars, onStars, size = 40)
         Text(if (stars == 0) "Tap a star to rate" else "$stars of 5 stars · tap a star to change", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
         EventsTextField(
-            review, onReview, "Your review (optional)", Modifier.fillMaxWidth().testTag("rate_review"),
+            review, onReview, "Your review", Modifier.fillMaxWidth().testTag("rate_review"),
             placeholder = "What was your stay like?", singleLine = false, minLines = 3,
         )
         Text("${review.length} / ${RatingPolicy.MAX_COMMENT}", style = EventsType.Caption, color = EventsColors.TextTertiary, modifier = Modifier.align(Alignment.End))
-        PrimaryButton("Submit rating", onSubmit, Modifier.fillMaxWidth().testTag("rate_submit"), enabled = stars > 0)
+        PrimaryButton("Submit rating", onSubmit, Modifier.fillMaxWidth().testTag("rate_submit"), enabled = RatingPolicy.isComplete(stars, review))
         TextLinkButton("Not now", onNotNow, color = EventsColors.TextSecondary)
     }
 }
