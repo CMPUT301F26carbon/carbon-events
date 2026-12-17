@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerBookings.kt (Suvir, Vaibhav)
  *
  * Bookings made by lottery winners at the owner's campsites: active and past reservations,
@@ -63,6 +63,9 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
  *
  * @param campsiteId show one campsite only (opened from Manage), or null for the Bookings tab.
  * @param onBack shown as a back button when opened from a campsite.
+ *
+ * @author Suvir Duggal
+ * @author Vaibhav Baswala
  */
 @Composable
 fun OwnerBookingsScreen(
@@ -302,6 +305,9 @@ private val avatarTones = listOf(
  * @property today today (day number).
  * @property ended cancelled and rejected stays.
  * @property working whether a request is in progress.
+ *
+ * @author Suvir Duggal
+ * @author Vaibhav Baswala
  */
 data class OwnerBookingsState(
     val loading: Boolean = true,
@@ -317,6 +323,9 @@ data class OwnerBookingsState(
  * Reservations at the owner's campsites (US 02.06.01, US 02.07.01, US 02.07.02).
  *
  * @param campsiteId limit to one campsite, or null for all of them (filterable with chips).
+ *
+ * @author Suvir Duggal
+ * @author Vaibhav Baswala
  */
 class OwnerBookingsViewModel(private val container: AppContainer, private val campsiteId: String? = null) : ViewModel() {
     private val filter = MutableStateFlow(campsiteId)

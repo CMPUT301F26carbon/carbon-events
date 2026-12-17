@@ -1,4 +1,4 @@
-/*
+/**
  * Models.kt (Vaibhav)
  *
  * The app's data: people, campsites, lotteries, waiting-list entries, reservations,
@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.first
 /**
  * The role a profile is currently using the app as. The same person can switch roles
  * from the Profile screen ("Viewing as").
+ *
+ * @author Vaibhav Baswala
  */
 enum class Role {
     /** Searches campsites and joins lottery waiting lists. */
@@ -43,6 +45,8 @@ enum class Role {
  *   of theirs is gone and only this blocked record stays on their login, so they can't sign up again.
  * @property warnings how many warnings an admin has sent.
  * @property prefs which phone notifications the person wants.
+ *
+ * @author Vaibhav Baswala
  */
 data class UserProfile(
     val id: String,
@@ -88,6 +92,8 @@ data class UserProfile(
  * @property draws owner: lottery draws (stored for when owners get draw alerts).
  * @property waitlist owner: waitlist activity (stored for when owners get waitlist alerts).
  * @property optOut "Opt out of all notifications": nothing pops up except admin warnings.
+ *
+ * @author Vaibhav Baswala
  */
 data class NotificationPrefs(
     val results: Boolean = true,
@@ -139,6 +145,8 @@ data class NotificationPrefs(
  * @property freeDaysBefore free cancellation until this many days before check-in.
  * @property label name shown to owners and guests.
  * @property summary one-line explanation of the refund rules.
+ *
+ * @author Vaibhav Baswala
  */
 enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val summary: String) {
     FLEXIBLE("Flexible", 1, "Free cancellation until the day before check-in; after that the first night isn't refunded."),
@@ -194,6 +202,8 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
  * @property maxNights most nights a winner may book.
  * @property rules house rules guests accept when they book.
  * @property cancellation refund rules when a guest cancels.
+ *
+ * @author Vaibhav Baswala
  */
 data class Campsite(
     val id: String,
@@ -223,7 +233,11 @@ data class Campsite(
     val hasMapLocation: Boolean get() = latitude != null && longitude != null
 }
 
-/** Where a lottery is in its life cycle. */
+/**
+ * Where a lottery is in its life cycle.
+ *
+ * @author Vaibhav Baswala
+ */
 enum class LotteryStatus {
     /** Waiting list is (or will be) open; winners not drawn yet. */
     OPEN,
@@ -260,6 +274,8 @@ enum class LotteryStatus {
  * @property spots how many of the campsite's places a night this lottery uses: up to that many
  *   winners can stay the same night. A spot for one night is one slot.
  * @property imageBase64 optional promo photo for the lottery as a small base64 JPEG; entrants see the campsite's photo when null.
+ *
+ * @author Vaibhav Baswala
  */
 data class Lottery(
     val id: String,
@@ -303,7 +319,11 @@ data class Lottery(
     fun isUpcoming(now: Long): Boolean = status == LotteryStatus.OPEN && now < registrationStart
 }
 
-/** Outcome of an entry once the draw has run. */
+/**
+ * Outcome of an entry once the draw has run.
+ *
+ * @author Vaibhav Baswala
+ */
 enum class EntryStatus {
     /** Still waiting for the draw. */
     WAITING,
@@ -346,6 +366,8 @@ enum class EntryStatus {
  * @property note the owner's reason when [EntryStatus.REJECTED].
  * @property endedAt when the entry was declined, cancelled or rejected (epoch ms), or null.
  * @property wonAt when the entrant was selected (epoch ms), or null (then the lottery's draw time).
+ *
+ * @author Vaibhav Baswala
  */
 data class WaitlistEntry(
     val lotteryId: String,
@@ -398,6 +420,8 @@ data class WaitlistEntry(
  * @property status [EntryStatus.WON] while active, or how it ended.
  * @property note the owner's reason if rejected.
  * @property endedAt when it was cancelled or rejected.
+ *
+ * @author Vaibhav Baswala
  */
 data class Reservation(
     val lotteryId: String,
@@ -427,7 +451,11 @@ data class Reservation(
     fun nightDays(): LongRange = checkInDay until checkOutDay
 }
 
-/** What a notification is about. */
+/**
+ * What a notification is about.
+ *
+ * @author Vaibhav Baswala
+ */
 enum class NotificationType {
     /** The user won a lottery. */
     LOTTERY_WON,
@@ -488,6 +516,8 @@ enum class NotificationType {
  * @property campsiteId related campsite, so tapping can open its details.
  * @property createdAt creation time (epoch ms).
  * @property read whether the user has opened the notifications list since it arrived.
+ *
+ * @author Vaibhav Baswala
  */
 data class AppNotification(
     val id: String,
@@ -510,5 +540,7 @@ data class AppNotification(
  * @property model phone name shown in the trusted-phones list, e.g. "Google Pixel 8".
  * @property addedAt when it was trusted (epoch ms).
  * @property blocked whether an admin blocked this phone, so it can never be trusted again.
+ *
+ * @author Vaibhav Baswala
  */
 data class TrustedDevice(val deviceId: String, val userId: String, val model: String, val addedAt: Long, val blocked: Boolean = false)

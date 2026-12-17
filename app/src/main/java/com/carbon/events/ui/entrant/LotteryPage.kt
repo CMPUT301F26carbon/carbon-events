@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryPage.kt (Suvir)
  *
  * One lottery's page for entrants (Figma E-LOTTERY), opened with View from a campsite's
@@ -69,19 +69,29 @@ import kotlinx.coroutines.launch
  *
  * @property lottery the campsite’s lottery in the group.
  * @property campsite the campsite, or null if not loaded.
+ *
+ * @author Suvir Duggal
  */
 data class LotterySite(val lottery: Lottery, val campsite: Campsite?) {
     /** Price per night, or null if the campsite is no longer listed. */
     val price: Int? get() = campsite?.pricePerNight
 }
 
-/** The lowest and highest price a night of [sites], or null if none has a price. */
+/**
+ * The lowest and highest price a night of [sites], or null if none has a price.
+ *
+ * @author Suvir Duggal
+ */
 fun priceRange(sites: List<LotterySite>): IntRange? {
     val prices = sites.mapNotNull { it.price }
     return if (prices.isEmpty()) null else prices.min()..prices.max()
 }
 
-/** "$45 – $80 / night", or "$65 / night" when every campsite costs the same. */
+/**
+ * "$45 – $80 / night", or "$65 / night" when every campsite costs the same.
+ *
+ * @author Suvir Duggal
+ */
 fun priceRangeText(range: IntRange): String =
     if (range.first == range.last) "$${range.first} / night" else "$${range.first} – $${range.last} / night"
 
@@ -95,6 +105,8 @@ fun priceRangeText(range: IntRange): String =
  * @property now current time (epoch ms).
  * @property working whether a request is in progress.
  * @property message error to show, or null.
+ *
+ * @author Suvir Duggal
  */
 data class LotteryPageState(
     val loading: Boolean = true,
@@ -112,6 +124,8 @@ data class LotteryPageState(
  * One lottery for entrants: join or leave it (for every campsite in it at once).
  *
  * @param lotteryId the lottery shown.
+ *
+ * @author Suvir Duggal
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LotteryPageViewModel(private val container: AppContainer, private val lotteryId: String) : ViewModel() {
@@ -169,6 +183,8 @@ class LotteryPageViewModel(private val container: AppContainer, private val lott
 /**
  * The lottery page (Figma E-LOTTERY): name, status, dates, price range, the campsites in it with
  * their prices, and Join lottery at the bottom. Rating is on the campsite page only.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun LotteryPageScreen(

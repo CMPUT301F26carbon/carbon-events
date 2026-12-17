@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteRemoval.kt (Suvir)
  *
  * Who is told when a campsite is removed, by its owner or by an admin (US 03.01.01): everyone it
@@ -8,7 +8,11 @@
  */
 package com.carbon.events
 
-/** The notices sent when a campsite is removed. */
+/**
+ * The notices sent when a campsite is removed.
+ *
+ * @author Suvir Duggal
+ */
 object CampsiteRemoval {
 
     /**

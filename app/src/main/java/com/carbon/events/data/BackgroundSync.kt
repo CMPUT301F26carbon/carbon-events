@@ -1,4 +1,4 @@
-/*
+/**
  * BackgroundSync.kt (Rayner)
  *
  * Free background work with Android's WorkManager (no paid server): about every 15 minutes, even
@@ -27,7 +27,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.TimeUnit
 
-/** One background pass for whoever is signed in on this phone. */
+/**
+ * One background pass for whoever is signed in on this phone.
+ *
+ * @author Rayner Dcunha
+ */
 class BackgroundSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     /** Runs due lottery draws for the signed-in owner and posts phone notifications for anything new. */
     override suspend fun doWork(): Result {
@@ -41,7 +45,11 @@ class BackgroundSyncWorker(context: Context, params: WorkerParameters) : Corouti
     }
 }
 
-/** The work itself, separate from Android so tests can run it against any store. */
+/**
+ * The work itself, separate from Android so tests can run it against any store.
+ *
+ * @author Rayner Dcunha
+ */
 object BackgroundSync {
     private const val NAME = "events-background-sync"
 

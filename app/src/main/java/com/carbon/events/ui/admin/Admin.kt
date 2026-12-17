@@ -1,4 +1,4 @@
-/*
+/**
  * Admin.kt (Tausif)
  *
  * Admin console: the shell, browsing every campsite and removing one after confirming.
@@ -63,6 +63,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/**
+ * @author Tausif Hasnine Choudhury
+ */
 private object AdminRoutes {
     const val CAMPSITES = "admin/campsites"
     const val CAMPSITE = "admin/campsite/{id}"
@@ -93,7 +96,11 @@ private fun androidx.navigation.NavHostController.leave(here: androidx.navigatio
     if (currentBackStackEntry?.id == here.id) popBackStack()
 }
 
-/** The administrator experience. */
+/**
+ * The administrator experience.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun AdminShell(container: AppContainer, profile: UserProfile, profileVm: ProfileViewModel) {
     val nav = rememberNavController()
@@ -287,6 +294,8 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
  * @property total number of campsites in the app.
  * @property now current time (epoch ms).
  * @property flags number of reports per campsite ID.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AdminCampsitesState(
     val loading: Boolean = true,
@@ -297,7 +306,11 @@ data class AdminCampsitesState(
     val flags: Map<String, Int> = emptyMap(),
 )
 
-/** Browse and search every campsite (US 03.04.01). */
+/**
+ * Browse and search every campsite (US 03.04.01).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class AdminCampsitesViewModel(container: AppContainer) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -326,10 +339,16 @@ class AdminCampsitesViewModel(container: AppContainer) : ViewModel() {
  * @property removing whether a removal is in progress.
  * @property removed whether the campsite has been removed.
  * @property message error to show, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AdminCampsiteState(val removing: Boolean = false, val removed: Boolean = false, val message: String? = null)
 
-/** Removes a campsite with its lotteries and waiting lists (US 03.01.01). */
+/**
+ * Removes a campsite with its lotteries and waiting lists (US 03.01.01).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class AdminCampsiteViewModel(private val container: AppContainer, private val campsiteId: String) : ViewModel() {
     private val _state = MutableStateFlow(AdminCampsiteState())
 
@@ -386,6 +405,8 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
 /**
  * Every rating of a campsite for the admin (US 03.09.01, US 03.10.01): who gave it, the stars,
  * the review, and buttons to remove the review or the whole rating.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun AdminRatingsCard(ratings: List<Rating>, average: Double, count: Int, onRemoveRating: (Rating) -> Unit) {

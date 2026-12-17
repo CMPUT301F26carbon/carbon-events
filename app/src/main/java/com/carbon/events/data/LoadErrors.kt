@@ -1,4 +1,4 @@
-/*
+/**
  * LoadErrors.kt (Suvir)
  *
  * What happens when live data can't be loaded (B15): the read is tried again a few times, then the
@@ -17,7 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.retryWhen
 
-/** Live reads that failed after their retries, and the Try again that starts them over. */
+/**
+ * Live reads that failed after their retries, and the Try again that starts them over.
+ *
+ * @author Suvir Duggal
+ */
 object LoadErrors {
     /** Waits before each retry: 1 s, 2 s, then 4 s. */
     val RETRY_DELAYS_MS = listOf(1_000L, 2_000L, 4_000L)
@@ -47,6 +51,8 @@ object LoadErrors {
 /**
  * Retries this live read after [delays] when it fails, then (if it still fails) reports it to
  * [LoadErrors] with [describe]'s message and carries on with [fallback], so screens still draw.
+ *
+ * @author Suvir Duggal
  */
 fun <T> Flow<T>.recoverLoad(
     fallback: T,

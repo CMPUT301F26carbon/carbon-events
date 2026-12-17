@@ -1,4 +1,4 @@
-/*
+/**
  * EntrantBookings.kt (Suvir)
  *
  * The entrant's Bookings tab: the next stay as a card, later stays and past ones.
@@ -59,6 +59,8 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
  * @property ended cancelled and rejected stays.
  * @property campsites campsites by ID.
  * @property today today (day number).
+ *
+ * @author Suvir Duggal
  */
 data class EntrantBookingsState(
     val loading: Boolean = true,
@@ -68,7 +70,11 @@ data class EntrantBookingsState(
     val today: Long = 0L,
 )
 
-/** The entrant's reservations (active, past, cancelled or rejected), with campsite photos. */
+/**
+ * The entrant's reservations (active, past, cancelled or rejected), with campsite photos.
+ *
+ * @author Suvir Duggal
+ */
 class EntrantBookingsViewModel(private val container: AppContainer) : ViewModel() {
     private val working = MutableStateFlow<String?>(null)
     private val error = MutableStateFlow<String?>(null)
@@ -115,6 +121,8 @@ class EntrantBookingsViewModel(private val container: AppContainer) : ViewModel(
  * The entrant's Bookings tab (Figma E-BOOKINGS, E-CANCEL): the next stay as a photo card with
  * Cancel booking and a chat button, later stays as rows with a chat button (open one to cancel
  * it); Past holds finished, cancelled and rejected stays.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun EntrantBookingsScreen(container: AppContainer, onOpen: (String) -> Unit, onExplore: () -> Unit, onChat: (Chat) -> Unit = {}, profile: UserProfile? = null) {
@@ -219,7 +227,11 @@ private fun ChatTile(lotteryId: String, onChat: () -> Unit) {
     ) { EventsIcon(R.drawable.ic_chat, size = 18.dp, tint = EventsColors.Coral, contentDescription = "Message host") }
 }
 
-/** Status tag for a reservation. */
+/**
+ * Status tag for a reservation.
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun ReservationTag(r: Reservation, today: Long) = when {
     r.status == EntryStatus.CANCELLED -> StatusTag("Cancelled", TagTone.AMBER)

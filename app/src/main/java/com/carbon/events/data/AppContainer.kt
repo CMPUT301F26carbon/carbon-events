@@ -1,4 +1,4 @@
-/*
+/**
  * AppContainer.kt (Vaibhav)
  *
  * Hands every screen the data layer: Firestore when Firebase is set up, otherwise the
@@ -32,6 +32,8 @@ import kotlinx.coroutines.SupervisorJob
  * @property deviceName name of this phone, shown in the trusted-devices list.
  * @property userId profile ID of the signed-in user (the device ID until an account is linked).
  * @property auth sign-in service: Firebase Authentication, or an in-memory stand-in.
+ *
+ * @author Vaibhav Baswala
  */
 open class AppContainer(
     val deviceId: String,

@@ -1,4 +1,4 @@
-/*
+/**
  * Social.kt (Tausif)
  *
  * The inbox (guests' and owners' chats), the new-message banner, reporting a campsite and
@@ -53,7 +53,11 @@ const val MAX_MESSAGE = 500
 
 // ---- Inbox ----
 
-/** The signed-in person's chats, newest first (null while loading). */
+/**
+ * The signed-in person's chats, newest first (null while loading).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class InboxViewModel(container: AppContainer) : ViewModel() {
     /** Chats as guest or owner. */
     val chats: StateFlow<List<Chat>?> = container.social.observeChatsFor(container.userId).stateIn(viewModelScope, keepAlive, null)
@@ -66,6 +70,8 @@ class InboxViewModel(container: AppContainer) : ViewModel() {
  * Inbox (Figma O-INBOX / E-MESSAGES): every conversation with guests (owner) or hosts (entrant).
  *
  * @param asOwner shows only chats about the person's own campsites; otherwise only their stays.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun InboxScreen(container: AppContainer, asOwner: Boolean, onOpen: (Chat) -> Unit, onBack: (() -> Unit)? = null) {
@@ -130,7 +136,11 @@ private fun ChatRow(c: Chat, me: String, onClick: () -> Unit) {
 
 // ---- Reporting a campsite ----
 
-/** Report a campsite to the admins (Figma E-REPORT). */
+/**
+ * Report a campsite to the admins (Figma E-REPORT).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun ReportDialog(campsiteName: String, onDismiss: () -> Unit, onSubmit: (String) -> Unit) {
     var reason by remember { mutableStateOf(REPORT_REASONS.first()) }
@@ -156,7 +166,11 @@ fun ReportDialog(campsiteName: String, onDismiss: () -> Unit, onSubmit: (String)
 
 // ---- Reviews on a campsite ----
 
-/** The latest reviews on a campsite, under its rating. */
+/**
+ * The latest reviews on a campsite, under its rating.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun ReviewsSection(ratings: List<Rating>, average: Double, count: Int) {
     Column(Modifier.fillMaxWidth().testTag("reviews"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -179,7 +193,11 @@ fun ReviewsSection(ratings: List<Rating>, average: Double, count: Int) {
     }
 }
 
-/** The conversation open on screen right now, if any (so it doesn't banner itself). */
+/**
+ * The conversation open on screen right now, if any (so it doesn't banner itself).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 object OpenChat {
     /** ID of the chat on screen, or null. */
     @Volatile var id: String? = null
@@ -189,6 +207,8 @@ object OpenChat {
  * The banner that drops in at the top of the app when a new message or notice arrives
  * ("Priya · Two Jack Lakeside: Draw moved to Friday"). Tapping it opens that conversation; it
  * hides itself after a few seconds.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun NewMessageBannerHost(container: AppContainer, modifier: Modifier = Modifier, onOpen: (Chat) -> Unit) {

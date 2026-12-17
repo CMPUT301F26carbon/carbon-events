@@ -1,4 +1,4 @@
-/*
+/**
  * Explore.kt (Ansh)
  *
  * Explore, the entrant's home: featured lotteries, Lotteries Near Me and campsites.
@@ -61,7 +61,11 @@ private fun greeting(): String = when (LocalTime.now().hour) {
     else -> "Good evening,"
 }
 
-/** Icon for a vibe / tag chip, matching the Figma choices where they exist. */
+/**
+ * Icon for a vibe / tag chip, matching the Figma choices where they exist.
+ *
+ * @author Ansh Rajput
+ */
 fun vibeIcon(tag: String): Int = when {
     tag.contains("lake", true) || tag.contains("river", true) || tag.contains("water", true) -> R.drawable.ic_water
     tag.contains("fire", true) || tag.contains("camp", true) -> R.drawable.ic_fire
@@ -75,6 +79,8 @@ fun vibeIcon(tag: String): Int = when {
  * @param onSearch opens Search, optionally pre-filled with a vibe tag.
  * @param onOpen opens a campsite's details.
  * @param onLottery opens a lottery's page, from a featured lottery card or its View button.
+ *
+ * @author Ansh Rajput
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -188,6 +194,8 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
  * The lottery to show for a campsite at time [now], so scheduling next month's lottery never
  * hides the one people can join today. In order: one taking entries now (closing soonest), one
  * waiting for its draw, the next one to open, then the most recently drawn.
+ *
+ * @author Ansh Rajput
  */
 fun currentLottery(lotteries: List<Lottery>, now: Long): Lottery? =
     lotteries.filter { it.isRegistrationOpen(now) }.minByOrNull { it.registrationEnd }
@@ -200,6 +208,8 @@ fun currentLottery(lotteries: List<Lottery>, now: Long): Lottery? =
  *
  * @property campsite the campsite.
  * @property lottery its current lottery, or null.
+ *
+ * @author Ansh Rajput
  */
 data class CampsiteWithLottery(val campsite: Campsite, val lottery: Lottery?)
 
@@ -213,6 +223,8 @@ data class CampsiteWithLottery(val campsite: Campsite, val lottery: Lottery?)
  * @property unreadCount unread notifications for the bell.
  * @property unreadChats unread chat messages.
  * @property now current time (epoch ms).
+ *
+ * @author Ansh Rajput
  */
 data class ExploreState(
     val loading: Boolean = true,
@@ -224,7 +236,11 @@ data class ExploreState(
     val now: Long = 0L,
 )
 
-/** Home feed: campsites with open lotteries first, then everything. */
+/**
+ * Home feed: campsites with open lotteries first, then everything.
+ *
+ * @author Ansh Rajput
+ */
 class ExploreViewModel(container: AppContainer) : ViewModel() {
     /** Explore screen state. */
     val state: StateFlow<ExploreState> = combine(

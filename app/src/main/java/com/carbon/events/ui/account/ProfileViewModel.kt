@@ -1,4 +1,4 @@
-/*
+/**
  * ProfileViewModel.kt (Tausif)
  *
  * The signed-in person: their profile, editing it (US 01.07.03), the phones they trust
@@ -25,7 +25,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Whether the person's profile has loaded, and if so whether they're signed in and set up. */
+/**
+ * Whether the person's profile has loaded, and if so whether they're signed in and set up.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 sealed interface ProfileState {
     /** Still loading. */
     data object Loading : ProfileState
@@ -64,6 +68,8 @@ sealed interface ProfileState {
  * @property saving whether a save is in progress.
  * @property message error to show, or null.
  * @property askPassword whether the password is needed to change the email.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class ProfileFormState(
     val name: String = "",
@@ -89,6 +95,8 @@ private const val SERVER_WAIT_MS = 15_000L
  * Trust This Device screen means "ask for my password next time".
  *
  * @param container app dependencies.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ProfileViewModel(private val container: AppContainer) : ViewModel() {

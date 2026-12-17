@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteDetails.kt (Ansh, Vaibhav)
  *
  * Campsite details: the campsite's lotteries (open now, and greyed-out ones opening later) in a
@@ -75,7 +75,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Campsite details for entrants (Figma E-DETAILS). */
+/**
+ * Campsite details for entrants (Figma E-DETAILS).
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
+ */
 @Composable
 fun CampsiteDetailsScreen(
     container: AppContainer,
@@ -278,7 +283,12 @@ private fun androidx.compose.foundation.layout.RowScope.ResultBanner(text: Strin
     }
 }
 
-/** What the details screen's action bar offers, based on the lottery and the entrant's entry. */
+/**
+ * What the details screen's action bar offers, based on the lottery and the entrant's entry.
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
+ */
 enum class LotteryAction {
     /** No lottery has been listed for this campsite. */
     NONE,
@@ -317,6 +327,9 @@ enum class LotteryAction {
  * @property myRating the entrant’s own review, or null.
  * @property following whether the entrant follows the campsite.
  * @property note information to show, or null.
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
  */
 data class DetailsState(
     val loading: Boolean = true,
@@ -343,12 +356,20 @@ data class DetailsState(
 /**
  * The lotteries a campsite page lists at [now]: taking entries or drawing, closing soonest first,
  * then those opening later, soonest first.
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
  */
 fun listedLotteries(lotteries: List<Lottery>, now: Long): List<Lottery> =
     lotteries.filter { it.status == LotteryStatus.OPEN && !it.isUpcoming(now) }.sortedBy { it.registrationEnd } +
         lotteries.filter { it.isUpcoming(now) }.sortedBy { it.registrationStart }
 
-/** Decides [LotteryAction] from the lottery, the entrant's entry and the time. */
+/**
+ * Decides [LotteryAction] from the lottery, the entrant's entry and the time.
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
+ */
 fun lotteryAction(lottery: Lottery?, entry: WaitlistEntry?, now: Long): LotteryAction = when {
     lottery == null -> LotteryAction.NONE
     lottery.status == LotteryStatus.DRAWN -> when (entry?.status) {
@@ -368,6 +389,9 @@ fun lotteryAction(lottery: Lottery?, entry: WaitlistEntry?, now: Long): LotteryA
  * Campsite details with join / leave waiting list.
  *
  * @param campsiteId the campsite shown.
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CampsiteDetailsViewModel(private val container: AppContainer, private val campsiteId: String) : ViewModel() {
@@ -436,7 +460,12 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
     fun clearMessage() { ui.value = ui.value.copy(second = null) }
 }
 
-/** Promo QR links (carbon-events://campsite/<id>) waiting to open on the details screen. */
+/**
+ * Promo QR links (carbon-events://campsite/<id>) waiting to open on the details screen.
+ *
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
+ */
 object PromoLinks {
     /** Campsite to open, or null when there is nothing waiting. */
     var pending by mutableStateOf<String?>(null)

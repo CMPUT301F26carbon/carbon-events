@@ -1,4 +1,4 @@
-/*
+/**
  * Theme.kt (Aditya)
  *
  * Look and feel from our Figma: colours, fonts, shapes and the app theme. Components live in
@@ -33,7 +33,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Colour tokens from the Figma file (names match the Figma variables). */
+/**
+ * Colour tokens from the Figma file (names match the Figma variables).
+ *
+ * @author Aditya Nair
+ */
 object EventsColors {
     /** Main accent (lavender) for buttons and selection. */
     val Primary = Color(0xFFB9A9FF)
@@ -132,7 +136,11 @@ val Fraunces = FontFamily(
     ),
 )
 
-/** Text styles measured from the Figma screens (size / line height in sp). */
+/**
+ * Text styles measured from the Figma screens (size / line height in sp).
+ *
+ * @author Aditya Nair
+ */
 object EventsType {
     /** Greeting name, e.g. "Adam" on Explore: Fraunces 34/38. */
     val Display = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 38.sp)
@@ -182,7 +190,11 @@ val EventsTypography = Typography(
     labelSmall = EventsType.Caption,
 )
 
-/** Corner radii from Figma (radius/sm, md, lg, xl). */
+/**
+ * Corner radii from Figma (radius/sm, md, lg, xl).
+ *
+ * @author Aditya Nair
+ */
 object EventsShapes {
     /** Chips and small cards (12 dp corners). */
     val Small = RoundedCornerShape(12.dp)
@@ -222,7 +234,11 @@ private val scheme = darkColorScheme(
     scrim = EventsColors.Scrim,
 )
 
-/** Applies the Events twilight theme to [content]. */
+/**
+ * Applies the Events twilight theme to [content].
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun EventsTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -236,7 +252,11 @@ fun EventsTheme(content: @Composable () -> Unit) {
 /** Horizontal page margin used by every Figma screen. */
 val PageMargin = 16.dp
 
-/** One of the custom icons exported from the Figma icon set. */
+/**
+ * One of the custom icons exported from the Figma icon set.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun EventsIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier, tint: Color = EventsColors.Text, size: Dp = 22.dp, contentDescription: String? = null) {
     Icon(painterResource(icon), contentDescription, modifier.size(size), tint = tint)

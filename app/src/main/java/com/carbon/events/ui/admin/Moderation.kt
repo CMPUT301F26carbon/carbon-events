@@ -1,4 +1,4 @@
-/*
+/**
  * Moderation.kt (Tausif)
  *
  * Admin moderation: browse and remove images (campsite and profile photos), the logs of
@@ -69,10 +69,16 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
  * @property subtitle where it appears.
  * @property campsite campsite it belongs to, or null.
  * @property profile profile it belongs to, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class ModeratedImage(val key: String, val base64: String, val title: String, val subtitle: String, val campsite: Campsite?, val profile: UserProfile?)
 
-/** Every uploaded image, newest owners first. */
+/**
+ * Every uploaded image, newest owners first.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class AdminImagesViewModel(private val container: AppContainer) : ViewModel() {
     private val busy = MutableStateFlow(false)
 
@@ -98,7 +104,11 @@ class AdminImagesViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
-/** Images (Figma A-IMAGES): every campsite and profile photo, tap to review and remove. */
+/**
+ * Images (Figma A-IMAGES): every campsite and profile photo, tap to review and remove.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun AdminImagesScreen(container: AppContainer) {
     val vm = containerViewModel(container, key = "admin-images") { AdminImagesViewModel(it) }
@@ -157,6 +167,8 @@ fun AdminImagesScreen(container: AppContainer) {
  * @property campsites campsites by ID.
  * @property now current time (epoch ms).
  * @property announcements every notice owners sent.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class LogsState(
     val notifications: List<AppNotification>? = null,
@@ -178,10 +190,16 @@ data class LogsState(
  * @property recipients who received it.
  * @property at when it was sent (epoch ms).
  * @property body its text.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class LogEntry(val type: NotificationType, val title: String, val sender: String, val ownerId: String?, val recipients: List<String>, val at: Long, val body: String)
 
-/** Groups per-person notifications sent together (same kind, lottery and minute) into log lines. */
+/**
+ * Groups per-person notifications sent together (same kind, lottery and minute) into log lines.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun groupLog(list: List<AppNotification>, names: Map<String, String>, campsites: Map<String, Campsite>): List<LogEntry> =
     list.groupBy {
         // A draw's wins and losses are one "Lottery results" send.
@@ -205,13 +223,19 @@ fun groupLog(list: List<AppNotification>, names: Map<String, String>, campsites:
 /**
  * Log lines for the notices owners sent to their waiting lists with "Notify" (US 02.10.01):
  * the notice, the owner who sent it and how many people got it.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 fun announcementLog(sent: List<Announcement>, campsites: Map<String, Campsite>): List<LogEntry> = sent.map { a ->
     val people = if (a.recipientCount == 1) "1 person" else "${a.recipientCount} people"
     LogEntry(NotificationType.MESSAGE, a.text, campsites[a.campsiteId]?.ownerName ?: "Owner", a.ownerId, listOf("$people · ${a.campsiteName}"), a.sentAt, a.text)
 }
 
-/** Notification and message logs for admins (US 03.08.01, US 03.12.01). */
+/**
+ * Notification and message logs for admins (US 03.08.01, US 03.12.01).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class AdminLogsViewModel(container: AppContainer) : ViewModel() {
     /** Logs state. */
     val state: StateFlow<LogsState> = combine(
@@ -226,6 +250,8 @@ class AdminLogsViewModel(container: AppContainer) : ViewModel() {
 /**
  * Logs (Figma A-LOGS, A-LOGS-DATES, A-MESSAGES): Notifications and Messages, filtered by owner
  * and by the last 7 / 14 days.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun AdminLogsScreen(container: AppContainer, onChat: (Chat) -> Unit) {
@@ -324,7 +350,11 @@ private fun LogRow(e: LogEntry) {
     }
 }
 
-/** A chat read by an admin (read-only). */
+/**
+ * A chat read by an admin (read-only).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun AdminChatLogScreen(container: AppContainer, chat: Chat, onBack: () -> Unit) {
     val messages by container.social.observeMessages(chat.id).collectAsStateWithLifecycle(emptyList())
@@ -345,7 +375,11 @@ fun AdminChatLogScreen(container: AppContainer, chat: Chat, onBack: () -> Unit) 
     viewing?.let { PhotoViewer(it) { viewing = null } }
 }
 
-/** Shield-tile header used across the admin console. */
+/**
+ * Shield-tile header used across the admin console.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun AdminHeader(icon: Int, title: String, count: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -360,7 +394,11 @@ fun AdminHeader(icon: Int, title: String, count: String) {
 
 // ---- Profiles: warn, block, remove ----
 
-/** Admin actions on one profile. */
+/**
+ * Admin actions on one profile.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class ProfileModerationViewModel(private val container: AppContainer) : ViewModel() {
     private val _busy = MutableStateFlow(false)
 
@@ -418,6 +456,8 @@ class ProfileModerationViewModel(private val container: AppContainer) : ViewMode
  * Figma A-PROFILE-DETAIL / A-ENTRANT-DETAIL bottom bar: Send warning, and Remove owner / entrant
  * (A-REMOVE-PROFILE). Removing always keeps the person out for good, so the separate "Also block
  * this person" choice (A-REMOVE-PROFILE-BLOCK) isn't needed; Restore undoes a removal.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun ProfileModerationBar(container: AppContainer, profile: UserProfile, owner: Boolean, campsites: Int, onRemoved: () -> Unit, modifier: Modifier = Modifier) {
@@ -471,7 +511,11 @@ fun ProfileModerationBar(container: AppContainer, profile: UserProfile, owner: B
     }
 }
 
-/** The reports about one campsite, with Dismiss, shown on the admin's campsite review. */
+/**
+ * The reports about one campsite, with Dismiss, shown on the admin's campsite review.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun CampsiteReportsCard(reports: List<Report>, onDismiss: () -> Unit) {
     if (reports.isEmpty()) return

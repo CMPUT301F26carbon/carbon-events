@@ -1,4 +1,4 @@
-/*
+/**
  * LocalNotifier.kt (Suvir)
  *
  * Phone notifications: the channel, the Events logo with its corner picture, turning new
@@ -39,7 +39,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Posts system notifications for new in-app notifications. */
+/**
+ * Posts system notifications for new in-app notifications.
+ *
+ * @author Suvir Duggal
+ */
 object LocalNotifier {
     private const val CHANNEL_ID = "events_alerts"
     private const val OLD_CHANNEL_ID = "lottery_results"
@@ -121,7 +125,11 @@ object LocalNotifier {
     }
 }
 
-/** What tapping a phone notification opens. */
+/**
+ * What tapping a phone notification opens.
+ *
+ * @author Suvir Duggal
+ */
 sealed interface TapTarget {
     /**
      * The conversation a message arrived in.
@@ -148,7 +156,11 @@ sealed interface TapTarget {
 /** Prefix of the IDs given to chat messages turned into phone notifications ("chat-{chatId}-{time}"). */
 const val CHAT_NOTICE_PREFIX = "chat-"
 
-/** What tapping [item] should open. */
+/**
+ * What tapping [item] should open.
+ *
+ * @author Suvir Duggal
+ */
 fun tapTarget(item: AppNotification): TapTarget = when {
     item.id.startsWith(CHAT_NOTICE_PREFIX) -> TapTarget.Chat(item.id.removePrefix(CHAT_NOTICE_PREFIX).substringBeforeLast('-'))
     item.type != NotificationType.WARNING && item.lotteryId.isNotBlank() -> TapTarget.Lottery(item.lotteryId)
@@ -156,7 +168,11 @@ fun tapTarget(item: AppNotification): TapTarget = when {
     else -> TapTarget.App
 }
 
-/** A chat to open because its phone notification was tapped; the open screen opens it, then clears it. */
+/**
+ * A chat to open because its phone notification was tapped; the open screen opens it, then clears it.
+ *
+ * @author Suvir Duggal
+ */
 object NotificationTaps {
     /** The extra on the tap's intent holding the chat ID. */
     const val EXTRA_CHAT = "open_chat"
@@ -198,6 +214,8 @@ private const val NIGHT_SKY: Int = 0xFF1C1F56.toInt()
  * The small picture in the corner of the logo on a phone notification, saying who it's from: a
  * speech bubble for messages, a warning sign for a warning from the Events team, and a bell for
  * lottery news (results, spots opening, rejected or cancelled bookings).
+ *
+ * @author Suvir Duggal
  */
 fun notificationBadge(type: NotificationType): Int = when (type) {
     NotificationType.MESSAGE -> R.drawable.ic_chat
@@ -205,7 +223,11 @@ fun notificationBadge(type: NotificationType): Int = when (type) {
     else -> R.drawable.ic_bell
 }
 
-/** Where the corner picture sits on a logo [size] pixels wide: a circle in the bottom-right corner. */
+/**
+ * Where the corner picture sits on a logo [size] pixels wide: a circle in the bottom-right corner.
+ *
+ * @author Suvir Duggal
+ */
 fun badgeBounds(size: Int): RectF {
     val d = size * 0.38f
     val margin = size * 0.01f
@@ -217,6 +239,8 @@ private val notificationArtCache = mutableMapOf<NotificationType, Bitmap>()
 /**
  * The picture on the right of a phone notification: the Events logo with [type]'s corner picture
  * ([notificationBadge]). Made once per kind of notification.
+ *
+ * @author Suvir Duggal
  */
 fun notificationArt(context: Context, type: NotificationType): Bitmap = synchronized(notificationArtCache) {
     notificationArtCache.getOrPut(type) { drawNotificationArt(context, type) }
@@ -254,6 +278,8 @@ private fun drawNotificationArt(context: Context, type: NotificationType): Bitma
  * (US 01.03.01, US 01.03.02), honouring Profile > Notifications. Asks for permission on Android 13+.
  *
  * @param container the signed-in person's container, so only their notifications are shown.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun NotificationEffect(container: AppContainer) {
@@ -281,6 +307,8 @@ fun NotificationEffect(container: AppContainer) {
 /**
  * Opens the chat whose phone notification was tapped ([NotificationTaps]), once it has loaded,
  * if the signed-in person is in it.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun OpenTappedChat(container: AppContainer, onOpen: (Chat) -> Unit) {
@@ -293,7 +321,11 @@ fun OpenTappedChat(container: AppContainer, onOpen: (Chat) -> Unit) {
     }
 }
 
-/** Opens the lottery a tapped phone notification is about, once, with [onOpen]. */
+/**
+ * Opens the lottery a tapped phone notification is about, once, with [onOpen].
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun OpenTappedLottery(onOpen: (String) -> Unit) {
     val pending = NotificationTaps.pendingLottery
@@ -304,7 +336,11 @@ fun OpenTappedLottery(onOpen: (String) -> Unit) {
     }
 }
 
-/** Asks an owner once, on their first launch, for permission to post notifications (Android 13+). */
+/**
+ * Asks an owner once, on their first launch, for permission to post notifications (Android 13+).
+ *
+ * @author Suvir Duggal
+ */
 object OwnerNotificationAsk {
     private const val PREFS = "notification_ask"
     private const val KEY_ASKED = "owner_asked"
@@ -320,7 +356,11 @@ object OwnerNotificationAsk {
     }
 }
 
-/** Asks the owner for notification permission once, the first time their screens open. */
+/**
+ * Asks the owner for notification permission once, the first time their screens open.
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun AskOwnerForNotificationsOnce() {
     val context = LocalContext.current

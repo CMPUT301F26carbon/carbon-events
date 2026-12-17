@@ -1,4 +1,4 @@
-/*
+/**
  * Help.kt (Aditya)
  *
  * Help & support (searchable answers and contact), and Policies & guidelines (terms, privacy,
@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
  * @property topic section it belongs to.
  * @property question the question.
  * @property answer the answer.
+ *
+ * @author Aditya Nair
  */
 data class HelpArticle(val topic: String, val question: String, val answer: String)
 
@@ -73,13 +75,19 @@ val HELP_ARTICLES = listOf(
 /**
  * Filters [articles] to those whose topic, question or answer contains every word in [query].
  * A blank query returns everything.
+ *
+ * @author Aditya Nair
  */
 fun searchHelp(articles: List<HelpArticle>, query: String): List<HelpArticle> {
     val words = query.lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
     return articles.filter { a -> val text = "${a.topic} ${a.question} ${a.answer}".lowercase(); words.all { it in text } }
 }
 
-/** Help & support (Figma E-HELP): search, answers by topic, contact. */
+/**
+ * Help & support (Figma E-HELP): search, answers by topic, contact.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun HelpScreen(onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -125,6 +133,8 @@ private fun HelpItem(article: HelpArticle) {
  * @property title policy name.
  * @property icon drawable shown beside it.
  * @property sections headings and their text.
+ *
+ * @author Aditya Nair
  */
 data class Policy(val title: String, val icon: Int, val sections: List<Pair<String, String>>)
 
@@ -151,7 +161,11 @@ val POLICIES = listOf(
     )),
 )
 
-/** Policies & guidelines (Figma E-POLICY). */
+/**
+ * Policies & guidelines (Figma E-POLICY).
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun PoliciesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {

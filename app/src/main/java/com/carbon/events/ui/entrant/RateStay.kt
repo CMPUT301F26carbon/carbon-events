@@ -1,4 +1,4 @@
-/*
+/**
  * RateStay.kt (Suvir)
  *
  * Rating and reviewing a campsite after a stay: the stars, the review box and the rating card.
@@ -46,6 +46,8 @@ import androidx.compose.ui.window.Dialog
 /**
  * Five stars. With [onChange] each star can be tapped (and is at least 48dp to tap); without it
  * the row only shows a rating, isn't tappable, and reads as "4 of 5 stars" to a screen reader.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun StarRow(stars: Int, onChange: ((Int) -> Unit)?, size: Int = 32, modifier: Modifier = Modifier) {
@@ -74,6 +76,8 @@ fun StarRow(stars: Int, onChange: ((Int) -> Unit)?, size: Int = 32, modifier: Mo
  * Submit rating / Not now.
  *
  * @param stayed the stay being rated, e.g. "Sep 12 – 14, 2026", or null.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun RateDialog(current: Rating?, onDismiss: () -> Unit, campsiteName: String = "", stayed: String? = null, onSubmit: (Int, String) -> Unit) {
@@ -88,7 +92,11 @@ fun RateDialog(current: Rating?, onDismiss: () -> Unit, campsiteName: String = "
     }
 }
 
-/** The card inside [RateDialog]: stars, then a written review of up to [RatingPolicy.MAX_COMMENT] characters; both are required. */
+/**
+ * The card inside [RateDialog]: stars, then a written review of up to [RatingPolicy.MAX_COMMENT] characters; both are required.
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun RateCard(
     campsiteName: String, stayed: String?, stars: Int, onStars: (Int) -> Unit, onSubmit: () -> Unit, onNotNow: () -> Unit,

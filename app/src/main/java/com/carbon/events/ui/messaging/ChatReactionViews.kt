@@ -1,4 +1,4 @@
-/*
+/**
  * ChatReactionViews.kt (Tausif)
  *
  * Emoji reactions in a chat: the row of six that opens when a message is long-pressed, and the
@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 /**
  * The six reactions on offer, shown over a long-pressed message. [mine] is the one this person
  * already chose (ringed); picking it again takes it off.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun ReactionBar(messageId: String, mine: String?, onPick: (String) -> Unit) {
@@ -56,6 +58,8 @@ fun ReactionBar(messageId: String, mine: String?, onPick: (String) -> Unit) {
 /**
  * The reactions on a message, one pill per emoji with how many chose it. The pill with this
  * person's own reaction is highlighted; tapping a pill adds or takes off their reaction.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun ReactionPills(messageId: String, reactions: Map<String, String>, me: String, onToggle: (String) -> Unit, modifier: Modifier = Modifier) {

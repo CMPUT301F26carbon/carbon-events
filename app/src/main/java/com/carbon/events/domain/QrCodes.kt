@@ -1,4 +1,4 @@
-/*
+/**
  * QrCodes.kt (Vaibhav)
  *
  * The text in a campsite's promo QR code, and reading it back.
@@ -7,7 +7,11 @@
  */
 package com.carbon.events
 
-/** Builds and parses campsite QR payloads. */
+/**
+ * Builds and parses campsite QR payloads.
+ *
+ * @author Vaibhav Baswala
+ */
 object QrCodes {
     /** URI prefix every campsite QR code starts with. */
     const val PREFIX = "carbon-events://campsite/"

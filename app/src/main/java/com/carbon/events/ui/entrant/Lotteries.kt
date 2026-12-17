@@ -1,4 +1,4 @@
-/*
+/**
  * Lotteries.kt (Suvir)
  *
  * My Lotteries: the lotteries I joined (one row each, however many campsites are in it) and
@@ -49,6 +49,8 @@ import kotlinx.coroutines.flow.stateIn
  * The entrant's lotteries: waiting lists they are on, and draw results (Figma E-LOTTERIES).
  *
  * @param onOpen opens a lottery's page, given its ID, when its card is tapped.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun MyLotteriesScreen(
@@ -144,12 +146,16 @@ fun MyLotteriesScreen(
  * @property lottery the lottery it belongs to (null if it was removed).
  * @property campsite the lottery's campsite, for the photo.
  * @property campsites how many campsites the lottery covers (one row stands for all of them).
+ *
+ * @author Suvir Duggal
  */
 data class MyLotteryItem(val entry: WaitlistEntry, val lottery: Lottery?, val campsite: Campsite?, val campsites: Int = 1)
 
 /**
  * One row per lottery: a lottery over several campsites gives an entry per campsite, shown as
  * the one that matters most (booked, then won, then waiting, then the rest).
+ *
+ * @author Suvir Duggal
  */
 fun onePerLottery(items: List<MyLotteryItem>): List<MyLotteryItem> =
     items.filter { it.lottery != null }.groupBy { it.lottery!!.groupId.ifBlank { it.lottery.id } }.values.map { group ->
@@ -171,10 +177,16 @@ fun onePerLottery(items: List<MyLotteryItem>): List<MyLotteryItem> =
  * @property active lotteries still waiting for a draw.
  * @property results lotteries already drawn.
  * @property now current time (epoch ms).
+ *
+ * @author Suvir Duggal
  */
 data class MyLotteriesState(val loading: Boolean = true, val active: List<MyLotteryItem> = emptyList(), val results: List<MyLotteryItem> = emptyList(), val now: Long = 0L)
 
-/** Lotteries the entrant has entered, split into active and results. */
+/**
+ * Lotteries the entrant has entered, split into active and results.
+ *
+ * @author Suvir Duggal
+ */
 class MyLotteriesViewModel(container: AppContainer) : ViewModel() {
     /** My Lotteries state. */
     val state: StateFlow<MyLotteriesState> = combine(
@@ -201,6 +213,8 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
 /**
  * The bell with its red unread count (conversations plus app updates). Used on every screen that
  * has a bell, for entrants and owners.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun BellButton(container: AppContainer, onClick: () -> Unit, modifier: Modifier = Modifier, contentDescription: String = "Notifications") {
@@ -216,10 +230,16 @@ fun BellButton(container: AppContainer, onClick: () -> Unit, modifier: Modifier 
  * @property loading whether the lottery is still loading.
  * @property lottery the lottery won, or null.
  * @property sites campsites the winner can choose from.
+ *
+ * @author Suvir Duggal
  */
 data class OwnerPickState(val loading: Boolean = true, val lottery: Lottery? = null, val sites: List<LotterySite> = emptyList())
 
-/** The campsites of a lottery, to choose whose owner to message. */
+/**
+ * The campsites of a lottery, to choose whose owner to message.
+ *
+ * @author Suvir Duggal
+ */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class OwnerPickViewModel(container: AppContainer, lotteryId: String) : ViewModel() {
     /** Picker state. */
@@ -235,6 +255,8 @@ class OwnerPickViewModel(container: AppContainer, lotteryId: String) : ViewModel
  * "Message an owner" (Figma E-MSG-PICK): before booking, every campsite in the lottery is listed
  * as its own box with its owner, even two campsites of the same owner, since a conversation is
  * about one campsite. Tapping one opens that campsite's conversation.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun MessageOwnerPickerScreen(container: AppContainer, profile: UserProfile, lotteryId: String, onBack: () -> Unit, onChat: (Chat) -> Unit) {

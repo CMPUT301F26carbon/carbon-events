@@ -1,4 +1,4 @@
-/*
+/**
  * StayCalendar.kt (Suvir)
  *
  * The month calendar winners pick their nights on, with nights already taken greyed out.
@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 /**
  * The inline month calendar from Figma E-WON: nights in the booking period can be picked,
  * nights other winners booked are struck out, and the chosen stay is highlighted.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun StayCalendar(start: Long, end: Long, checkIn: Long?, checkOut: Long?, taken: Set<Long>, onTap: (Long) -> Unit) {

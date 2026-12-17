@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryRules.kt (Vaibhav)
  *
  * Lottery rules: the fair random draw, the automatic draw scheduler and the waitlist rules.
@@ -21,7 +21,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
-/** Supplies the current time in epoch milliseconds. */
+/**
+ * Supplies the current time in epoch milliseconds.
+ *
+ * @author Vaibhav Baswala
+ */
 fun interface Clock {
     /** @return the current time in epoch milliseconds. */
     fun now(): Long
@@ -37,6 +41,8 @@ fun interface Clock {
  * A clock that returns whatever time it is set to. Used by tests and previews.
  *
  * @property time the time [now] returns, in epoch milliseconds.
+ *
+ * @author Vaibhav Baswala
  */
 class FixedClock(var time: Long) : Clock {
     override fun now(): Long = time
@@ -47,7 +53,11 @@ class FixedClock(var time: Long) : Clock {
     }
 }
 
-/** Result of a draw: every entry with its new status, plus one notification per entrant. */
+/**
+ * Result of a draw: every entry with its new status, plus one notification per entrant.
+ *
+ * @author Vaibhav Baswala
+ */
 data class DrawResult(
     /** All waiting-list entries, each marked [EntryStatus.WON] or [EntryStatus.LOST]. */
     val entries: List<WaitlistEntry>,
@@ -61,6 +71,8 @@ data class DrawResult(
 /**
  * Pure lottery operations. Repositories persist results and notification records; this object
  * does not deliver Android notifications. Supply a seeded Random for repeatable tests.
+ *
+ * @author Vaibhav Baswala
  */
 object LotteryDrawer {
 
@@ -241,6 +253,8 @@ object LotteryDrawer {
  * @param lotteries the lottery repository.
  * @param clock time source.
  * @param tickMillis how often to re-check while lotteries are unchanged.
+ *
+ * @author Vaibhav Baswala
  */
 class DrawScheduler(
     private val lotteries: LotteryRepository,
@@ -320,6 +334,8 @@ class DrawScheduler(
  * Why joining or leaving a waiting list was refused.
  *
  * @property message what the entrant is told.
+ *
+ * @author Vaibhav Baswala
  */
 enum class WaitlistError(val message: String) {
     NOT_OPEN_YET("Registration for this lottery hasn't opened yet."),
@@ -333,10 +349,16 @@ enum class WaitlistError(val message: String) {
  * Thrown by repositories when a waiting-list change breaks a [WaitlistPolicy] rule.
  *
  * @property error why joining or leaving was refused.
+ *
+ * @author Vaibhav Baswala
  */
 class WaitlistException(val error: WaitlistError) : Exception(error.message)
 
-/** Rules for joining and leaving lottery waiting lists. */
+/**
+ * Rules for joining and leaving lottery waiting lists.
+ *
+ * @author Vaibhav Baswala
+ */
 object WaitlistPolicy {
 
     /**

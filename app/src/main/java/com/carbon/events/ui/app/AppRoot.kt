@@ -1,4 +1,4 @@
-/*
+/**
  * AppRoot.kt (Tausif)
  *
  * App root: picks splash, setup or the right role, plus shared helpers, maps and
@@ -81,6 +81,8 @@ import kotlinx.coroutines.flow.flow
  * @property profile the signed-in profile, or null.
  * @property deepLinkCampsiteId campsite a scanned QR code or link should open, or null.
  * @property onDeepLinkConsumed called once that campsite has been opened.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AppSession(
     val container: AppContainer,
@@ -101,6 +103,8 @@ val LocalAppSession = staticCompositionLocalOf<AppSession> { error("EventsApp pr
  * active role. MainActivity passes in each area so every teammate's part plugs in here.
  *
  * @param showSplash whether to hold the splash briefly (off in UI tests).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun EventsApp(
@@ -178,6 +182,8 @@ fun EventsApp(
 /**
  * Shows [content] with a red "Offline demo" strip across the top when [enabled]: the build has no
  * Firebase config, so nothing is saved to the server and everything is lost when the app closes.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun OfflineDemoFrame(enabled: Boolean, content: @Composable () -> Unit) {
@@ -200,6 +206,8 @@ fun OfflineDemoFrame(enabled: Boolean, content: @Composable () -> Unit) {
  * Shows [content] with a strip across the top while some live data couldn't be loaded after its
  * retries ([LoadErrors]), saying so with Try again, so an empty list isn't mistaken for "nothing
  * here" (B15).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun LoadErrorFrame(content: @Composable () -> Unit) {
@@ -219,7 +227,11 @@ fun LoadErrorFrame(content: @Composable () -> Unit) {
     }
 }
 
-/** Remembers, on this phone only, the first name of whoever last signed in, for the splash greeting. */
+/**
+ * Remembers, on this phone only, the first name of whoever last signed in, for the splash greeting.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 object ReturningUser {
     private const val PREFS = "returning_user"
     private const val KEY = "first_name"
@@ -234,12 +246,20 @@ object ReturningUser {
     }
 }
 
-/** Creates (or reuses) a view model of type [VM] built from the [container]. */
+/**
+ * Creates (or reuses) a view model of type [VM] built from the [container].
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 inline fun <reified VM : ViewModel> containerViewModel(container: AppContainer, key: String? = null, crossinline create: (AppContainer) -> VM): VM =
     viewModel(key = key) { create(container) }
 
-/** Emits the current time now and then every [periodMillis], for countdowns. */
+/**
+ * Emits the current time now and then every [periodMillis], for countdowns.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun nowTicker(clock: Clock, periodMillis: Long = 30_000L): Flow<Long> = flow {
     while (true) {
         emit(clock.now())
@@ -247,7 +267,11 @@ fun nowTicker(clock: Clock, periodMillis: Long = 30_000L): Flow<Long> = flow {
     }
 }
 
-/** A message suitable for showing the user when [this] is thrown by a repository call. */
+/**
+ * A message suitable for showing the user when [this] is thrown by a repository call.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun Throwable.userMessage(): String {
     var t: Throwable? = this
     while (t != null) {
@@ -274,7 +298,11 @@ fun Throwable.userMessage(): String {
     return "Something went wrong. Try again."
 }
 
-/** Small map with a pin at the campsite (OpenStreetMap). [onClick] makes it tappable. */
+/**
+ * Small map with a pin at the campsite (OpenStreetMap). [onClick] makes it tappable.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 96.dp, onClick: (() -> Unit)? = null) {
     Box(modifier.fillMaxWidth().height(height).clip(EventsShapes.Medium).background(EventsColors.SurfaceSoft)) {
@@ -287,6 +315,8 @@ fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Mod
  *
  * @param initial starting pin, or null to centre on Banff.
  * @param onConfirm called with the chosen latitude and longitude.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun MapPickerDialog(initial: Pair<Double, Double>?, onConfirm: (Double, Double) -> Unit, onDismiss: () -> Unit) {
@@ -309,7 +339,11 @@ fun MapPickerDialog(initial: Pair<Double, Double>?, onConfirm: (Double, Double) 
     }
 }
 
-/** Encodes [text] as a QR code bitmap of [sizePx] pixels (dark plum on white). */
+/**
+ * Encodes [text] as a QR code bitmap of [sizePx] pixels (dark plum on white).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun qrBitmap(text: String, sizePx: Int = 512): ImageBitmap = qrAndroidBitmap(text, sizePx).asImageBitmap()
 
 /**
@@ -327,6 +361,8 @@ private fun qrAndroidBitmap(text: String, sizePx: Int): Bitmap {
  * Shows the QR code for [payload] on a white rounded tile (Figma: radius 9).
  *
  * @param withLogo draws the Events mark in the centre, as on the Figma promo QR.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun QrCodeImage(payload: String, size: Dp = 180.dp, modifier: Modifier = Modifier, withLogo: Boolean = false) {
@@ -347,6 +383,8 @@ fun QrCodeImage(payload: String, size: Dp = 180.dp, modifier: Modifier = Modifie
  * (US 02.02.01). Uses MediaStore, which needs no storage permission on Android 10+.
  *
  * @return true if the image was written.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 fun saveQrToPhotos(context: Context, payload: String, title: String): Boolean = runCatching {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
@@ -366,6 +404,8 @@ fun saveQrToPhotos(context: Context, payload: String, title: String): Boolean = 
  * ([withImageDecoder] is false there).
  *
  * @return the encoded image, or null if it could not be read.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 fun compressImageToBase64(
     context: Context,
@@ -411,13 +451,21 @@ private fun decodeWithBitmapFactory(context: Context, uri: Uri, maxSide: Int): B
     return Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
 }
 
-/** True if [base64] decodes to an image (used by tests and validation). */
+/**
+ * True if [base64] decodes to an image (used by tests and validation).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun isValidImage(base64: String): Boolean = runCatching {
     val bytes = Base64.decode(base64, Base64.DEFAULT)
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size) != null
 }.getOrDefault(false)
 
-/** Shown instead of the app when an admin has blocked or removed this profile. */
+/**
+ * Shown instead of the app when an admin has blocked or removed this profile.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun BlockedScreen(profile: UserProfile, onSignOut: () -> Unit) {
     TwilightSky {
@@ -439,7 +487,11 @@ fun BlockedScreen(profile: UserProfile, onSignOut: () -> Unit) {
     }
 }
 
-/** The profile couldn't be read: offer to try again instead of showing sign-up, which would make a second profile. */
+/**
+ * The profile couldn't be read: offer to try again instead of showing sign-up, which would make a second profile.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun ProfileLoadFailedScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
     TwilightSky {
@@ -461,7 +513,11 @@ fun ProfileLoadFailedScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
     }
 }
 
-/** Whether the splash has already shown since the app process started. */
+/**
+ * Whether the splash has already shown since the app process started.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 object SplashOnce {
     /** Whether the splash has been shown since the app started. */
     @Volatile var shown: Boolean = false

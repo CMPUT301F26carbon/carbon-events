@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteSearch.kt (Vaibhav)
  *
  * Searching, filtering and sorting campsites.
@@ -7,7 +7,11 @@
  */
 package com.carbon.events
 
-/** Searches campsites by keyword. */
+/**
+ * Searches campsites by keyword.
+ *
+ * @author Vaibhav Baswala
+ */
 object CampsiteSearch {
 
     /**
@@ -40,6 +44,8 @@ object CampsiteSearch {
  * How search results are ordered.
  *
  * @property label name shown in the sort menu.
+ *
+ * @author Vaibhav Baswala
  */
 enum class SearchSort(val label: String) { BEST("Best match"), NEAREST("Nearest"), PRICE("Lowest price"), RATING("Top rated") }
 
@@ -56,6 +62,8 @@ enum class SearchSort(val label: String) { BEST("Best match"), NEAREST("Nearest"
  * @property sort ordering applied after every enabled filter is satisfied.
  * @property amenities each must appear in the campsite's amenities or tags (Figma "Amenities").
  * @property stayUntil last day of the stay to search for, or null for any.
+ *
+ * @author Vaibhav Baswala
  */
 data class SearchFilters(
     val guests: Int? = null,
@@ -81,7 +89,11 @@ val AMENITY_FILTERS: Map<String, List<String>> = linkedMapOf(
     "Parking" to listOf("parking"),
 )
 
-/** Applies [SearchFilters] to keyword results. */
+/**
+ * Applies [SearchFilters] to keyword results.
+ *
+ * @author Vaibhav Baswala
+ */
 object CampsiteFilter {
     /**
      * @param results keyword matches, best first.

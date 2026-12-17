@@ -1,4 +1,4 @@
-/*
+/**
  * Repositories.kt (Vaibhav)
  *
  * What the screens can read and change (profiles, campsites, lotteries, notifications), the
@@ -13,7 +13,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Reads and writes user profiles and the phones they trust. */
+/**
+ * Reads and writes user profiles and the phones they trust.
+ *
+ * @author Vaibhav Baswala
+ */
 interface ProfileRepository {
     /** Emits the user ID this phone is trusted for, or null if it isn't trusted. */
     fun observeUserIdForDevice(deviceId: String): Flow<String?>
@@ -99,7 +103,11 @@ interface ProfileRepository {
     fun observeProfiles(): Flow<List<UserProfile>>
 }
 
-/** Reads and writes campsites. */
+/**
+ * Reads and writes campsites.
+ *
+ * @author Vaibhav Baswala
+ */
 interface CampsiteRepository {
     /** Emits every campsite, and every later change. */
     fun observeCampsites(): Flow<List<Campsite>>
@@ -126,7 +134,11 @@ interface CampsiteRepository {
     suspend fun deleteCampsite(id: String, now: Long = System.currentTimeMillis())
 }
 
-/** Reads and writes lotteries and their waiting lists. */
+/**
+ * Reads and writes lotteries and their waiting lists.
+ *
+ * @author Vaibhav Baswala
+ */
 interface LotteryRepository {
     /** Emits every lottery. */
     fun observeLotteries(): Flow<List<Lottery>>
@@ -277,7 +289,11 @@ interface LotteryRepository {
     suspend fun closeEarly(lotteryId: String, now: Long)
 }
 
-/** Reads user notifications. Most are written by [LotteryRepository] (draws, joins, cancellations). */
+/**
+ * Reads user notifications. Most are written by [LotteryRepository] (draws, joins, cancellations).
+ *
+ * @author Vaibhav Baswala
+ */
 interface NotificationRepository {
     /** Emits the notifications for one user, newest first. */
     fun observeNotifications(recipientId: String): Flow<List<AppNotification>>
@@ -308,6 +324,8 @@ interface NotificationRepository {
  * ```
  *
  * Inside the app a lottery's ID is "campsiteId/lotteryId", so one string finds its document.
+ *
+ * @author Vaibhav Baswala
  */
 object Paths {
     /** Logins, by Firebase Authentication UID, pointing to their profile. */
@@ -352,10 +370,16 @@ object Paths {
 /**
  * Thrown by [ProfileRepository.observeProfileForAccount] when the profile can't be read (no
  * connection, or the server refused), so the app doesn't mistake it for having no profile.
+ *
+ * @author Vaibhav Baswala
  */
 class ProfileLoadException(cause: Throwable? = null) : Exception("Couldn't load your profile.", cause)
 
-/** Generates readable document IDs. */
+/**
+ * Generates readable document IDs.
+ *
+ * @author Vaibhav Baswala
+ */
 object Ids {
     private const val TAIL_CHARS = "abcdefghijkmnpqrstuvwxyz23456789"
     private val months = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")

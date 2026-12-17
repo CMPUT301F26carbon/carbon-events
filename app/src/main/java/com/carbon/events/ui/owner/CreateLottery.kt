@@ -1,4 +1,4 @@
-/*
+/**
  * CreateLottery.kt (Aditya, Vaibhav)
  *
  * Creating and editing a lottery: campsites (yours, and other owners' by invitation), registration
@@ -67,6 +67,9 @@ private const val DAY = 24 * 60 * MIN
  * @param presetCampsiteId campsite chosen before opening, or null to pick here.
  * @param onPublished called with the lottery's ID after saving.
  * @param lotteryId the lottery to edit, or null to create a new one.
+ *
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
  */
 @Composable
 fun CreateLotteryScreen(container: AppContainer, presetCampsiteId: String?, onBack: () -> Unit, onPublished: (String) -> Unit, lotteryId: String? = null) {
@@ -248,6 +251,9 @@ private const val MAX_WAITLIST_CAP = 9999
  * @property errors problems to show under each field.
  * @property saving whether a save is in progress.
  * @property message error to show, or null.
+ *
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
  */
 data class CreateLotteryState(
     val loading: Boolean = false,
@@ -320,6 +326,9 @@ data class CreateLotteryState(
  *
  * @param presetCampsiteId campsite chosen before opening the form, if any.
  * @param lotteryId lottery to edit, or null to create a new one.
+ *
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
  */
 class CreateLotteryViewModel(private val container: AppContainer, presetCampsiteId: String?, lotteryId: String? = null) : ViewModel() {
     private val _state = MutableStateFlow(CreateLotteryState(selectedId = presetCampsiteId, editing = lotteryId != null, loading = lotteryId != null, ownerId = container.userId))

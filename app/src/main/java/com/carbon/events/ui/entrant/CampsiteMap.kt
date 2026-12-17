@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteMap.kt (Ansh)
  *
  * The full-screen map of campsites with a card for the one tapped.
@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.map
 
 /**
  * Every campsite with a pin on a full-screen map (Figma E-MAP). Tapping a pin's label opens it.
+ *
+ * @author Ansh Rajput
  */
 @Composable
 fun CampsiteMapScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) -> Unit) {

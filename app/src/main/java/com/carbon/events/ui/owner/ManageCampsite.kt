@@ -1,4 +1,4 @@
-/*
+/**
  * ManageCampsite.kt (Rayner, Aditya)
  *
  * One campsite for its owner: the screen after publishing it, the promo QR code, and the
@@ -60,7 +60,12 @@ import kotlinx.coroutines.launch
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-/** "Your Campsite Is Live!" with the generated promo QR code (Figma O-PUBLISHED, US 02.02.01). */
+/**
+ * "Your Campsite Is Live!" with the generated promo QR code (Figma O-PUBLISHED, US 02.02.01).
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ */
 @Composable
 fun PublishedScreen(container: AppContainer, campsiteId: String, onCreateLottery: () -> Unit, onDone: () -> Unit) {
     val vm = containerViewModel(container, key = "published-$campsiteId") { ManageCampsiteViewModel(it, campsiteId) }
@@ -122,6 +127,9 @@ private fun QrDownloadButton(save: () -> Boolean) {
  *
  * @param onEditLottery opens the lottery form in edit mode for the given lottery ID.
  * @param onBookings opens this campsite's bookings.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
  */
 @Composable
 fun ManageCampsiteScreen(
@@ -284,6 +292,9 @@ internal fun DrawNowButton(working: Boolean, onClick: () -> Unit) {
  * @property drawing whether a draw is running.
  * @property deleting whether the campsite is being deleted.
  * @property message error to show, or null.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
  */
 data class ManageState(
     val loading: Boolean = true, val campsite: Campsite? = null, val lottery: Lottery? = null, val now: Long = 0L, val bookedCount: Int = 0, val drawing: Boolean = false,
@@ -295,7 +306,12 @@ data class ManageState(
     val message: String? = null,
 )
 
-/** One of my campsites with its QR code and current lottery (US 02.01.04, US 02.02.01). */
+/**
+ * One of my campsites with its QR code and current lottery (US 02.01.04, US 02.02.01).
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ */
 class ManageCampsiteViewModel(private val container: AppContainer, private val campsiteId: String) : ViewModel() {
     private val drawing = MutableStateFlow(false)
     private val removal = MutableStateFlow(ManageState())

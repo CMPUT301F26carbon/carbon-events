@@ -1,4 +1,4 @@
-/*
+/**
  * Notifications.kt (Suvir)
  *
  * The notifications list: draw results, owners' messages and updates, newest first.
@@ -49,6 +49,8 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
 /**
  * Notifications (Figma E-NOTIFS, E-NOTIFS-CHAT): results, spots, warnings and messages from
  * owners (tap to reply), newest first, then "Manage notification preferences in Profile".
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun NotificationsScreen(
@@ -110,7 +112,11 @@ fun NotificationsScreen(
 @Composable
 private fun GroupLabel(text: String) = Text(text, style = EventsType.LabelSmall, color = EventsColors.TextSoft)
 
-/** One conversation in the bell list: who it's with, the latest message, time and unread count. */
+/**
+ * One conversation in the bell list: who it's with, the latest message, time and unread count.
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun InboxChatRow(r: InboxRow, now: Long, onClick: () -> Unit) {
     DuskCard(
@@ -180,7 +186,11 @@ private fun NotificationCard(n: AppNotification, isNew: Boolean, now: Long, onCl
     }
 }
 
-/** Notifications for the current user; marks them read when the screen is opened. */
+/**
+ * Notifications for the current user; marks them read when the screen is opened.
+ *
+ * @author Suvir Duggal
+ */
 class NotificationsViewModel(private val container: AppContainer) : ViewModel() {
     /** Notifications, newest first (null while loading). */
     val notifications: StateFlow<List<AppNotification>?> = container.notifications.observeNotifications(container.userId)

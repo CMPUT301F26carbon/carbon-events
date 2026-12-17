@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryGroups.kt (Aditya, Suvir)
  *
  * One lottery over several campsites (Figma O-LOTTERY-NEW-CAMPSITES, E-WON-PICK). An owner who
@@ -14,7 +14,12 @@ package com.carbon.events
 import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 
-/** The rules for lotteries that were published together. */
+/**
+ * The rules for lotteries that were published together.
+ *
+ * @author Aditya Nair
+ * @author Suvir Duggal
+ */
 object LotteryGroups {
 
     /** A new ID for the campsites published together at [now], e.g. "grp-lq3k2f9a-7m". */
@@ -118,6 +123,9 @@ object LotteryGroups {
  * waitlist now, for every campsite in it, and the draw runs as if the closing time had come.
  * Other owners' campsites in a shared lottery follow on their own owners' phones, since each
  * owner draws their own campsite (US 02.05.01). Unanswered invitations stop working.
+ *
+ * @author Aditya Nair
+ * @author Suvir Duggal
  */
 object LotteryClosing {
     /** Why a lottery can't be closed now. */

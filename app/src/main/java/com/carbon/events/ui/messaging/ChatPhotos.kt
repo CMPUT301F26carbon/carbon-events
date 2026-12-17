@@ -1,4 +1,4 @@
-/*
+/**
  * ChatPhotos.kt (Tausif)
  *
  * Photos in a chat: the button that picks one from the phone, the preview above the message box
@@ -42,6 +42,8 @@ import androidx.compose.ui.window.DialogProperties
 /**
  * The round photo button beside the message box. It opens the phone's photo picker and hands
  * back the chosen photo, shrunk to [ChatPhotos.MAX_SIDE] pixels, or null if it couldn't be read.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun ChatPhotoButton(onPicked: (String?) -> Unit, enabled: Boolean = true) {
@@ -57,7 +59,11 @@ fun ChatPhotoButton(onPicked: (String?) -> Unit, enabled: Boolean = true) {
     ) { EventsIcon(R.drawable.ic_image, tint = EventsColors.Text, size = 22.dp, contentDescription = "Add a photo") }
 }
 
-/** The photo waiting to be sent, above the message box, with a cross to take it off. */
+/**
+ * The photo waiting to be sent, above the message box, with a cross to take it off.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun PendingPhoto(base64: String, onRemove: () -> Unit, modifier: Modifier = Modifier) {
     val bitmap = remember(base64) { decodeBase64Image(base64) }
@@ -71,7 +77,11 @@ fun PendingPhoto(base64: String, onRemove: () -> Unit, modifier: Modifier = Modi
     }
 }
 
-/** A photo inside a message bubble; tapping it opens it full screen, and [onLongClick] (if given) runs on a long press. */
+/**
+ * A photo inside a message bubble; tapping it opens it full screen, and [onLongClick] (if given) runs on a long press.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun MessagePhoto(base64: String, messageId: String, onLongClick: (() -> Unit)? = null, onOpen: () -> Unit) {
     val bitmap = remember(base64) { decodeBase64Image(base64) }
@@ -86,7 +96,11 @@ fun MessagePhoto(base64: String, messageId: String, onLongClick: (() -> Unit)? =
     }
 }
 
-/** A chat photo full screen on black, closed with the cross or the back button. */
+/**
+ * A chat photo full screen on black, closed with the cross or the back button.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun PhotoViewer(base64: String, onClose: () -> Unit) {
     val bitmap = remember(base64) { decodeBase64Image(base64) }

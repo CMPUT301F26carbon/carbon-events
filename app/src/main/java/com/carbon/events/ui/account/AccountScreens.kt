@@ -1,4 +1,4 @@
-/*
+/**
  * AccountScreens.kt (Tausif)
  *
  * The account screens: Welcome, Sign in, Create account, Your details, Terms and Trust
@@ -56,6 +56,8 @@ private const val SIGN_UP_STEPS = 4
  * The account flow shown while nobody is signed in (or sign-up is unfinished).
  *
  * @param account an account signed in without a profile yet, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun AccountFlow(container: AppContainer, account: AuthAccount?) {
@@ -214,6 +216,8 @@ private fun TrustScreen(s: AccountState, vm: AccountViewModel, deviceName: Strin
 /**
  * Figma S-TRUST shown after signing in on a phone that isn't trusted yet; Home opens after the
  * choice.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun SignInTrustScreen(container: AppContainer, profile: UserProfile) {

@@ -1,4 +1,4 @@
-/*
+/**
  * FirestoreEventsStore.kt (Vaibhav)
  *
  * The Firestore version of every repository: what the app reads and writes on the server.
@@ -38,6 +38,8 @@ private const val SERVER_CHECK_MS = 5_000L
  * so each costs the size of its result, not the size of the database.
  *
  * @param db the Firestore instance.
+ *
+ * @author Vaibhav Baswala
  */
 class FirestoreEventsStore(private val db: FirebaseFirestore) :
     ProfileRepository, CampsiteRepository, LotteryRepository, NotificationRepository, SocialRepository {
