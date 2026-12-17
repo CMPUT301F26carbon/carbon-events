@@ -156,11 +156,10 @@ interface LotteryRepository {
     fun observeEntriesForEntrant(entrantId: String): Flow<List<WaitlistEntry>>
 
     /**
-     * Adds an entrant to a waiting list and, when [notify] is true, files the "You joined"
-     * notification in their notifications.
+     * Adds an entrant to a waiting list.
      * @throws com.carbon.events.WaitlistException if the lottery rules refuse it.
      */
-    suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long, notify: Boolean = true)
+    suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long)
 
     /**
      * Removes an entrant from a waiting list.
@@ -277,7 +276,7 @@ interface LotteryRepository {
     suspend fun closeEarly(lotteryId: String, now: Long)
 }
 
-/** Reads user notifications. Most are written by [LotteryRepository] (draws, joins, cancellations). */
+/** Reads user notifications. Notifications are written by [LotteryRepository.runDrawIfDue]. */
 interface NotificationRepository {
     /** Emits the notifications for one user, newest first. */
     fun observeNotifications(recipientId: String): Flow<List<AppNotification>>
