@@ -2,7 +2,7 @@
  * CampsiteInfo.kt (Ansh)
  *
  * The parts of a campsite's details page under its name: what it offers and who hosts it, when
- * guests can stay, its rules and cancellation policy, the lottery card, "Notify me", and the
+ * guests can stay, its rules and cancellation policy, "Notify me", and the
  * link to report it.
  *
  * Stories in this file:
@@ -121,39 +121,3 @@ fun NotifyMeCard(on: Boolean, onToggle: () -> Unit) {
     }
 }
 
-/** Lottery card (Figma): radius 16, #3E3A8A, or green once the entrant has joined. */
-@Composable
-fun LotteryCard(lottery: Lottery?, action: LotteryAction, now: Long, alsoIn: List<String> = emptyList()) {
-    val joined = action == LotteryAction.JOINED
-    DuskCard(
-        Modifier.fillMaxWidth().testTag("lottery_card"),
-        padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-        color = if (joined) EventsColors.GreenContainer else EventsColors.PrimaryContainer,
-        shape = RoundedCornerShape(16.dp),
-        spacing = 8.dp,
-    ) {
-        Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when {
-                    joined -> "You’re in · ${spots(lottery?.winnerCount ?: 0)}"
-                    lottery == null -> "Lottery"
-                    else -> "Lottery · ${spots(lottery.winnerCount)}"
-                },
-                style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f),
-            )
-            if (joined) StatusTag("Joined", TagTone.GREEN) else LotteryStatusTag(lottery, now)
-        }
-        if (lottery == null) {
-            Text("The owner hasn’t opened a lottery for this campsite yet.", style = EventsType.BodySmall, color = EventsColors.OnPrimaryContainer)
-        } else {
-            DetailRow(R.drawable.ic_calendar, "Registration", formatRange(lottery.registrationStart, lottery.registrationEnd))
-            DetailRow(R.drawable.ic_trophy, "Draw · winners", "${formatDay(lottery.registrationEnd)} · ${spots(lottery.winnerCount)}")
-            DetailRow(R.drawable.ic_group, "On waitlist", lottery.waitlistCap?.let { "${lottery.entrantCount} / $it" } ?: "${lottery.entrantCount}")
-            // One lottery over several campsites: joining here enters you for all of them.
-            if (alsoIn.isNotEmpty()) Text(
-                "This lottery also covers ${alsoIn.joinToString(" and ")}. Joining enters you for every campsite in it; if you win more than one, you choose.",
-                style = EventsType.Caption, color = EventsColors.OnPrimaryContainer, modifier = Modifier.testTag("lottery_also_in"),
-            )
-        }
-    }
-}

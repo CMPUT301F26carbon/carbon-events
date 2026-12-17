@@ -4,9 +4,6 @@
  * Purpose: Unit tests for Explore.kt: the filter summary chips (US 01.01.02), the lottery shown for a
  * campsite (the one taking entries now, not just the newest), vibe icons and remembered chats.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
