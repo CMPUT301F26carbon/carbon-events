@@ -74,6 +74,7 @@ fun vibeIcon(tag: String): Int = when {
  *
  * @param onSearch opens Search, optionally pre-filled with a vibe tag.
  * @param onOpen opens a campsite's details.
+ * @param onLottery opens a lottery's page, from a featured lottery card or its View button.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -85,6 +86,7 @@ fun ExploreScreen(
     onNotifications: () -> Unit,
     onProfile: () -> Unit,
     onFilters: () -> Unit = {},
+    onLottery: (String) -> Unit = {},
 ) {
     val vm = containerViewModel(container) { ExploreViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -153,7 +155,7 @@ fun ExploreScreen(
                         val f = featured[page]
                         val offset = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
                         FeaturedLotteryCard(
-                            f.campsite, f.lottery!!, state.now, { onOpen(f.campsite.id) },
+                            f.campsite, f.lottery!!, state.now, { onLottery(f.lottery.id) },
                             Modifier.graphicsLayer {
                                 val scale = 1f - 0.14f * offset
                                 scaleX = scale; scaleY = scale; alpha = 1f - 0.45f * offset
@@ -182,13 +184,36 @@ fun ExploreScreen(
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-/** The lottery entrants should see for a campsite: the newest one. */
-fun currentLottery(lotteries: List<Lottery>): Lottery? = lotteries.maxByOrNull { it.registrationStart }
+/**
+ * The lottery to show for a campsite at time [now], so scheduling next month's lottery never
+ * hides the one people can join today. In order: one taking entries now (closing soonest), one
+ * waiting for its draw, the next one to open, then the most recently drawn.
+ */
+fun currentLottery(lotteries: List<Lottery>, now: Long): Lottery? =
+    lotteries.filter { it.isRegistrationOpen(now) }.minByOrNull { it.registrationEnd }
+        ?: lotteries.filter { it.isDrawDue(now) }.maxByOrNull { it.registrationEnd }
+        ?: lotteries.filter { it.isUpcoming(now) }.minByOrNull { it.registrationStart }
+        ?: lotteries.maxByOrNull { it.drawnAt ?: it.registrationStart }
 
-/** A campsite with its current lottery, if any. */
+/**
+ * A campsite with its current lottery, if any.
+ *
+ * @property campsite the campsite.
+ * @property lottery its current lottery, or null.
+ */
 data class CampsiteWithLottery(val campsite: Campsite, val lottery: Lottery?)
 
-/** State of the Explore (home) screen. */
+/**
+ * State of the Explore (home) screen.
+ *
+ * @property loading whether campsites are still loading.
+ * @property featured campsites with open lotteries shown at the top.
+ * @property all every campsite.
+ * @property tags tags to filter by.
+ * @property unreadCount unread notifications for the bell.
+ * @property unreadChats unread chat messages.
+ * @property now current time (epoch ms).
+ */
 data class ExploreState(
     val loading: Boolean = true,
     val featured: List<CampsiteWithLottery> = emptyList(),
@@ -210,7 +235,7 @@ class ExploreViewModel(container: AppContainer) : ViewModel() {
         container.social.observeChatsFor(container.userId),
     ) { sites, lotteries, notes, now, chats ->
         val byCampsite = lotteries.groupBy { it.campsiteId }
-        val all = sites.map { CampsiteWithLottery(it, currentLottery(byCampsite[it.id].orEmpty())) }
+        val all = sites.map { CampsiteWithLottery(it, currentLottery(byCampsite[it.id].orEmpty(), now)) }
         ExploreState(
             loading = false,
             featured = all.filter { it.lottery?.let { l -> l.isRegistrationOpen(now) || l.isUpcoming(now) } == true }

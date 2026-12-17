@@ -4,9 +4,6 @@
  * Purpose: Compose and unit tests for Branding.kt: decoding uploaded photos, the splash screen, the scene art,
  * and the drawn twilight sky: its size on phones and tablets, the twinkling stars and the flowing aurora.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

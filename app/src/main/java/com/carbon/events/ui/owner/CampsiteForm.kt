@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +71,17 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
     val s by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMap by rememberSaveable { mutableStateOf(false) }
+    val here by DeviceLocation.location.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { if (DeviceLocation.hasPermission(context)) DeviceLocation.refresh(context) }
+    LaunchedEffect(here) { vm.phoneLocation = here }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) DeviceLocation.refresh(context)
+    }
+    LaunchedEffect(Unit) {
+        if (asksForLocationOnOpen(campsiteId == null, DeviceLocation.hasPermission(context))) {
+            runCatching { askLocation.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }
+        }
+    }
     var customTag by rememberSaveable { mutableStateOf("") }
     var addingTag by rememberSaveable { mutableStateOf(false) }
     var photoError by remember { mutableStateOf(false) }
@@ -116,16 +128,38 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
             }
             if (photoError) Text("Couldn’t read that photo. Try another one.", style = EventsType.Caption, color = EventsColors.Danger)
 
-            EventsTextField(s.name, { v -> vm.update(Field.NAME) { it.copy(name = v) } }, "Campsite name", Modifier.testTag("form_name"), "e.g. Bow River Sites", s.errors[Field.NAME])
-            EventsTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
+            EventsTextField(s.name, { v -> vm.update(Field.NAME) { it.copy(name = v.take(CampsiteValidator.MAX_NAME)) } }, "Campsite name", Modifier.testTag("form_name"), "e.g. Bow River Sites", s.errors[Field.NAME])
+            EventsTextField(s.location, { v -> vm.update(Field.LOCATION) { it.copy(location = v.take(CampsiteValidator.MAX_LOCATION)) } }, "Location", Modifier.testTag("form_location"), "e.g. Banff, AB", s.errors[Field.LOCATION], R.drawable.ic_location)
             // Figma O-EDIT: a map preview under the location; tap it to set or move the pin.
             Box(
                 Modifier.fillMaxWidth().height(84.dp).clip(EventsShapes.Medium).clickable { showMap = true }.testTag("form_map"),
             ) {
-                if (s.latitude != null && s.longitude != null) MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { showMap = true })
-                else Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
-                    MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
+                val phone = here
+                when {
+                    s.latitude != null && s.longitude != null -> MapPreview(s.latitude!!, s.longitude!!, s.location.ifBlank { "Campsite" }, height = 84.dp, onClick = { showMap = true })
+                    campsiteId == null && phone != null -> {
+                        MapPreview(phone.latitude, phone.longitude, "Your location", height = 84.dp, onClick = { showMap = true })
+                        Text(
+                            "Your location · tap to change",
+                            style = EventsType.Caption, color = EventsColors.Text,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(EventsShapes.Small)
+                                .background(EventsColors.Surface).padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                    else -> Box(Modifier.fillMaxSize().background(EventsColors.SurfaceSoft), contentAlignment = Alignment.Center) {
+                        MetaItem(R.drawable.ic_map, "Tap to set the location on the map", EventsColors.TextSecondary)
+                    }
                 }
+            }
+            s.errors[Field.MAP_PIN]?.let { Text(it, style = EventsType.Caption, color = EventsColors.Danger, modifier = Modifier.testTag("form_map_error")) }
+            if (campsiteId == null && s.latitude == null && here == null) {
+                SecondaryButton(
+                    "Use my location", {
+                        if (DeviceLocation.hasPermission(context)) DeviceLocation.refresh(context)
+                        else askLocation.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    },
+                    Modifier.fillMaxWidth().testTag("form_use_location"), icon = R.drawable.ic_location, size = ButtonSize.SMALL,
+                )
             }
 
             Stepper(s.maxOccupancy, { v -> vm.update(Field.OCCUPANCY) { it.copy(maxOccupancy = v) } }, 1, 50, "Max occupancy", supporting = "Guests per site")
@@ -153,7 +187,7 @@ fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId
         }
     }
     if (showMap) {
-        MapPickerDialog(s.latitude?.let { lat -> s.longitude?.let { lat to it } }, onConfirm = { lat, lng -> vm.setPin(lat, lng); showMap = false }, onDismiss = { showMap = false })
+        MapPickerDialog(mapPickerStart(s.latitude, s.longitude, here), onConfirm = { lat, lng -> vm.setPin(lat, lng); showMap = false }, onDismiss = { showMap = false })
     }
 }
 
@@ -176,12 +210,32 @@ private fun ColumnScope.AvailabilityStep(s: CampsiteFormState, vm: CampsiteFormV
             }
         }
         MetaItem(R.drawable.ic_calendar, s.cancellation.summary, EventsColors.TextSecondary)
-        EventsTextField(s.rules, { v -> vm.update { it.copy(rules = v) } }, "Campsite rules", Modifier.testTag("form_rules"), "e.g. Quiet hours 10 PM – 7 AM, pets on a leash", singleLine = false, minLines = 3, supporting = "Guests accept these when they book.")
+        EventsTextField(s.rules, { v -> vm.update { it.copy(rules = v.take(CampsiteValidator.MAX_RULES)) } }, "Campsite rules", Modifier.testTag("form_rules"), "e.g. Quiet hours 10 PM – 7 AM, pets on a leash", singleLine = false, minLines = 3, supporting = "Guests accept these when they book.")
         if (s.message != null) Text(s.message, style = EventsType.BodySmall, color = EventsColors.Danger)
     }
 }
 
-/** State of the campsite registration / edit form. */
+/**
+ * State of the campsite registration / edit form.
+ *
+ * @property loading whether the campsite is still loading (when editing).
+ * @property name campsite name.
+ * @property location location text.
+ * @property latitude map pin latitude, or null.
+ * @property longitude map pin longitude, or null.
+ * @property maxOccupancy guests per site.
+ * @property amenities amenities text.
+ * @property description description text.
+ * @property tags chosen tags.
+ * @property price price per night typed.
+ * @property imageBase64 photo as compressed base64 JPEG, or null.
+ * @property rules campsite rules guests accept.
+ * @property cancellation refund rules.
+ * @property step form step shown (1 details, 2 price and rules).
+ * @property errors problems to show under each field.
+ * @property saving whether a save is in progress.
+ * @property message error to show, or null.
+ */
 data class CampsiteFormState(
     val loading: Boolean = false,
     val name: String = "",
@@ -251,13 +305,19 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
     }
 
     /** Sets the map pin. */
-    fun setPin(lat: Double, lng: Double) = update(Field.LOCATION) { it.copy(latitude = lat, longitude = lng) }
+    fun setPin(lat: Double, lng: Double) = update(Field.LOCATION, Field.MAP_PIN) { it.copy(latitude = lat, longitude = lng) }
+
+    /** A new campsite with no pin and no known phone location must have its spot set on the map first. */
+    private fun pinError(s: CampsiteFormState): Map<Field, String> =
+        if (original == null && campsiteId == null && newCampsitePin(s.latitude, s.longitude, phoneLocation) == null) {
+            mapOf(Field.MAP_PIN to "Tap the map to set where the campsite is.")
+        } else emptyMap()
 
     /** Step 1's "Next: availability & price": checks the details, then shows step 2 (Figma O-AVAILABILITY). */
     fun next() {
         val s = _state.value
-        val errors = CampsiteValidator.validate(s.name, s.location, s.maxOccupancy, 0) - Field.PRICE
-        _state.value = if (errors.isNotEmpty()) s.copy(errors = errors) else s.copy(step = 2, message = null)
+        val errors = CampsiteValidator.validate(s.name, s.location, s.maxOccupancy, 0) - Field.PRICE + pinError(s)
+        _state.value = if (errors.isNotEmpty()) s.copy(errors = errors) else s.copy(step = 2, message = null, errors = emptyMap())
     }
 
     /** Back from step 2 to step 1; false when already on step 1. */
@@ -265,6 +325,9 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
         if (_state.value.step == 2) { _state.value = _state.value.copy(step = 1, message = null); return true }
         return false
     }
+
+    /** Where this phone is, if known: a new campsite with no pin set is saved here. */
+    var phoneLocation: GeoPoint? = null
 
     /**
      * Validates and saves.
@@ -274,7 +337,7 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
      */
     fun save(owner: UserProfile, onSaved: (String) -> Unit) {
         val s = _state.value
-        val errors = CampsiteValidator.validate(s.name, s.location, s.maxOccupancy, s.priceValue)
+        val errors = CampsiteValidator.validate(s.name, s.location, s.maxOccupancy, s.priceValue) + pinError(s)
         if (errors.isNotEmpty()) {
             _state.value = s.copy(errors = errors, step = if (errors.keys.any { it != Field.PRICE }) 1 else 2)
             return
@@ -283,8 +346,10 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
             id = "", ownerId = container.userId, ownerName = owner.name, name = "", location = "", maxOccupancy = 1,
             createdAt = container.clock.now(),
         )
+        val pin = if (original == null) newCampsitePin(s.latitude, s.longitude, phoneLocation) else null
         val site = base.copy(
-            ownerName = owner.name, name = s.name.trim(), location = s.location.trim(), latitude = s.latitude, longitude = s.longitude,
+            ownerName = owner.name, name = s.name.trim(), location = s.location.trim(),
+            latitude = pin?.first ?: s.latitude, longitude = pin?.second ?: s.longitude,
             maxOccupancy = s.maxOccupancy, amenities = s.amenities.trim(), description = s.description.trim(), tags = s.tags,
             pricePerNight = s.priceValue, imageBase64 = s.imageBase64, rules = s.rules.trim(), cancellation = s.cancellation,
         )
@@ -296,3 +361,20 @@ class CampsiteFormViewModel(private val container: AppContainer, private val cam
         }
     }
 }
+
+/** Where the map picker opens: the campsite's pin, else where this phone is, else null (the picker's Banff default). */
+internal fun mapPickerStart(latitude: Double?, longitude: Double?, here: GeoPoint?): Pair<Double, Double>? =
+    if (latitude != null && longitude != null) latitude to longitude else here?.let { it.latitude to it.longitude }
+
+/** Where the map picker opens when there's nothing better: Banff. */
+val DEFAULT_MAP_PIN: Pair<Double, Double> = 51.1784 to -115.5708
+
+/** The pin a new campsite is saved with: the one the owner set, else where the phone is ([here]), else null (not set yet). */
+fun newCampsitePin(latitude: Double?, longitude: Double?, here: GeoPoint?): Pair<Double, Double>? = when {
+    latitude != null && longitude != null -> latitude to longitude
+    here != null -> here.latitude to here.longitude
+    else -> null
+}
+
+/** Whether the campsite form asks for location permission as soon as it opens: only for a new campsite, when not yet allowed. */
+fun asksForLocationOnOpen(isNew: Boolean, allowed: Boolean): Boolean = isNew && !allowed

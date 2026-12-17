@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,21 +34,39 @@ import kotlinx.coroutines.flow.map
 
 /** Owner route names. */
 object OwnerRoutes {
+    /** Campsites tab. */
     const val CAMPSITES = "owner/campsites"
+    /** Lotteries tab. */
     const val LOTTERIES = "owner/lotteries"
+    /** Bookings tab. */
     const val BOOKINGS = "owner/bookings"
+    /** Profile tab. */
     const val PROFILE = "owner/profile"
+    /** Registering a campsite. */
     const val NEW = "owner/new"
+    /** Editing a campsite. */
     const val EDIT = "owner/edit/{id}"
+    /** Confirmation after a campsite is published. */
     const val PUBLISHED = "owner/published/{id}"
+    /** Managing one campsite. */
     const val MANAGE = "owner/campsite/{id}"
+    /** Creating a lottery, optionally for one campsite. */
     const val NEW_LOTTERY = "owner/lottery/new?campsiteId={campsiteId}"
+    /** A lottery’s waiting list. */
     const val WAITLIST = "owner/waitlist/{id}"
+    /** Editing a lottery. */
     const val EDIT_LOTTERY = "owner/lottery/edit/{id}"
+    /** One campsite’s bookings. */
     const val CAMPSITE_BOOKINGS = "owner/bookings/{id}"
+    /** Inbox tab. */
     const val INBOX = "owner/inbox"
+    /** The bell’s notifications. */
+    const val NOTIFICATIONS = "owner/notifications"
+    /** A conversation with an entrant. */
     const val CHAT = "owner/chat/{id}"
+    /** Sending a notice to a lottery’s waiting list. */
     const val NOTIFY = "owner/notify/{id}"
+    /** A campsite’s price, guests and stay lengths. */
     const val AVAILABILITY = "owner/availability/{id}"
 
     /** Route to edit campsite [id]. */
@@ -92,6 +112,9 @@ private val tabs = listOf(
     NavItem(OwnerRoutes.PROFILE, "Profile", R.drawable.ic_person),
 )
 
+/** The routes of the bottom bar's tabs. */
+private val tabRoutes = tabs.map { it.route }.toSet()
+
 private val idArg = listOf(navArgument("id") { type = NavType.StringType })
 
 /** The campsite owner experience. */
@@ -106,8 +129,10 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             // Figma O-MANAGE keeps the nav bar, with Campsites selected.
             bottomBar = {
-                val selected = if (route == OwnerRoutes.MANAGE) OwnerRoutes.CAMPSITES else route
-                if (route in tabs.map { it.route } || route == OwnerRoutes.MANAGE) EventsNavBar(tabs, selected) { nav.goToTab(it.route) }
+                val selected = if (route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) OwnerRoutes.CAMPSITES else route
+                if (route in tabs.map { it.route } || route == OwnerRoutes.MANAGE || route == OwnerRoutes.NOTIFICATIONS) {
+                    EventsNavBar(tabs, selected) { nav.tapTab(it.route, tabRoutes) }
+                }
             },
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
@@ -115,7 +140,7 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     composable(OwnerRoutes.CAMPSITES) {
                         OwnerCampsitesScreen(
                             container, profile, onAdd = { nav.navigate(OwnerRoutes.NEW) }, onOpen = { nav.navigate(OwnerRoutes.manage(it)) },
-                            onBell = { nav.goToTab(OwnerRoutes.INBOX) },
+                            onBell = { nav.navigate(OwnerRoutes.NOTIFICATIONS) },
                         )
                     }
                     composable(OwnerRoutes.NEW) {
@@ -169,6 +194,22 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     composable(OwnerRoutes.CAMPSITE_BOOKINGS, arguments = idArg) {
                         OwnerBookingsScreen(container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }, onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) })
                     }
+                    composable(OwnerRoutes.NOTIFICATIONS) {
+                        val myCampsites by remember { container.campsites.observeCampsitesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
+                        val myLotteries by remember { container.lotteries.observeLotteriesByOwner(container.userId) }.collectAsStateWithLifecycle(emptyList())
+                        NotificationsScreen(
+                            container, onBack = { nav.popBackStack() }, onOpen = { nav.tapTab(OwnerRoutes.LOTTERIES, tabRoutes) },
+                            onChat = { c -> nav.navigate(OwnerRoutes.chat(c)) }, onManage = { nav.tapTab(OwnerRoutes.PROFILE, tabRoutes) },
+                            onNotification = { n ->
+                                when (val t = ownerNoticeTarget(n, myCampsites.map { it.id }.toSet(), myLotteries.map { it.id }.toSet())) {
+                                    is OwnerNoticeTarget.Lottery -> nav.navigate(OwnerRoutes.waitlist(t.id))
+                                    is OwnerNoticeTarget.Campsite -> nav.navigate(OwnerRoutes.manage(t.id))
+                                    OwnerNoticeTarget.Lotteries -> nav.tapTab(OwnerRoutes.LOTTERIES, tabRoutes)
+                                    null -> Unit
+                                }
+                            },
+                        )
+                    }
                     composable(OwnerRoutes.INBOX) { InboxScreen(container, asOwner = true, onOpen = { c -> nav.navigate(OwnerRoutes.chat(c)) }) }
                     composable(OwnerRoutes.CHAT, arguments = idArg) {
                         ChatStarts[it.arguments?.getString("id").orEmpty()]?.let { start -> ChatScreen(container, profile, start, onBack = { nav.popBackStack() }) }
@@ -176,8 +217,40 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
                     profilePages(OwnerRoutes.PROFILE, nav, { profile }, profileVm)
                 }
                 NewMessageBannerHost(container, Modifier.align(Alignment.TopCenter)) { nav.navigate(OwnerRoutes.chat(it)) }
+                AskOwnerForNotificationsOnce()
+                OpenTappedChat(container) { nav.navigate(OwnerRoutes.chat(it)) }
+                OpenTappedLottery { nav.tapTab(OwnerRoutes.LOTTERIES, tabRoutes) }
             }
         }
     }
 }
 
+/** Where tapping one of the owner's notifications goes. */
+sealed interface OwnerNoticeTarget {
+    /**
+     * One of their lotteries: its waiting list and winners.
+     *
+     * @property id the lottery’s ID.
+     */
+    data class Lottery(val id: String) : OwnerNoticeTarget
+    /**
+     * One of their campsites: its manage page.
+     *
+     * @property id the campsite’s ID.
+     */
+    data class Campsite(val id: String) : OwnerNoticeTarget
+    /** The Lotteries tab, where invitations to shared lotteries are answered and followed. */
+    data object Lotteries : OwnerNoticeTarget
+}
+
+/**
+ * Where [n] leads for an owner with [myCampsites] and [myLotteries]: their own lottery, else their
+ * own campsite, else Lotteries for anything about a shared lottery (an invitation or an answer
+ * about another owner's campsite). A notice about neither, such as a warning, stays on the list (null).
+ */
+fun ownerNoticeTarget(n: AppNotification, myCampsites: Set<String>, myLotteries: Set<String>): OwnerNoticeTarget? = when {
+    n.lotteryId.isNotBlank() && n.lotteryId in myLotteries -> OwnerNoticeTarget.Lottery(n.lotteryId)
+    n.lotteryId.isBlank() && n.campsiteId in myCampsites -> OwnerNoticeTarget.Campsite(n.campsiteId)
+    n.lotteryId.isNotBlank() || n.campsiteId.isNotBlank() -> OwnerNoticeTarget.Lotteries
+    else -> null
+}

@@ -1,8 +1,11 @@
 /*
  * CampsiteDetails.kt (Ansh, Vaibhav)
  *
- * Campsite details: join or leave a lottery waitlist, rate the campsite after booking a
- * stay, plus promo QR links that open a campsite straight from the camera app.
+ * Campsite details: the campsite's lotteries (open now, and greyed-out ones opening later) in a
+ * section at the bottom that "View lotteries" scrolls to, each opening its lottery page to join
+ * (LotteryPage.kt); rate and review the campsite after a stay, read other guests' reviews, report
+ * the campsite, plus promo QR links that open a campsite straight from the camera app. The
+ * sections under the name are in CampsiteInfo.kt.
  *
  * Stories in this file:
  *   Ansh    - US 01.01.05 campsite details, US 01.01.06 join from details,
@@ -14,6 +17,8 @@
 package com.carbon.events
 
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -49,6 +54,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +68,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -77,38 +87,20 @@ fun CampsiteDetailsScreen(
     onChat: (Chat) -> Unit = {},
     onReservation: (String) -> Unit = {},
     onMap: () -> Unit = {},
+    onLottery: (String) -> Unit = {},
 ) {
-    // Joining is when results matter, so that is when Android asks to allow notifications.
-    val askNotifications = rememberNotificationPermission {}
     val vm = containerViewModel(container, key = "details-$campsiteId") { CampsiteDetailsViewModel(it, campsiteId) }
     val state by vm.state.collectAsStateWithLifecycle()
-    var confirmLeave by rememberSaveable { mutableStateOf(false) }
     var rating by rememberSaveable { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
     var rateNote by remember { mutableStateOf(false) }
     LaunchedEffect(rateNote) { if (rateNote) { delay(3_500); rateNote = false } }
     val here = LocalDeviceLocation.current
-    // Figma E-DETAILS-JOINED: a snackbar confirms the join for a few seconds.
-    var joinRequested by remember { mutableStateOf(false) }
-    var showJoined by remember { mutableStateOf(false) }
-    // Figma E-DETAILS-LEFT: and confirms leaving.
-    var leaveRequested by remember { mutableStateOf(false) }
-    var showLeft by remember { mutableStateOf(false) }
-    LaunchedEffect(state.action) {
-        if (leaveRequested && state.action == LotteryAction.CAN_JOIN) {
-            leaveRequested = false
-            showLeft = true
-            delay(4_000)
-            showLeft = false
-        }
-    }
-    LaunchedEffect(state.action) {
-        if (joinRequested && state.action == LotteryAction.JOINED) {
-            joinRequested = false
-            showJoined = true
-            delay(4_000)
-            showJoined = false
-        }
-    }
+    // "View lotteries" scrolls down to the Lotteries section.
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var lotteriesAt by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val topGap = with(androidx.compose.ui.platform.LocalDensity.current) { 96.dp.toPx() }
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
 
     val site = state.campsite
@@ -119,7 +111,7 @@ fun CampsiteDetailsScreen(
             EmptyState(R.drawable.ic_info, "Campsite not found", "This campsite is no longer listed.")
         }
         else -> Box(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll).testTag("details_scroll")) {
                 Box(Modifier.fillMaxWidth().height(270.dp)) { CampsiteImage(site.id, site.imageBase64) }
                 // The sheet overlaps the hero by 34dp (hero 270, sheet starts at 236 in Figma).
                 Column(
@@ -132,48 +124,44 @@ fun CampsiteDetailsScreen(
                         .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    DetailsBody(site, state.lottery, state.action, state.now, here, onMap, state.alsoIn)
+                    DetailsBody(site, state.lottery, here, onMap)
                     // Figma E-NO-LOTTERY-NOTIFY: with no lottery running, ask to be told when one opens.
                     if (state.action == LotteryAction.NONE || state.action == LotteryAction.ENDED) {
                         NotifyMeCard(state.following) { vm.toggleFollow(profile.name) }
                     }
+                    StayInfoCard(site, state.lottery)
+                    RulesAndPolicy(site)
+                    ReviewsSection(state.ratings, site.rating, site.ratingCount)
+                    LotteriesSection(state.lotteries, state.now, onLottery, Modifier.onGloballyPositioned { lotteriesAt = it })
+                    ReportLink { reporting = true }
                 }
             }
             Row(Modifier.statusBarsPadding().padding(horizontal = PageMargin, vertical = 8.dp)) { GlassIconButton(R.drawable.ic_arrow_back, "Back", onBack) }
             Column(Modifier.align(Alignment.BottomCenter)) {
-                AnimatedVisibility(showJoined, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
-                    state.lottery?.let { JoinedSnackbar("Joined! We’ll notify you after the ${formatDay(it.registrationEnd)} draw.") }
-                }
-                AnimatedVisibility(showLeft, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
-                    state.lottery?.let { JoinedSnackbar("You left the waitlist. Rejoin any time before ${formatDay(it.registrationEnd)}.") }
-                }
                 AnimatedVisibility(rateNote, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
                     JoinedSnackbar("You can rate ${site.name} after you've stayed there.")
                 }
                 DetailsActionBar(
-                    state, Modifier, onJoin = { showLeft = false; joinRequested = true; askNotifications(); vm.join(profile.name) }, onLeave = { showJoined = false; confirmLeave = true },
-                    onMyLotteries = onMyLotteries, onBook = onBook, onReservation = onReservation,
-                    onRate = { if (state.myEntry?.let(RatingPolicy::canRate) == true) rating = true else rateNote = true },
+                    state, Modifier, onViewLotteries = {
+                        val at = lotteriesAt ?: return@DetailsActionBar
+                        scope.launch { scroll.animateScrollTo((scroll.value + at.positionInRoot().y - topGap).toInt().coerceIn(0, scroll.maxValue)) }
+                    },
+                    onBook = onBook, onReservation = onReservation,
+                    onRate = { if (state.stay != null) rating = true else rateNote = true },
                 )
             }
         }
     }
     if (rating) RateDialog(
         state.myRating, onDismiss = { rating = false }, campsiteName = site?.name.orEmpty(),
-        stayed = state.myEntry?.let { e -> if (e.checkInDay != null && e.checkOutDay != null) formatStay(e.checkInDay, e.checkOutDay).substringBefore(" ·") else null },
+        stayed = state.stay?.let { e -> if (e.checkInDay != null && e.checkOutDay != null) formatStay(e.checkInDay, e.checkOutDay).substringBefore(" ·") else null },
     ) { stars, comment -> rating = false; vm.rate(profile.name, stars, comment) }
-    if (confirmLeave) {
-        ConfirmDialog(
-            R.drawable.ic_logout, "Leave the Waitlist?",
-            "You’ll lose your spot for ${site?.name ?: "this campsite"}. You can rejoin any time before registration closes on ${state.lottery?.let { formatDay(it.registrationEnd) } ?: "the closing date"}.",
-            "Leave", onConfirm = { confirmLeave = false; leaveRequested = true; vm.leave() }, onDismiss = { confirmLeave = false }, dismissText = "Stay",
-        )
-    }
+    if (reporting && site != null) ReportDialog(site.name, onDismiss = { reporting = false }) { reason -> reporting = false; vm.report(profile, reason) }
 }
 
-/** Figma E-DETAILS body: name, place and rating, description, three tiles, lottery card and map. */
+/** Figma E-DETAILS body: name, place and rating, description, three tiles and map. */
 @Composable
-private fun DetailsBody(site: Campsite, lottery: Lottery?, action: LotteryAction, now: Long, here: GeoPoint?, onMap: () -> Unit, alsoIn: List<String> = emptyList()) {
+private fun DetailsBody(site: Campsite, lottery: Lottery?, here: GeoPoint?, onMap: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(site.name, style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("details_name"))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -183,8 +171,7 @@ private fun DetailsBody(site: Campsite, lottery: Lottery?, action: LotteryAction
         }
         distanceKm(here, site)?.let { MetaItem(R.drawable.ic_my_location, "${formatKm(it)} from you", EventsColors.TextSecondary) }
     }
-    val about = site.description.ifBlank { site.amenities }
-    if (about.isNotBlank()) Text(about, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+    CampsiteAbout(site)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         // Figma E-DETAILS tiles: guests, price, and the nights winners can book.
         InfoTile(R.drawable.ic_group, "${site.maxOccupancy} guests", "Max occupancy", Modifier.weight(1.1f))
@@ -195,76 +182,16 @@ private fun DetailsBody(site: Campsite, lottery: Lottery?, action: LotteryAction
             "Stays from", Modifier.weight(1.1f),
         )
     }
-    LotteryCard(lottery, action, now, alsoIn)
     if (site.hasMapLocation) MapPreview(site.latitude!!, site.longitude!!, site.location, Modifier.testTag("details_map"), height = 96.dp, onClick = onMap)
 }
 
-/** "Nov 1 – 15", or "Oct 28 – Nov 3" across months (Figma tile). */
-private fun shortRange(from: Long, until: Long): String {
-    val a = java.time.LocalDate.ofEpochDay(from); val b = java.time.LocalDate.ofEpochDay(until)
-    val m = java.time.format.DateTimeFormatter.ofPattern("MMM", java.util.Locale.CANADA)
-    // Across months only the first night fits the tile ("Oct 21").
-    return if (a.month == b.month) "${a.format(m)} ${a.dayOfMonth} – ${b.dayOfMonth}" else "${a.format(m)} ${a.dayOfMonth}"
-}
-
-/** Figma E-NO-LOTTERY-NOTIFY: "Notify me" when this campsite opens a lottery. */
-@Composable
-private fun NotifyMeCard(on: Boolean, onToggle: () -> Unit) {
-    DuskCard(Modifier.fillMaxWidth().testTag("details_follow"), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), color = EventsColors.PrimaryContainer, shape = RoundedCornerShape(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconTile(R.drawable.ic_bell)
-            Column(Modifier.weight(1f)) {
-                Text("Notify me", style = EventsType.BodyStrong, color = EventsColors.Text)
-                Text(if (on) "We'll tell you when a lottery opens here." else "Get a notification when a lottery opens.", style = EventsType.BodySmall, color = EventsColors.OnPrimaryContainer)
-            }
-            androidx.compose.material3.Switch(
-                on, { onToggle() }, Modifier.testTag("details_follow_switch"),
-                colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = EventsColors.OnPrimary, checkedTrackColor = EventsColors.Primary),
-            )
-        }
-    }
-}
-
-/** Lottery card (Figma): radius 16, #3E3A8A, or green once the entrant has joined. */
-@Composable
-private fun LotteryCard(lottery: Lottery?, action: LotteryAction, now: Long, alsoIn: List<String> = emptyList()) {
-    val joined = action == LotteryAction.JOINED
-    DuskCard(
-        Modifier.fillMaxWidth().testTag("lottery_card"),
-        padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-        color = if (joined) EventsColors.GreenContainer else EventsColors.PrimaryContainer,
-        shape = RoundedCornerShape(16.dp),
-        spacing = 8.dp,
-    ) {
-        Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when {
-                    joined -> "You’re in · ${spots(lottery?.winnerCount ?: 0)}"
-                    lottery == null -> "Lottery"
-                    else -> "Lottery · ${spots(lottery.winnerCount)}"
-                },
-                style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f),
-            )
-            if (joined) StatusTag("Joined", TagTone.GREEN) else LotteryStatusTag(lottery, now)
-        }
-        if (lottery == null) {
-            Text("The owner hasn’t opened a lottery for this campsite yet.", style = EventsType.BodySmall, color = EventsColors.OnPrimaryContainer)
-        } else {
-            DetailRow(R.drawable.ic_calendar, "Registration", formatRange(lottery.registrationStart, lottery.registrationEnd))
-            DetailRow(R.drawable.ic_trophy, "Draw · winners", "${formatDay(lottery.registrationEnd)} · ${spots(lottery.winnerCount)}")
-            DetailRow(R.drawable.ic_group, "On waitlist", lottery.waitlistCap?.let { "${lottery.entrantCount} / $it" } ?: "${lottery.entrantCount}")
-            // One lottery over several campsites: joining here enters you for all of them.
-            if (alsoIn.isNotEmpty()) Text(
-                "This lottery also covers ${alsoIn.joinToString(" and ")}. Joining enters you for every campsite in it; if you win more than one, you choose.",
-                style = EventsType.Caption, color = EventsColors.OnPrimaryContainer, modifier = Modifier.testTag("lottery_also_in"),
-            )
-        }
-    }
-}
-
+/**
+ * The campsite page's bottom bar: Rate beside "View lotteries", which scrolls to the Lotteries
+ * section (joining is on each lottery's page). A winner here books, or opens their reservation.
+ */
 @Composable
 private fun DetailsActionBar(
-    state: DetailsState, modifier: Modifier, onJoin: () -> Unit, onLeave: () -> Unit, onMyLotteries: () -> Unit, onBook: (String) -> Unit,
+    state: DetailsState, modifier: Modifier, onViewLotteries: () -> Unit, onBook: (String) -> Unit,
     onRate: () -> Unit, onReservation: (String) -> Unit,
 ) {
     ActionBar(modifier, header = {
@@ -273,33 +200,60 @@ private fun DetailsActionBar(
         val full = Modifier.weight(1.4f).testTag("lottery_action")
         // Figma E-DETAILS: "Rate" sits beside the main button.
         val rate = @Composable { SecondaryButton(if (state.myRating == null) "Rate" else "Edit rating", onRate, Modifier.weight(1f).testTag("details_rate"), icon = R.drawable.ic_star) }
-        when (state.action) {
-            LotteryAction.CAN_JOIN -> { rate(); PrimaryButton("Join lottery", onJoin, full, icon = R.drawable.ic_ticket, loading = state.working) }
-            LotteryAction.JOINED -> {
-                SecondaryButton("Leave waitlist", onLeave, Modifier.weight(1f).testTag("lottery_action"))
-                SecondaryButton("My lotteries", onMyLotteries, Modifier.weight(1f))
+        val entry = state.myEntry
+        when {
+            state.action == LotteryAction.WON && entry != null && entry.isBooked -> {
+                rate()
+                PrimaryButton("Your reservation", { onReservation(entry.lotteryId) }, full, icon = R.drawable.ic_event_check)
             }
-            LotteryAction.WON -> {
-                val entry = state.myEntry
-                if (entry != null && entry.isBooked) {
-                    rate()
-                    PrimaryButton("Your reservation", { onReservation(entry.lotteryId) }, full, icon = R.drawable.ic_event_check)
-                } else PrimaryButton("You won! Book your dates", { onBook(state.lottery!!.id) }, Modifier.weight(1f).testTag("lottery_action"), icon = R.drawable.ic_calendar)
-            }
-            LotteryAction.LOST -> ResultBanner("Not selected this time. Good luck next draw.", TagTone.CORAL)
-            LotteryAction.UPCOMING -> { rate(); PrimaryButton("Opens ${formatDay(state.lottery!!.registrationStart)}", {}, full, enabled = false) }
-            LotteryAction.FULL -> { rate(); PrimaryButton("Waitlist full", {}, full, enabled = false) }
-            LotteryAction.CLOSED -> { rate(); PrimaryButton("Waiting for the draw", {}, full, enabled = false) }
-            LotteryAction.GAVE_UP -> ResultBanner(
-                when (state.myEntry?.status) {
-                    EntryStatus.REJECTED -> "The owner rejected your reservation."
-                    EntryStatus.CANCELLED -> "You cancelled this reservation."
-                    else -> "You gave your spot back."
-                }, TagTone.AMBER,
-            )
-            LotteryAction.ENDED -> { rate(); PrimaryButton("Winners drawn", {}, full, enabled = false) }
-            LotteryAction.NONE -> { rate(); PrimaryButton("No active lottery", {}, full, enabled = false) }
+            state.action == LotteryAction.WON -> PrimaryButton("You won! Book your dates", { onBook(state.lottery!!.id) }, Modifier.weight(1f).testTag("lottery_action"), icon = R.drawable.ic_calendar)
+            else -> { rate(); PrimaryButton("View lotteries", onViewLotteries, Modifier.weight(1.4f).testTag("details_view_lotteries"), icon = R.drawable.ic_ticket) }
         }
+    }
+}
+
+/**
+ * The campsite's lotteries (Figma E-DETAILS-LOTTERIES): "Open now" first, then "Opening soon"
+ * greyed out; each row has the lottery's name, status, waitlist period and draw, and View.
+ */
+@Composable
+private fun LotteriesSection(lotteries: List<Lottery>, now: Long, onView: (String) -> Unit, modifier: Modifier = Modifier) {
+    val (later, open) = lotteries.partition { it.isUpcoming(now) }
+    Column(modifier.fillMaxWidth().testTag("details_lotteries"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Lotteries", style = EventsType.Title, color = EventsColors.Text)
+        if (lotteries.isEmpty()) Text("No lotteries are open or coming up here right now.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+        if (open.isNotEmpty()) Text("Open now", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+        open.forEach { LotteryRow(it, now, later = false, onView) }
+        if (later.isNotEmpty()) Text("Opening soon", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+        later.forEach { LotteryRow(it, now, later = true, onView) }
+    }
+}
+
+/** "Oct 15" for a time. */
+private fun monthDay(millis: Long): String = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault())
+    .format(java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.CANADA))
+
+@Composable
+private fun LotteryRow(lot: Lottery, now: Long, later: Boolean, onView: (String) -> Unit) {
+    val alpha = if (later) 0.6f else 1f
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EventsColors.PrimaryContainer.copy(alpha = if (later) 0.5f else 1f))
+            .clickable(role = Role.Button) { onView(lot.id) }
+            .padding(horizontal = 14.dp, vertical = 12.dp).testTag("details_lottery_${lot.id}"),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text.copy(alpha = alpha), maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+                LotteryStatusTag(lot, now)
+            }
+            Text(
+                "${monthDay(lot.registrationStart)} – ${monthDay(lot.registrationEnd)} · draw ${monthDay(lot.registrationEnd)}",
+                style = EventsType.Caption, color = EventsColors.TextSecondary.copy(alpha = alpha), maxLines = 1,
+            )
+        }
+        if (later) SecondaryButton("View", { onView(lot.id) }, Modifier.testTag("details_lottery_view_${lot.id}"), size = ButtonSize.SMALL)
+        else PrimaryButton("View", { onView(lot.id) }, Modifier.testTag("details_lottery_view_${lot.id}"), size = ButtonSize.SMALL)
     }
 }
 
@@ -348,7 +302,22 @@ enum class LotteryAction {
     GAVE_UP,
 }
 
-/** State of the campsite details screen. */
+/**
+ * State of the campsite details screen.
+ *
+ * @property loading whether the campsite is still loading.
+ * @property campsite the campsite, or null if not found.
+ * @property lottery its current lottery, or null.
+ * @property myEntry the entrant’s entry in that lottery, or null.
+ * @property action what the main button does.
+ * @property now current time (epoch ms).
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ * @property ratings the campsite’s reviews.
+ * @property myRating the entrant’s own review, or null.
+ * @property following whether the entrant follows the campsite.
+ * @property note information to show, or null.
+ */
 data class DetailsState(
     val loading: Boolean = true,
     val campsite: Campsite? = null,
@@ -362,12 +331,22 @@ data class DetailsState(
     val myRating: Rating? = null,
     val following: Boolean = false,
     val note: String? = null,
-    /** Names of the other campsites in this lottery, when the owner listed several together. */
-    val alsoIn: List<String> = emptyList(),
+    /** The campsite's lotteries open now or opening later, open ones first. */
+    val lotteries: List<Lottery> = emptyList(),
+    /** A stay this entrant booked here through any of its lotteries, which lets them rate it (null if none). */
+    val stay: WaitlistEntry? = null,
 ) {
     /** True once loading finished and the campsite no longer exists (e.g. removed by an admin). */
     val notFound: Boolean get() = !loading && campsite == null
 }
+
+/**
+ * The lotteries a campsite page lists at [now]: taking entries or drawing, closing soonest first,
+ * then those opening later, soonest first.
+ */
+fun listedLotteries(lotteries: List<Lottery>, now: Long): List<Lottery> =
+    lotteries.filter { it.status == LotteryStatus.OPEN && !it.isUpcoming(now) }.sortedBy { it.registrationEnd } +
+        lotteries.filter { it.isUpcoming(now) }.sortedBy { it.registrationStart }
 
 /** Decides [LotteryAction] from the lottery, the entrant's entry and the time. */
 fun lotteryAction(lottery: Lottery?, entry: WaitlistEntry?, now: Long): LotteryAction = when {
@@ -398,25 +377,28 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
         container.social.observeRatings(campsiteId), container.social.observeFollowing(campsiteId, container.userId), note,
     ) { r, f, n -> Triple(r, f, n) }
 
-    private val lotteryFlow = container.lotteries.observeLotteriesForCampsite(campsiteId).map { currentLottery(it) }
-    // The other campsites listed in the same lottery (US 02.04.02); empty for a lottery on its own.
-    private val alsoInFlow = lotteryFlow.flatMapLatest { lot ->
-        if (lot == null || lot.groupId.isBlank()) flowOf(emptyList())
-        else container.lotteries.observeLotteries().map { all -> LotteryGroups.members(lot, all).filter { it.id != lot.id }.map { it.campsiteName } }
-    }
+    // The lottery to show is chosen again each minute, so one opening or closing takes over on time.
+    private val lotteryFlow = combine(container.lotteries.observeLotteriesForCampsite(campsiteId), nowTicker(container.clock, 60_000)) { list, now -> currentLottery(list, now) }
+        .distinctUntilChanged()
+    // The Lotteries section: open now (or drawing), then opening later.
+    private val listedFlow = combine(container.lotteries.observeLotteriesForCampsite(campsiteId), nowTicker(container.clock, 60_000)) { list, now -> listedLotteries(list, now) }
+        .distinctUntilChanged()
+    private val myEntries = container.lotteries.observeEntriesForEntrant(container.userId)
     private val entryFlow = lotteryFlow.flatMapLatest { lot ->
         if (lot == null) flowOf(null)
-        else container.lotteries.observeEntriesForEntrant(container.userId).map { list -> list.firstOrNull { it.lotteryId == lot.id } }
+        else myEntries.map { list -> list.firstOrNull { it.lotteryId == lot.id } }
     }
+    // Guests from any earlier lottery here can rate their stay, not only those in the one shown.
+    private val stayFlow = myEntries.map { list -> list.filter { (it.campsiteId == campsiteId || Paths.campsiteOf(it.lotteryId) == campsiteId) && RatingPolicy.canRate(it) }.maxByOrNull { it.checkInDay ?: 0L } }
 
     /** Details screen state. */
     val state: StateFlow<DetailsState> = combine(
-        container.campsites.observeCampsite(campsiteId), combine(lotteryFlow, alsoInFlow) { l, also -> l to also }, entryFlow,
+        container.campsites.observeCampsite(campsiteId), combine(lotteryFlow, listedFlow) { l, listed -> l to listed }, combine(entryFlow, stayFlow) { e, s -> e to s },
         combine(nowTicker(container.clock, 15_000), ui) { n, u -> n to u }, social,
-    ) { site, (lottery, also), entry, (now, u), (ratings, following, n) ->
+    ) { site, (lottery, listed), (entry, stay), (now, u), (ratings, following, n) ->
         DetailsState(
             false, site, lottery, entry, lotteryAction(lottery, entry, now), now, u.first, u.second,
-            ratings, ratings.firstOrNull { it.userId == container.userId }, following, n, also,
+            ratings, ratings.firstOrNull { it.userId == container.userId }, following, n, listed, stay,
         )
     }.stateIn(viewModelScope, sharing, DetailsState())
 
@@ -430,9 +412,9 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
         }
     }
 
-    /** Rates the campsite (only after booking a stay through its lottery). */
+    /** Rates and reviews the campsite (only after booking a stay through one of its lotteries). */
     fun rate(name: String, stars: Int, comment: String) {
-        val entry = state.value.myEntry?.takeIf(RatingPolicy::canRate) ?: return
+        val entry = state.value.stay ?: return
         viewModelScope.launch {
             runCatching { container.social.rate(Rating(campsiteId, container.userId, name, stars, comment.trim().take(RatingPolicy.MAX_COMMENT), entry.lotteryId, container.clock.now())) }
                 .onSuccess { note.value = "Thanks for rating your stay." }
@@ -450,23 +432,8 @@ class CampsiteDetailsViewModel(private val container: AppContainer, private val 
         }
     }
 
-    /** Joins the current lottery's waiting list (US 01.01.06, US 01.02.01). */
-    fun join(entrantName: String) = act { lot -> LotteryGroups.joinAll(container.lotteries, lot, container.userId, entrantName, container.clock.now()) }
-
-    /** Leaves the current lottery's waiting list (US 01.02.02). */
-    fun leave() = act { lot -> LotteryGroups.leaveAll(container.lotteries, lot, container.userId, container.clock.now()) }
-
     /** Clears the last error / info message. */
     fun clearMessage() { ui.value = ui.value.copy(second = null) }
-
-    private fun act(block: suspend (Lottery) -> Unit) {
-        val lottery = state.value.lottery ?: return
-        ui.value = true to null
-        viewModelScope.launch {
-            val result = runCatching { block(lottery) }
-            ui.value = false to result.exceptionOrNull()?.userMessage()
-        }
-    }
 }
 
 /** Promo QR links (carbon-events://campsite/<id>) waiting to open on the details screen. */

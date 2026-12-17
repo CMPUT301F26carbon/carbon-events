@@ -234,7 +234,16 @@ private fun PickerField(icon: Int, value: String, tag: String, onClick: () -> Un
     }
 }
 
-/** State of the Search screen. */
+/**
+ * State of the Search screen.
+ *
+ * @property query search text.
+ * @property results campsites that match.
+ * @property loading whether campsites are still loading.
+ * @property filters filters applied.
+ * @property allTags every tag, for the filter sheet.
+ * @property allLocations every location, for the filter sheet.
+ */
 data class SearchState(
     val query: String = "",
     val results: List<Campsite> = emptyList(),
@@ -255,7 +264,7 @@ class SearchViewModel(private val container: AppContainer, initialQuery: String 
         container.campsites.observeCampsites(), container.lotteries.observeLotteries(), query, filters, here,
     ) { sites, lotteries, q, f, loc ->
         val byCampsite = lotteries.groupBy { it.campsiteId }
-        val found = CampsiteFilter.apply(CampsiteSearch.search(sites, q), f, { currentLottery(byCampsite[it].orEmpty()) }, loc, container.clock.now())
+        val found = CampsiteFilter.apply(CampsiteSearch.search(sites, q), f, { currentLottery(byCampsite[it].orEmpty(), container.clock.now()) }, loc, container.clock.now())
         latest = Triple(sites, byCampsite, loc)
         SearchState(
             q, found, loading = false, filters = f, allTags = sites.flatMap { it.tags }.distinct().sorted(),
@@ -268,7 +277,7 @@ class SearchViewModel(private val container: AppContainer, initialQuery: String 
     /** How many campsites [f] would show for the current search (Figma "Show 7 campsites"). */
     fun countFor(f: SearchFilters): Int {
         val (sites, byCampsite, loc) = latest
-        return CampsiteFilter.apply(CampsiteSearch.search(sites, query.value), f, { currentLottery(byCampsite[it].orEmpty()) }, loc, container.clock.now()).size
+        return CampsiteFilter.apply(CampsiteSearch.search(sites, query.value), f, { currentLottery(byCampsite[it].orEmpty(), container.clock.now()) }, loc, container.clock.now()).size
     }
 
     /** Updates the search text. */

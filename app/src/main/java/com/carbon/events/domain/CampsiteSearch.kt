@@ -36,7 +36,11 @@ object CampsiteSearch {
     ).joinToString(" ").lowercase()
 }
 
-/** How search results are ordered. */
+/**
+ * How search results are ordered.
+ *
+ * @property label name shown in the sort menu.
+ */
 enum class SearchSort(val label: String) { BEST("Best match"), NEAREST("Nearest"), PRICE("Lowest price"), RATING("Top rated") }
 
 /**
@@ -51,6 +55,7 @@ enum class SearchSort(val label: String) { BEST("Best match"), NEAREST("Nearest"
  * @property location the campsite's place must contain this (Figma "Location"), or null.
  * @property sort ordering applied after every enabled filter is satisfied.
  * @property amenities each must appear in the campsite's amenities or tags (Figma "Amenities").
+ * @property stayUntil last day of the stay to search for, or null for any.
  */
 data class SearchFilters(
     val guests: Int? = null,

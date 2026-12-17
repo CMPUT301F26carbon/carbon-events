@@ -5,9 +5,6 @@
  * coordinates, starts where it's told, and the small preview opens the full map when tapped
  * (US 01.01.05, US 02.01.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * a test file for each source file that has none." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -4,9 +4,6 @@
  * Purpose: Compose UI tests for Bars.kt: the bottom nav bar, the top bar's Back, and the confirm
  * dialog's two buttons.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI tests for the bars and dialog in Bars.kt."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

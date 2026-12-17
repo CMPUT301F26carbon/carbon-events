@@ -5,10 +5,6 @@
  * booking period (US 02.04.04) and number of winners (US 02.04.05), and for viewing the
  * currently booked dates of a campsite (US 02.06.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 6, 2026). Prompt: "Write
- * UI (intent) tests for the 16 half-way user stories that have no UI test yet." Reviewed, edited
- * and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -35,6 +31,7 @@ class LotteryPeriodsTest {
     private val store = InMemoryEventsStore(SampleData.snapshot(NOW))
     private val owner = SampleData.OWNER_ID
 
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launch() {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -73,7 +70,7 @@ class LotteryPeriodsTest {
 
     /** Publishes the form and returns the saved lottery. */
     private fun publish(): Lottery {
-        compose.onNodeWithTag("lottery_publish").performClick()
+        nameLottery(); compose.onNodeWithTag("lottery_publish").performClick()
         compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "tunnel-mountain" } }
         return store.snapshot.lotteries.values.single { it.campsiteId == "tunnel-mountain" }
     }
@@ -132,7 +129,7 @@ class LotteryPeriodsTest {
         compose.onNodeWithTag("booked_dates").assertIsDisplayed()
         compose.onNode(hasText("Booked dates", substring = true)).assertIsDisplayed()
         // The sample's active stay (Liam Okafor) covers yesterday to two days from now.
-        compose.onNode(hasText("of 14 nights", substring = true)).assertTextContains("2 of 14 nights")
+        compose.onNode(hasText("nights booked", substring = true)).assertTextContains("2 nights booked")
         compose.onNodeWithText("Liam Okafor").assertExists()
     }
 

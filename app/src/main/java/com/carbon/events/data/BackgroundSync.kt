@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit
 
 /** One background pass for whoever is signed in on this phone. */
 class BackgroundSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    /** Runs due lottery draws for the signed-in owner and posts phone notifications for anything new. */
     override suspend fun doWork(): Result {
         if (FirebaseApp.getApps(applicationContext).isEmpty()) return Result.success() // offline demo build
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.success() // signed out
@@ -75,13 +76,13 @@ object BackgroundSync {
             .forEach { if (runCatching { lotteries.runDrawIfDue(it.id, now) }.getOrDefault(false)) drawn++ }
         if (context != null) {
             val prefs = profile.prefs
-            LocalNotifier.showNew(context, notifications.observeNotifications(profile.id).first()) { prefs.allows(it.type) }
+            LocalNotifier.showNew(context, notifications.observeNotifications(profile.id).first(), now) { prefs.allows(it.type) }
             if (prefs.allows(NotificationType.MESSAGE)) {
                 val unread = social.observeChatsFor(profile.id).first().filter { it.unreadFor(profile.id) && it.lastSenderId != profile.id }.map { c ->
-                    AppNotification("chat-${c.id}-${c.lastAt}", profile.id, NotificationType.MESSAGE,
+                    AppNotification("$CHAT_NOTICE_PREFIX${c.id}-${c.lastAt}", profile.id, NotificationType.MESSAGE,
                         "Message from ${if (c.lastSenderId == c.ownerId) c.ownerName else c.entrantName}", c.lastText, "", c.campsiteId, c.lastAt)
                 }
-                LocalNotifier.showNew(context, unread)
+                LocalNotifier.showNew(context, unread, now)
             }
         }
         return drawn

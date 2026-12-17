@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.Flow
  * @property stars 1 to 5.
  * @property comment optional short review.
  * @property lotteryId the lottery they booked through, which proves they stayed.
+ * @property campsiteId the campsite rated.
+ * @property userName reviewer’s name as shown with the review.
+ * @property createdAt when it was posted (epoch ms).
  */
 data class Rating(
     val campsiteId: String,
@@ -47,8 +50,19 @@ object RatingPolicy {
         return (Math.round(sum / n * 10) / 10.0) to n
     }
 
+    /** Whether a rating can be sent: both the [stars] and a written [review] are required. */
+    fun isComplete(stars: Int, review: String): Boolean = stars in 1..5 && review.isNotBlank()
+
     /** Whether [entry] lets its entrant rate the campsite: they won and booked nights. */
     fun canRate(entry: WaitlistEntry): Boolean = entry.status == EntryStatus.WON && entry.checkInDay != null
+
+    /**
+     * A campsite's average (rounded to 0.1) and count worked out from all of its [stars], e.g.
+     * after an admin removes a rating (US 03.09.01). No ratings gives 0 and 0. Working it out
+     * again from the ratings themselves also clears any drift from rounding along the way.
+     */
+    fun summary(stars: List<Int>): Pair<Double, Int> =
+        if (stars.isEmpty()) 0.0 to 0 else (Math.round(stars.average() * 10) / 10.0) to stars.size
 }
 
 /**
@@ -57,6 +71,15 @@ object RatingPolicy {
  * @property id "{campsiteId}--{entrantId}".
  * @property unreadForOwner how many messages the owner hasn't read yet.
  * @property unreadForEntrant how many messages (including notices) the guest hasn't read yet.
+ * @property campsiteId campsite the conversation is about.
+ * @property campsiteName its name.
+ * @property ownerId campsite owner’s profile ID.
+ * @property ownerName owner’s name.
+ * @property entrantId entrant’s profile ID.
+ * @property entrantName entrant’s name.
+ * @property lastText preview of the latest message.
+ * @property lastAt when the latest message was sent (epoch ms).
+ * @property lastSenderId who sent the latest message.
  */
 data class Chat(
     val id: String,
@@ -83,6 +106,7 @@ data class Chat(
     /** The other person's name, as seen by [userId]. */
     fun otherName(userId: String): String = if (userId == ownerId) entrantName else ownerName
 
+    /** Chat IDs. */
     companion object {
         /** The chat ID for a guest at a campsite. */
         fun idFor(campsiteId: String, entrantId: String) = "$campsiteId--$entrantId"
@@ -93,6 +117,16 @@ data class Chat(
  * One message in a conversation. [announcement] marks an owner's notice sent with "Notify".
  * [photoBase64] is a photo sent in the chat (a base64 JPEG); [text] is then its caption, and may be blank.
  * [reactions] is each person's emoji reaction, by user ID (one each, from [ChatReactions.CHOICES]).
+ *
+ * @property id message ID.
+ * @property chatId chat it belongs to.
+ * @property senderId sender’s profile ID.
+ * @property senderName sender’s name.
+ * @property text message text (may be blank for a photo).
+ * @property sentAt when it was sent (epoch ms).
+ * @property announcement whether it is an owner notice copied into the chat.
+ * @property photoBase64 attached photo as compressed base64 JPEG, or null.
+ * @property reactions emoji reactions by profile ID.
  */
 data class ChatMessage(
     val id: String,
@@ -142,19 +176,52 @@ object ChatPhotos {
     }
 }
 
-/** Who may type in a campsite conversation. */
+/**
+ * Who may type in a campsite conversation: a guest messages the owner about a reservation they
+ * have (US 01.14.01), and the owner messages a guest reserving their campsite (US 02.12.01).
+ */
 object ChatRules {
     /**
-     * Everyone who joined sees the owner's notices, but only a selected (won) entrant, and the
-     * owner talking to that winner, can send messages. [entry] is the entrant's entry in the lottery.
+     * The owner can message anyone who joined their lottery, selected or not; the entrant can only
+     * reply once selected (won). [entry] is the entrant's entry in the lottery.
      */
     fun canSend(chat: Chat, userId: String, entry: WaitlistEntry?): Boolean {
-        val won = entry != null && entry.entrantId == chat.entrantId && entry.status == EntryStatus.WON
-        return (userId == chat.entrantId || userId == chat.ownerId) && won
+        if (userId == chat.ownerId) return true
+        return userId == chat.entrantId && entry != null && entry.entrantId == chat.entrantId && entry.status == EntryStatus.WON
     }
+
+    /**
+     * The guest's entry that lets them talk in [chat]: their win at that campsite in any of its
+     * lotteries, an upcoming booking first, not only the lottery the conversation was last about.
+     * A guest who wasn't selected in one lottery but booked through a later one can still message
+     * the owner (US 01.14.01). Without a win, their entry in the conversation's lottery, if any.
+     */
+    fun entryFor(chat: Chat, entries: List<WaitlistEntry>): WaitlistEntry? {
+        // The conversation's own lottery is at its campsite; other lotteries count when they're there too.
+        val here = entries.filter {
+            it.entrantId == chat.entrantId && (Paths.keyOf(it.lotteryId) == Paths.keyOf(chat.lotteryKey) ||
+                it.campsiteId == chat.campsiteId || Paths.campsiteOf(it.lotteryId) == chat.campsiteId)
+        }
+        return here.filter { it.status == EntryStatus.WON }.maxWithOrNull(compareBy<WaitlistEntry> { it.isBooked }.thenBy { it.checkInDay ?: 0L })
+            ?: here.firstOrNull { Paths.keyOf(it.lotteryId) == Paths.keyOf(chat.lotteryKey) }
+    }
+
+    /** [chat] tied to [entry]'s lottery when it's a win, so the security rules check the right one. */
+    fun tiedTo(chat: Chat, entry: WaitlistEntry?): Chat =
+        if (entry != null && entry.status == EntryStatus.WON) chat.copy(lotteryKey = Paths.keyOf(entry.lotteryId)) else chat
 }
 
-/** One row in the bell's WhatsApp-style list: a conversation or an app update. */
+/**
+ * One row in the bell's WhatsApp-style list: a conversation or an app update.
+ *
+ * @property key stable key for the list.
+ * @property title who or what the row is about.
+ * @property subtitle campsite or context line.
+ * @property preview latest message or notification text.
+ * @property at time of the latest activity (epoch ms).
+ * @property unread number of unread messages.
+ * @property notification the notification the row shows, or null for a chat.
+ */
 data class InboxRow(
     val key: String,
     val title: String,
@@ -201,7 +268,11 @@ fun newMessageBanner(before: List<Chat>?, after: List<Chat>, userId: String, ope
         .maxByOrNull { it.lastAt }
 }
 
-/** Who an owner's announcement goes to. */
+/**
+ * Who an owner's announcement goes to.
+ *
+ * @property label name shown when choosing who receives a notice.
+ */
 enum class Audience(val label: String) {
     ALL("Everyone"),
     WINNERS("Winners"),
@@ -217,7 +288,19 @@ enum class Audience(val label: String) {
     }
 }
 
-/** A message an owner sent to (part of) a lottery's waiting list, kept as the sent log. */
+/**
+ * A message an owner sent to (part of) a lottery's waiting list, kept as the sent log.
+ *
+ * @property id notice ID.
+ * @property lotteryId lottery whose waiting list it went to.
+ * @property campsiteId campsite of that lottery.
+ * @property campsiteName its name.
+ * @property ownerId owner who sent it.
+ * @property text the notice.
+ * @property audience who it went to.
+ * @property recipientCount how many people received it.
+ * @property sentAt when it was sent (epoch ms).
+ */
 data class Announcement(
     val id: String,
     val lotteryId: String,
@@ -230,7 +313,17 @@ data class Announcement(
     val sentAt: Long,
 )
 
-/** A campsite flagged to the admins. */
+/**
+ * A campsite flagged to the admins.
+ *
+ * @property id report ID.
+ * @property campsiteId campsite reported.
+ * @property campsiteName its name.
+ * @property reporterId profile ID of the person who reported it.
+ * @property reporterName their name.
+ * @property reason why they reported it.
+ * @property createdAt when it was reported (epoch ms).
+ */
 data class Report(
     val id: String,
     val campsiteId: String,
@@ -255,6 +348,18 @@ interface SocialRepository {
 
     /** Saves (or replaces) [rating] and updates the campsite's average. */
     suspend fun rate(rating: Rating)
+
+    /**
+     * Removes [userId]'s rating of [campsiteId] (and its review) for breaking the app policy
+     * (US 03.09.01, admins only). The campsite's average and count are worked out again without it.
+     */
+    suspend fun removeRating(campsiteId: String, userId: String)
+
+    /**
+     * Removes the written review on [userId]'s rating of [campsiteId] for breaking the app policy
+     * (US 03.10.01, admins only); their stars stay, so the average doesn't change.
+     */
+    suspend fun removeReview(campsiteId: String, userId: String)
 
     /** Emits whether [userId] follows [campsiteId]. */
     fun observeFollowing(campsiteId: String, userId: String): Flow<Boolean>

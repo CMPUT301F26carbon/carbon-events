@@ -5,9 +5,6 @@
  * Profile > Policies & guidelines lists each policy, and tapping one opens its sections
  * (US 01.11.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for seeing the app policy and guidelines." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

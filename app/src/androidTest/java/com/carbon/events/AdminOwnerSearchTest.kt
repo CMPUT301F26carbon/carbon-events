@@ -4,10 +4,6 @@
  * Purpose: Compose UI (intent) tests for searching the admin console's campsite list by the
  * owner's name, as its search box offers ("Search campsites or owners"; US 03.04.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for the admin searching campsites by owner."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

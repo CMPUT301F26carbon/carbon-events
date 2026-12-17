@@ -4,9 +4,6 @@
  * Purpose: Compose UI (intent) tests for OwnerLotteries.kt: the waitlist's Edit and Notify buttons
  * (US 02.04.06, US 02.09.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the owner's lotteries and waitlist."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -88,6 +85,18 @@ class OwnerLotteriesTest {
         waitFor("waitlist_notify")
         tap("waitlist_notify")
         waitFor("notify_send")
+    }
+
+    @Test fun closeLottery_asksFirst_thenClosesTheWaitlistAndDraws() {
+        launchOwner()
+        openCampsite("Two Jack Lakeside")
+        tap("manage_waitlist")
+        waitFor("waitlist_close")
+        tap("waitlist_close")
+        compose.onNodeWithText("The waitlist closes now", substring = true).assertExists()
+        compose.onAllNodesWithText("Close lottery").filterToOne(hasClickAction() and hasAnyAncestor(isDialog())).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "two-jack" && it.closedAt != null } }
+        compose.waitUntil(10_000) { store.snapshot.lotteries.values.any { it.campsiteId == "two-jack" && it.status == LotteryStatus.DRAWN } }
     }
 
     private companion object { const val NOW = 1_792_162_800_000L }

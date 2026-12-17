@@ -7,10 +7,6 @@
  * read from the server, and "Log out of all devices" removes every trusted phone and then marks
  * the profile so every open phone signs out (US 01.09.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for removing a trusted phone, logging out of all devices and finishing sign-up." Reviewed,
- * edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

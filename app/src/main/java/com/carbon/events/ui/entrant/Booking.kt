@@ -1,10 +1,11 @@
 /*
  * Booking.kt (Suvir)
  *
- * After winning: pick nights and guests, review the reservation (price, campsite rules, pay
- * at check-in) and confirm.
+ * After winning: pick nights and guests, review the reservation (price, campsite rules) and
+ * confirm; the confirmation page says the booking is confirmed and paid in the app.
  *
- * Outstanding issues: Events takes no payments; guests pay the owner at check-in.
+ * Outstanding issues: payment is a demonstration: no card or bank details are asked for, and no
+ * money moves.
  */
 package com.carbon.events
 
@@ -63,7 +64,12 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 /** GST charged on campsite stays in Alberta. */
 const val GST_RATE = 0.05
 
-/** Price of a stay: nights × nightly price, plus GST, in whole dollars. */
+/**
+ * Price of a stay: nights × nightly price, plus GST, in whole dollars.
+ *
+ * @property nights number of nights.
+ * @property perNight price per night in dollars.
+ */
 data class StayPrice(val nights: Long, val perNight: Int) {
     /** Nights × price. */
     val subtotal: Long get() = nights * perNight
@@ -75,14 +81,27 @@ data class StayPrice(val nights: Long, val perNight: Int) {
     val total: Long get() = subtotal + tax
 }
 
-/** State of the You Won / book your nights screen. */
+/**
+ * State of the You Won / book your nights screen.
+ *
+ * @property loading whether the lottery is still loading.
+ * @property lottery the lottery won, or null.
+ * @property campsite its campsite, or null.
+ * @property entry the winner’s waiting-list entry, or null.
+ * @property taken nights already full (day numbers).
+ * @property checkIn chosen check-in day, or null.
+ * @property checkOut chosen check-out day, or null.
+ * @property guests number of guests.
+ * @property agreed whether the campsite rules were accepted.
+ * @property saving whether the booking is being saved.
+ * @property message error to show, or null.
+ */
 data class BookDatesState(
     val loading: Boolean = true,
     val lottery: Lottery? = null,
     val campsite: Campsite? = null,
     val entry: WaitlistEntry? = null,
     val taken: Set<Long> = emptySet(),
-    val takenRanges: List<Pair<Long, Long>> = emptyList(),
     val checkIn: Long? = null,
     val checkOut: Long? = null,
     val guests: Int = 1,
@@ -114,7 +133,7 @@ class BookDatesViewModel(private val container: AppContainer, private val lotter
         val others = entries.filter { it.entrantId != container.userId && it.isBooked }
         f.copy(
             loading = false, lottery = lot, campsite = site, entry = mine,
-            taken = BookingPolicy.takenNights(others), takenRanges = others.map { it.checkInDay!! to it.checkOutDay!! }.sortedBy { it.first },
+            taken = BookingPolicy.takenNights(others, lot?.spots ?: 1),
         )
     }.combine(wonSites()) { s, sites -> s.copy(wonSites = sites) }.stateIn(viewModelScope, keepAlive, BookDatesState())
 
@@ -156,7 +175,7 @@ class BookDatesViewModel(private val container: AppContainer, private val lotter
         val nights = outDay - inDay
         if (inDay < dayOf(container.clock.now())) return "Those nights have already passed. Pick from today on."
         BookingPolicy.check(lot, s.entry, inDay, outDay, emptyList())?.let { return it.message }
-        if (s.takenRanges.any { (a, b) -> BookingPolicy.overlaps(inDay, outDay, a, b) }) return BookingError.TAKEN.message
+        if ((inDay until outDay).any { it in s.taken }) return BookingError.TAKEN.message
         if (site != null && nights < site.minNights) return "This campsite needs at least ${site.minNights} nights."
         if (site != null && nights > site.maxNights) return "This campsite allows at most ${site.maxNights} nights."
         if (site != null && s.guests > site.maxOccupancy) return "At most ${site.maxOccupancy} guests."
@@ -249,7 +268,7 @@ private fun BookDatesContent(
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(170.dp)) { CampsiteImage(lot.campsiteId, site?.imageBase64) }
+            Box(Modifier.fillMaxWidth().height(170.dp)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64) }
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = PageMargin).padding(bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -271,6 +290,9 @@ private fun BookDatesContent(
                         else "Choose your dates${lot.bookingEndDay?.let { " between ${formatStay(lot.bookingStartDay!!, it).substringBefore(" ·")}" } ?: ""}. If none work, decline and your spot goes to the next person on the waitlist.",
                         style = EventsType.BodySmall, color = EventsColors.TextSecondary,
                     )
+                    LotteryDrawer.replyDeadline(lot, entry)?.let { by ->
+                        MetaItem(R.drawable.ic_clock, "Book by ${formatDayTime(by)}, or the spot goes to the next person", EventsColors.Coral, Modifier.testTag("book_deadline"))
+                    }
                     if (severalSites) {
                         // Figma E-WON-PICK "Choose your site".
                         Text("Choose your site", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
@@ -336,7 +358,7 @@ private fun RulesSheet(campsiteName: String, site: Campsite?, agreed: Boolean, o
     }
 }
 
-/** The card inside [RulesSheet] (separate so it can be screenshotted). */
+/** The card inside the campsite rules sheet (separate so it can be screenshotted). */
 @Composable
 fun RulesCard(campsiteName: String, site: Campsite?, ticked: Boolean, onTick: (Boolean) -> Unit, onGotIt: () -> Unit) {
     Column(
@@ -379,12 +401,12 @@ fun rulesList(rules: String, site: Campsite?): List<String> = buildList {
 }
 
 /** Cancellation terms shown before booking (Figma E-RULES "Cancellation"). */
-const val CANCELLATION_POLICY = "You pay the owner at check-in. If the owner rejects your booking (e.g. a fire warning), you're told why and pay nothing."
+const val CANCELLATION_POLICY = "You pay in the app when you confirm your dates. If the owner rejects your booking (e.g. a fire warning), you're told why and refunded in full."
 
 /** Rules shown when an owner hasn't written their own. */
 const val DEFAULT_RULES = "Quiet hours 10 PM – 7 AM. Fires only in the fire pit. Pack out what you pack in. Pets on a leash. No more guests than booked."
 
-/** Figma E-CONFIRMED: "You're Booked!" with the stay, guests, amount due and free cancellation. */
+/** Figma E-CONFIRMED: "You're Booked!" with the stay, guests, amount paid with CarbonPay and free cancellation. */
 @Composable
 private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry, profile: UserProfile, onBooked: () -> Unit, onReservation: () -> Unit) {
     val code = reservationCode(lot.id, profile.id)
@@ -397,10 +419,14 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
                 EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 32.dp)
             }
             Text("You're Booked!", style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("book_done"))
-            Text("Pay at check-in · your confirmation is in Bookings.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+            val paid = site?.let { StayPrice(entry.checkOutDay!! - entry.checkInDay!!, it.pricePerNight).total }
+            Text(
+                "Payment successful · ${paid?.let { "$$it " } ?: ""}paid with CarbonPay. Your confirmation is in Bookings.",
+                style = EventsType.BodySmall, color = EventsColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
             DuskCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
                 Box(Modifier.fillMaxWidth().height(110.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
-                    CampsiteImage(lot.campsiteId, site?.imageBase64)
+                    CampsiteImage(lot.campsiteId, lot.imageBase64 ?: site?.imageBase64)
                 }
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(lot.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text)
@@ -408,7 +434,7 @@ private fun ConfirmedContent(lot: Lottery, site: Campsite?, entry: WaitlistEntry
                     SummaryRow("Guests", "${entry.guests ?: 1}")
                     if (site != null) {
                         val price = StayPrice(entry.checkOutDay - entry.checkInDay, site.pricePerNight)
-                        SummaryRow("Due at check-in", "$${price.perNight} × ${price.nights} nights + GST = $${price.total}")
+                        SummaryRow("Paid", "$${price.perNight} × ${price.nights} nights + GST = $${price.total}")
                     }
                     SummaryRow("Free cancellation", "Until ${formatDayNum((site?.cancellation ?: CancellationPolicy.FLEXIBLE).freeUntil(entry.checkInDay))}", valueColor = EventsColors.Green)
                     SummaryRow("Code", code, valueColor = EventsColors.Coral)

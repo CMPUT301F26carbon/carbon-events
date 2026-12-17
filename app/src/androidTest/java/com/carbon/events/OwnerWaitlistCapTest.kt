@@ -5,10 +5,6 @@
  * O-LOTTERY-NEW, O-LOTTERY-EDIT, O-LOTTERY-NEW-CAP-KB): the owner taps or types a cap, 0 means
  * no limit, and once the list is full nobody else can join (US 02.04.07).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner setting a capacity on a lottery waitlist."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -40,6 +36,7 @@ class OwnerWaitlistCapTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    private fun nameLottery() { if (compose.onAllNodesWithTag("lottery_name").fetchSemanticsNodes().isNotEmpty()) compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("lottery_name"))).performTextReplacement("Summer Weekends") }
     private fun launchOwner(seed: suspend () -> Unit = {}) {
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
@@ -83,7 +80,7 @@ class OwnerWaitlistCapTest {
     private fun tapCap(direction: String, times: Int = 1) = repeat(times) {
         compose.onNodeWithContentDescription("$direction Waitlist cap").performSemanticsAction(SemanticsActions.OnClick)
     }
-    private fun save() { tap("lottery_publish"); compose.waitForIdle() }
+    private fun save() { nameLottery(); tap("lottery_publish"); compose.waitForIdle() }
 
     @Test fun theCapRow_isAlwaysShown_andStartsAtNoLimit() {
         openEditLottery()
@@ -140,7 +137,7 @@ class OwnerWaitlistCapTest {
         typeCap("50")
         save()
         compose.waitUntil(10_000) { lottery().waitlistCap == 50 }
-        assertEquals(before.copy(waitlistCap = 50), lottery())
+        assertEquals("only the cap changes, and the name typed in", before.copy(waitlistCap = 50, name = "Summer Weekends"), lottery())
     }
 
     @Test fun onceTheListIsFull_nobodyElseCanJoin() {

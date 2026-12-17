@@ -51,7 +51,15 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
 // ---- Bookings tab and reservation details ----
 
-/** State of the entrant's Bookings tab. */
+/**
+ * State of the entrant's Bookings tab.
+ *
+ * @property loading whether bookings are still loading.
+ * @property reservations current and upcoming stays.
+ * @property ended cancelled and rejected stays.
+ * @property campsites campsites by ID.
+ * @property today today (day number).
+ */
 data class EntrantBookingsState(
     val loading: Boolean = true,
     val reservations: List<Reservation> = emptyList(),
@@ -172,7 +180,8 @@ fun EntrantBookingsScreen(container: AppContainer, onOpen: (String) -> Unit, onE
     confirmCancel?.let { r ->
         ConfirmDialog(
             R.drawable.ic_delete, "Cancel This Booking?",
-            "${r.campsiteName} · ${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")}. Your spot goes to the next person on the waitlist, and you'll get a cancellation confirmation.",
+            "${r.campsiteName} · ${formatStay(r.checkInDay, r.checkOutDay).substringBefore(" ·")}. Your spot goes to the next person on the waitlist, and you'll get a cancellation confirmation. " +
+                (s.campsites[r.campsiteId]?.let { c -> c.cancellation.chargeLine(r.checkInDay, s.today, c.pricePerNight) } ?: ""),
             "Cancel booking", onConfirm = { confirmCancel = null; vm.cancel(r.lotteryId, onOpen) }, onDismiss = { confirmCancel = null }, dismissText = "Keep it",
         )
     }

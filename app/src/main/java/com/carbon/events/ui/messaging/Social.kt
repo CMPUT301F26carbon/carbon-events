@@ -78,7 +78,8 @@ fun InboxScreen(container: AppContainer, asOwner: Boolean, onOpen: (Chat) -> Uni
     Column(Modifier.fillMaxSize().statusBarsPadding().testTag("inbox")) {
         if (onBack != null) BackTopBar("Messages", onBack)
         else Row(Modifier.height(52.dp).padding(horizontal = PageMargin), verticalAlignment = Alignment.CenterVertically) {
-            Text("Inbox", style = EventsType.Headline, color = EventsColors.Text)
+            if (asOwner) Text("Inbox", style = EventsType.DisplaySmall, color = EventsColors.Coral)
+            else Text("Inbox", style = EventsType.Headline, color = EventsColors.Text)
         }
         LazyColumn(contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (asOwner) item {
@@ -169,7 +170,7 @@ fun ReviewsSection(ratings: List<Rating>, average: Double, count: Int) {
             DuskCard(Modifier.fillMaxWidth(), spacing = 4.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(r.userName.substringBefore(' '), style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
-                    StarRow(r.stars, {}, size = 14)
+                    StarRow(r.stars, null, size = 14)
                 }
                 Text(r.comment, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
                 Text(formatDay(r.createdAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
@@ -179,7 +180,10 @@ fun ReviewsSection(ratings: List<Rating>, average: Double, count: Int) {
 }
 
 /** The conversation open on screen right now, if any (so it doesn't banner itself). */
-object OpenChat { @Volatile var id: String? = null }
+object OpenChat {
+    /** ID of the chat on screen, or null. */
+    @Volatile var id: String? = null
+}
 
 /**
  * The banner that drops in at the top of the app when a new message or notice arrives

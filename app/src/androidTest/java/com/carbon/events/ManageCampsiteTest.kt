@@ -4,8 +4,8 @@
  * Purpose: Compose UI (intent) tests for ManageCampsite.kt: the screen after publishing a campsite and
  * the manage page offering a lottery (US 02.01.04).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write UI (intent) tests for the published and manage-campsite screens."
- * Reviewed, edited and run by Team Carbon.
+ * New campsites are created with the phone at a known spot (Canmore), since a new campsite needs
+ * a map pin.
  *
  * Outstanding issues: none known.
  */
@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
@@ -38,7 +39,10 @@ class ManageCampsiteTest {
     private val owner = SampleData.OWNER_ID
 
     /** Signs the sample owner (Parks Lodge) in on this phone and opens My Campsites. */
+    @After fun forgetPhoneLocation() = DeviceLocation.set(null)
+
     private fun launchOwner(seed: suspend () -> Unit = {}) {
+        DeviceLocation.set(GeoPoint(51.089, -115.358))
         runBlocking {
             store.saveProfile(SampleData.owner(NOW).copy(activeRole = Role.OWNER))
             store.linkDevice(owner, owner)

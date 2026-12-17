@@ -85,6 +85,14 @@ private val tabs = listOf(
     NavItem(AdminRoutes.PROFILE, "Account", R.drawable.ic_person),
 )
 
+/**
+ * Closes the page [here], but only while it is still the page on top: a removal that finishes
+ * after the admin has already gone back, or a second tap on Back, must not close a tab.
+ */
+private fun androidx.navigation.NavHostController.leave(here: androidx.navigation.NavBackStackEntry) {
+    if (currentBackStackEntry?.id == here.id) popBackStack()
+}
+
 /** The administrator experience. */
 @Composable
 fun AdminShell(container: AppContainer, profile: UserProfile, profileVm: ProfileViewModel) {
@@ -98,22 +106,22 @@ fun AdminShell(container: AppContainer, profile: UserProfile, profileVm: Profile
             Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
                 NavHost(nav, startDestination = AdminRoutes.CAMPSITES) {
                     composable(AdminRoutes.CAMPSITES) { AdminCampsitesScreen(container, removedName, { removedName = null }) { nav.navigate(AdminRoutes.campsite(it)) } }
-                    composable(AdminRoutes.CAMPSITE, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                        AdminCampsiteScreen(container, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }, onRemoved = { name ->
+                    composable(AdminRoutes.CAMPSITE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { here ->
+                        AdminCampsiteScreen(container, here.arguments?.getString("id").orEmpty(), onBack = { nav.leave(here) }, onRemoved = { name ->
                             removedName = name
-                            nav.popBackStack()
+                            nav.leave(here)
                         })
                     }
                     composable(AdminRoutes.PROFILES) {
                         AdminProfilesScreen(container, onOpen = { id -> nav.navigate(AdminRoutes.profileDetail(id)) })
                     }
-                    composable(AdminRoutes.PROFILE_DETAIL, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                        AdminProfileDetailScreen(container, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
+                    composable(AdminRoutes.PROFILE_DETAIL, arguments = listOf(navArgument("id") { type = NavType.StringType })) { here ->
+                        AdminProfileDetailScreen(container, here.arguments?.getString("id").orEmpty(), onBack = { nav.leave(here) })
                     }
                     composable(AdminRoutes.IMAGES) { AdminImagesScreen(container) }
                     composable(AdminRoutes.LOGS) { AdminLogsScreen(container, onChat = { c -> nav.navigate(AdminRoutes.chatLog(c)) }) }
-                    composable(AdminRoutes.CHAT_LOG, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                        ChatStarts[it.arguments?.getString("id").orEmpty()]?.let { c -> AdminChatLogScreen(container, c, onBack = { nav.popBackStack() }) }
+                    composable(AdminRoutes.CHAT_LOG, arguments = listOf(navArgument("id") { type = NavType.StringType })) { here ->
+                        ChatStarts[here.arguments?.getString("id").orEmpty()]?.let { c -> AdminChatLogScreen(container, c, onBack = { nav.leave(here) }) }
                     }
                     profilePages(AdminRoutes.PROFILE, nav, { profile }, profileVm)
                 }
@@ -122,19 +130,29 @@ fun AdminShell(container: AppContainer, profile: UserProfile, profileVm: Profile
     }
 }
 
+/** The row of the admin's campsite list the "was removed" banner sits in (after the header, search and filters). */
+private const val REMOVED_BANNER_ROW = 3
+
 /** Admin console: browse and search every campsite (US 03.04.01). */
 @Composable
 private fun AdminCampsitesScreen(container: AppContainer, removedName: String?, onBannerShown: () -> Unit, onOpen: (String) -> Unit) {
     val vm = containerViewModel(container) { AdminCampsitesViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(removedName) { if (removedName != null) { kotlinx.coroutines.delay(4_000); onBannerShown() } }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(removedName) {
+        if (removedName != null) {
+            list.animateScrollToItem(REMOVED_BANNER_ROW)
+            kotlinx.coroutines.delay(4_000)
+            onBannerShown()
+        }
+    }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     val shown = when (filter) {
         1 -> s.items.filter { it.lottery?.isRegistrationOpen(s.now) == true }
         2 -> s.items.filter { (s.flags[it.campsite.id] ?: 0) > 0 }.sortedByDescending { s.flags[it.campsite.id] ?: 0 }
         else -> s.items
     }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().testTag("admin_campsites"), contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().testTag("admin_campsites"), state = list, contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             // Figma header: shield tile, "Admin console" over "Campsites", total tag.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -200,20 +218,28 @@ private fun AdminCampsitesScreen(container: AppContainer, removedName: String?, 
     }
 }
 
-/** Review one campsite and remove it after confirming (US 03.01.01). */
+/**
+ * Review one campsite and remove it after confirming (US 03.01.01), and remove ratings or reviews
+ * of it that break the app policy (US 03.09.01, US 03.10.01).
+ */
 @Composable
 private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onBack: () -> Unit, onRemoved: (String) -> Unit) {
     val vm = containerViewModel(container, key = "admin-$campsiteId") { AdminCampsiteViewModel(it, campsiteId) }
-    val site by vm.campsite.collectAsStateWithLifecycle()
+    val load by vm.campsite.collectAsStateWithLifecycle()
+    val site = load?.campsite
     val s by vm.state.collectAsStateWithLifecycle()
     var confirm by rememberSaveable { mutableStateOf(false) }
+    // The rating (by user ID) whose rating or review the admin is about to remove.
+    var removingRating by rememberSaveable { mutableStateOf<String?>(null) }
+    val ratings by vm.ratings.collectAsStateWithLifecycle()
     var name by remember { mutableStateOf("") }
     LaunchedEffect(site) { site?.let { name = it.name } }
     LaunchedEffect(s.removed) { if (s.removed) onRemoved(name) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BackTopBar("Campsite Review", onBack)
         val c = site
-        if (c == null) { if (!s.removed) EmptyState(R.drawable.ic_info, "Not found", "This campsite has already been removed."); return@Column }
+        if (load == null) return@Column
+        if (c == null) { if (!s.removed && !s.removing) EmptyState(R.drawable.ic_info, "Not found", "This campsite has already been removed."); return@Column }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.fillMaxWidth().height(180.dp).clip(EventsShapes.Large)) { CampsiteImage(c.id, c.imageBase64) }
             Text(c.name, style = EventsType.Headline, color = EventsColors.Text, modifier = Modifier.testTag("admin_campsite_name"))
@@ -226,16 +252,25 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
             if (c.description.isNotBlank()) Text(c.description, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
             val reports by vm.reports.collectAsStateWithLifecycle()
             CampsiteReportsCard(reports) { vm.dismissReports() }
+            AdminRatingsCard(ratings, c.rating, c.ratingCount, onRemoveRating = { removingRating = it.userId })
             if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger)
         }
         ActionBar {
             DangerButton("Remove campsite", { confirm = true }, Modifier.weight(1f).testTag("admin_remove"), icon = R.drawable.ic_delete, loading = s.removing)
         }
     }
+    removingRating?.let { userId ->
+        val r = ratings.firstOrNull { it.userId == userId }
+        ConfirmDialog(
+            R.drawable.ic_star, "Remove this rating and review?",
+            "${r?.userName?.ifBlank { null } ?: "This guest"}'s ${r?.stars ?: ""}-star rating and review will both be deleted and the campsite's average worked out again. This can’t be undone.",
+            "Remove both", onConfirm = { removingRating = null; vm.removeRating(userId) }, onDismiss = { removingRating = null }, destructive = true,
+        )
+    }
     if (confirm) {
         ConfirmDialog(
             R.drawable.ic_delete, "Remove ${site?.name ?: "Campsite"}?",
-            "This deletes the listing, its lottery, waitlist and images. Entrants on the waitlist lose their spot. This can’t be undone.",
+            "This deletes the listing, its lottery, waitlist and images. Everyone with an upcoming stay or a waitlist entry is told it's removed. This can’t be undone.",
             "Remove", onConfirm = { confirm = false; vm.remove() }, onDismiss = { confirm = false }, destructive = true,
         )
     }
@@ -243,7 +278,16 @@ private fun AdminCampsiteScreen(container: AppContainer, campsiteId: String, onB
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-/** State of the admin campsite browser. */
+/**
+ * State of the admin campsite browser.
+ *
+ * @property loading whether the list is still loading.
+ * @property query search text.
+ * @property items campsites matching the search, with their current lottery.
+ * @property total number of campsites in the app.
+ * @property now current time (epoch ms).
+ * @property flags number of reports per campsite ID.
+ */
 data class AdminCampsitesState(
     val loading: Boolean = true,
     val query: String = "",
@@ -267,7 +311,7 @@ class AdminCampsitesViewModel(container: AppContainer) : ViewModel() {
         val byOwner = if (words.isEmpty()) emptyList() else sites.filter { site -> words.all { it in site.ownerName.lowercase() } }.sortedBy { it.name.lowercase() }
         val matches = (CampsiteSearch.search(sites, q) + byOwner).distinctBy { it.id }
         AdminCampsitesState(
-            false, q, matches.map { CampsiteWithLottery(it, currentLottery(byCampsite[it.id].orEmpty())) }, sites.size, now,
+            false, q, matches.map { CampsiteWithLottery(it, currentLottery(byCampsite[it.id].orEmpty(), now)) }, sites.size, now,
             reports.groupingBy { it.campsiteId }.eachCount(),
         )
     }.stateIn(viewModelScope, sharing, AdminCampsitesState())
@@ -276,7 +320,13 @@ class AdminCampsitesViewModel(container: AppContainer) : ViewModel() {
     fun onQueryChange(q: String) { query.value = q }
 }
 
-/** State of the admin campsite detail screen. */
+/**
+ * State of the admin campsite detail screen.
+ *
+ * @property removing whether a removal is in progress.
+ * @property removed whether the campsite has been removed.
+ * @property message error to show, or null.
+ */
 data class AdminCampsiteState(val removing: Boolean = false, val removed: Boolean = false, val message: String? = null)
 
 /** Removes a campsite with its lotteries and waiting lists (US 03.01.01). */
@@ -288,14 +338,39 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
         .let { f -> kotlinx.coroutines.flow.flow { f.collect { list -> emit(list.filter { it.campsiteId == campsiteId }) } } }
         .stateIn(viewModelScope, sharing, emptyList())
 
+    /** Every rating of this campsite, newest first, with its review if it has one. */
+    val ratings: StateFlow<List<Rating>> = container.social.observeRatings(campsiteId).stateIn(viewModelScope, sharing, emptyList())
+
+    /** Removes a rating that breaks the app policy, review included (US 03.09.01). */
+    fun removeRating(userId: String) = moderate { container.social.removeRating(campsiteId, userId) }
+
+    /** Removes just the written review of a rating that breaks the app policy (US 03.10.01). */
+
+    private fun moderate(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            runCatching { block() }
+                .onSuccess { _state.value = _state.value.copy(message = null) }
+                .onFailure { _state.value = _state.value.copy(message = it.userMessage()) }
+        }
+    }
+
     /** Clears this campsite's reports. */
     fun dismissReports() { viewModelScope.launch { runCatching { container.social.dismissReports(campsiteId) } } }
 
     /** Removal progress. */
     val state: StateFlow<AdminCampsiteState> = _state.asStateFlow()
 
-    /** The campsite (null once removed). */
-    val campsite = container.campsites.observeCampsite(campsiteId).stateIn(viewModelScope, sharing, null)
+    /** The campsite once it has loaded (null until then); its [Loaded.campsite] is null once removed. */
+    val campsite: StateFlow<Loaded?> = container.campsites.observeCampsite(campsiteId)
+        .let { f -> kotlinx.coroutines.flow.flow { f.collect { emit(Loaded(it)) } } }
+        .stateIn(viewModelScope, sharing, null)
+
+    /**
+     * A loaded campsite, or null inside when there is none.
+     *
+     * @property campsite the campsite, or null once it has been removed.
+     */
+    data class Loaded(val campsite: Campsite?)
 
     /** Removes the campsite, then reports [AdminCampsiteState.removed]. */
     fun remove() {
@@ -304,6 +379,38 @@ class AdminCampsiteViewModel(private val container: AppContainer, private val ca
             runCatching { container.campsites.deleteCampsite(campsiteId); runCatching { container.social.dismissReports(campsiteId) } }
                 .onSuccess { _state.value = AdminCampsiteState(removed = true) }
                 .onFailure { _state.value = AdminCampsiteState(message = it.userMessage()) }
+        }
+    }
+}
+
+/**
+ * Every rating of a campsite for the admin (US 03.09.01, US 03.10.01): who gave it, the stars,
+ * the review, and buttons to remove the review or the whole rating.
+ */
+@Composable
+fun AdminRatingsCard(ratings: List<Rating>, average: Double, count: Int, onRemoveRating: (Rating) -> Unit) {
+    DuskCard(Modifier.fillMaxWidth().testTag("admin_ratings"), spacing = 10.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Ratings & reviews", style = EventsType.TitleSmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
+            if (count > 0) RatingLine(average, count, "· $count")
+        }
+        if (ratings.isEmpty()) {
+            Text("No ratings yet.", style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+            return@DuskCard
+        }
+        ratings.forEachIndexed { i, r ->
+            if (i > 0) CardDivider()
+            Column(Modifier.fillMaxWidth().testTag("admin_rating_${r.userId}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(r.userName.ifBlank { "Guest" }, style = EventsType.BodyStrong, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                    StarRow(r.stars, null, size = 14)
+                }
+                if (r.comment.isNotBlank()) Text(r.comment, style = EventsType.BodySmall, color = EventsColors.TextSecondary)
+                Text(formatDay(r.createdAt), style = EventsType.Caption, color = EventsColors.TextTertiary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DangerButton("Remove rating & review", { onRemoveRating(r) }, Modifier.weight(1f).testTag("admin_remove_rating_${r.userId}"), size = ButtonSize.SMALL)
+                }
+            }
         }
     }
 }
