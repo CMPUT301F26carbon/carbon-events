@@ -1,4 +1,4 @@
-/*
+/**
  * TestData.kt (Vaibhav)
  *
  * Purpose: realistic test fixtures shared by the unit and UI tests: a fixed "now", campsites,
@@ -9,7 +9,11 @@
 package com.carbon.events
 
 
-/** Shared fixtures for unit and UI tests. */
+/**
+ * Shared fixtures for unit and UI tests.
+ *
+ * @author Vaibhav Baswala
+ */
 object TestData {
     /** Oct 16, 2026 09:00 MDT. */
     const val NOW = 1_792_162_800_000L
