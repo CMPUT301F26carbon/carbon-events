@@ -144,12 +144,25 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         state.value.entries.filter { it.entrantId == profile.id }.forEach { entry ->
             runCatching {
                 when {
-                    entry.status == EntryStatus.WAITING -> leaveWaitlist(entry.lotteryId, profile.id, now)
+                    entry.status == EntryStatus.WAITING || entry.status == EntryStatus.LOST -> withdraw(entry.lotteryId, profile.id, now)
                     entry.givesSpotBackOnDelete(now) -> giveUpSpot(entry.lotteryId, profile.id, now)
                 }
             }
         }
         state.value.campsites.values.filter { it.ownerId == profile.id }.forEach { deleteCampsite(it.id) }
+    }
+
+    /** Takes a deleted or removed person off a waiting list even after registration has closed. */
+    private fun withdraw(lotteryId: String, entrantId: String, now: Long) {
+        state.update { s ->
+            val lottery = s.lotteries[lotteryId] ?: return@update s
+            val entry = s.entries.firstOrNull { it.lotteryId == lotteryId && it.entrantId == entrantId } ?: return@update s
+            if (!LotteryDrawer.leavesOnDelete(lottery, entry, now)) return@update s
+            s.copy(
+                entries = s.entries.filterNot { it.lotteryId == lotteryId && it.entrantId == entrantId },
+                lotteries = s.lotteries + (lotteryId to lottery.copy(entrantCount = (lottery.entrantCount - 1).coerceAtLeast(0))),
+            )
+        }
     }
 
     override suspend fun deleteProfile(profile: UserProfile, now: Long) {

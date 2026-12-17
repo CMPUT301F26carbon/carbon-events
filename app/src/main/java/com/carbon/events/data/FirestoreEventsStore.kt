@@ -204,12 +204,28 @@ class FirestoreEventsStore(private val db: FirebaseFirestore) :
             val entry = doc.toEntry()
             runCatching {
                 when {
-                    entry.status == EntryStatus.WAITING -> leaveWaitlist(entry.lotteryId, profile.id, now)
+                    entry.status == EntryStatus.WAITING || entry.status == EntryStatus.LOST -> withdraw(entry.lotteryId, profile.id, now)
                     entry.givesSpotBackOnDelete(now) -> giveUpSpot(entry.lotteryId, profile.id, now)
                 }
             }
         }
         for (site in campsites.whereEqualTo("ownerId", profile.id).get().await().documents) deleteCampsite(site.id)
+    }
+
+    /**
+     * Takes a deleted or removed person off a waiting list even after registration has closed, so
+     * a draw or a re-draw can't pick them. A losing result stays once no spot can be re-drawn.
+     */
+    private suspend fun withdraw(lotteryId: String, entrantId: String, now: Long) {
+        val lotRef = lotteryRef(lotteryId)
+        val entryRef = entrantsOf(lotteryId).document(entrantId)
+        db.runTransaction { t ->
+            val lottery = t.get(lotRef).toLottery()
+            val entry = t.get(entryRef).takeIf { it.exists() }?.toEntry() ?: return@runTransaction
+            if (!LotteryDrawer.leavesOnDelete(lottery, entry, now)) return@runTransaction
+            t.delete(entryRef)
+            t.update(lotRef, "entrantCount", FieldValue.increment(-1))
+        }.await()
     }
 
     override fun observeProfiles(): Flow<List<UserProfile>> =

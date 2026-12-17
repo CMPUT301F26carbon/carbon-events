@@ -111,6 +111,16 @@ object LotteryDrawer {
     }
 
     /**
+     * Whether deleting a profile takes [entry] off the list: always while it's still waiting for
+     * the draw, and a losing one while a spot given back could still be re-drawn for it.
+     */
+    fun leavesOnDelete(lottery: Lottery, entry: WaitlistEntry, now: Long): Boolean = when (entry.status) {
+        EntryStatus.WAITING -> true
+        EntryStatus.LOST -> hasNightsLeft(lottery, now)
+        else -> false
+    }
+
+    /**
      * Offers the spots winners gave back (after US 01.04.03): picks, at random, up to as many
      * not-selected entrants as there are free winner spots and marks them [EntryStatus.WON].
      *
