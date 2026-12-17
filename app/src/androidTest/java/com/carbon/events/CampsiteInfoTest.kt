@@ -1,11 +1,15 @@
 /*
  * CampsiteInfoTest.kt (Ansh)
  *
- * Purpose: Compose UI (intent) tests for CampsiteInfo.kt and the details page around it: before
- * joining, guests see the description and amenities together, the tags and host, when they can
- * stay, the rules and cancellation policy (US 01.01.05), and other guests' reviews with their
- * stars; a guest writes a review with their stars (US 01.13.02); and a guest from an earlier
- * lottery can still rate after a new one opens; and anyone can report the campsite to the admins.
+ * Purpose: Compose UI (intent) tests for CampsiteInfo.kt and the details page around it: guests
+ * see the description and amenities together, the tags and host, when they can stay, the rules and
+ * cancellation policy, and other guests' reviews before joining (US 01.01.05); a guest writes a
+ * review with their stars (US 01.13.02); a guest from an earlier lottery can still rate after a new
+ * one opens; and anyone can report the campsite to the admins.
+ *
+ * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
+ * UI (intent) tests for the campsite details sections, reviews and reporting." Reviewed, edited and
+ * run by Team Carbon.
  *
  * Outstanding issues: none known.
  */
@@ -125,6 +129,17 @@ class CampsiteInfoTest {
         tap("details_rate")
         waitFor("rate_dialog")
         compose.onNodeWithText("You can rate Johnston Canyon after you've stayed there.").assertDoesNotExist()
+    }
+
+    // ---- Which lottery is shown ----
+
+    @Test fun theLotteryTakingEntriesNow_isShown_notNextMonths() {
+        runBlocking {
+            store.createLottery(Lottery("", site, "Johnston Canyon", SampleData.OWNER_ID, NOW - DAY, NOW + 5 * DAY, 3))
+            store.createLottery(Lottery("", site, "Johnston Canyon", SampleData.OWNER_ID, NOW + 30 * DAY, NOW + 40 * DAY, 3))
+        }
+        open(userId = "new-entrant", name = "Adam Kent")
+        compose.onNodeWithTag("lottery_action").assert(hasText("Join lottery", substring = true))
     }
 
     // ---- Reporting ----
