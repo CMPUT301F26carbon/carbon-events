@@ -8,10 +8,6 @@
  * per launch, not again when coming back to the app while it's still running; and a profile that
  * can't be loaded showing "Try again", never sign-up.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for every part of AppRoot.kt that isn't tested yet." Reviewed, edited and run by
- * Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -51,7 +51,15 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
 // ---- Bookings tab and reservation details ----
 
-/** State of the entrant's Bookings tab. */
+/**
+ * State of the entrant's Bookings tab.
+ *
+ * @property loading whether bookings are still loading.
+ * @property reservations current and upcoming stays.
+ * @property ended cancelled and rejected stays.
+ * @property campsites campsites by ID.
+ * @property today today (day number).
+ */
 data class EntrantBookingsState(
     val loading: Boolean = true,
     val reservations: List<Reservation> = emptyList(),

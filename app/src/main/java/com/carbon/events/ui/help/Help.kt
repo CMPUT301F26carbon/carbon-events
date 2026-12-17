@@ -35,7 +35,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
-/** One question and answer on Help & support. */
+/**
+ * One question and answer on Help & support.
+ *
+ * @property topic section it belongs to.
+ * @property question the question.
+ * @property answer the answer.
+ */
 data class HelpArticle(val topic: String, val question: String, val answer: String)
 
 /** Email address the Contact us button writes to. */
@@ -113,7 +119,13 @@ private fun HelpItem(article: HelpArticle) {
     }
 }
 
-/** A policy page: a title and its sections. */
+/**
+ * A policy page: a title and its sections.
+ *
+ * @property title policy name.
+ * @property icon drawable shown beside it.
+ * @property sections headings and their text.
+ */
 data class Policy(val title: String, val icon: Int, val sections: List<Pair<String, String>>)
 
 /** Terms, privacy and campsite guidelines. */

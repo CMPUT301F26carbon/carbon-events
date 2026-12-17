@@ -19,6 +19,20 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Everything the in-memory store holds, as one immutable snapshot.
+ *
+ * @property profiles profiles by ID.
+ * @property devices trusted phones by device ID.
+ * @property campsites campsites by ID.
+ * @property lotteries lotteries by ID.
+ * @property entries every waiting-list entry.
+ * @property notifications every notification.
+ * @property ratings every rating and review.
+ * @property follows campsite follows, as (user ID, campsite ID) pairs.
+ * @property chats chats by ID.
+ * @property messages every chat message.
+ * @property announcements notices owners sent.
+ * @property reports campsites reported to admins.
+ * @property invites shared-lottery invitations.
  */
 data class EventsSnapshot(
     val profiles: Map<String, UserProfile> = emptyMap(),
@@ -144,12 +158,25 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
         state.value.entries.filter { it.entrantId == profile.id }.forEach { entry ->
             runCatching {
                 when {
-                    entry.status == EntryStatus.WAITING -> leaveWaitlist(entry.lotteryId, profile.id, now)
+                    entry.status == EntryStatus.WAITING || entry.status == EntryStatus.LOST -> withdraw(entry.lotteryId, profile.id, now)
                     entry.givesSpotBackOnDelete(now) -> giveUpSpot(entry.lotteryId, profile.id, now)
                 }
             }
         }
         state.value.campsites.values.filter { it.ownerId == profile.id }.forEach { deleteCampsite(it.id) }
+    }
+
+    /** Takes a deleted or removed person off a waiting list even after registration has closed. */
+    private fun withdraw(lotteryId: String, entrantId: String, now: Long) {
+        state.update { s ->
+            val lottery = s.lotteries[lotteryId] ?: return@update s
+            val entry = s.entries.firstOrNull { it.lotteryId == lotteryId && it.entrantId == entrantId } ?: return@update s
+            if (!LotteryDrawer.leavesOnDelete(lottery, entry, now)) return@update s
+            s.copy(
+                entries = s.entries.filterNot { it.lotteryId == lotteryId && it.entrantId == entrantId },
+                lotteries = s.lotteries + (lotteryId to lottery.copy(entrantCount = (lottery.entrantCount - 1).coerceAtLeast(0))),
+            )
+        }
     }
 
     override suspend fun deleteProfile(profile: UserProfile, now: Long) {
@@ -230,7 +257,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
     override fun observeEntriesForEntrant(entrantId: String): Flow<List<WaitlistEntry>> =
         select { s -> s.entries.filter { it.entrantId == entrantId } }
 
-    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long) {
+    override suspend fun joinWaitlist(lotteryId: String, entrantId: String, entrantName: String, now: Long, notify: Boolean) {
         state.update { s ->
             val lottery = s.lotteries[lotteryId] ?: error("No lottery $lotteryId")
             val list = s.entries.filter { it.lotteryId == lotteryId }
@@ -239,6 +266,7 @@ class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
             s.copy(
                 entries = s.entries + WaitlistEntry(lotteryId, entrantId, entrantName, now),
                 lotteries = s.lotteries + (lotteryId to lottery.copy(entrantCount = list.size + 1)),
+                notifications = if (notify) s.notifications + LotteryDrawer.joinedNotice(lottery, entrantId, now).copy(id = newId("note")) else s.notifications,
             )
         }
     }

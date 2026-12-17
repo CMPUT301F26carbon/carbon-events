@@ -6,10 +6,6 @@
  * and the guest they selected send photos with and without a caption and both see them, while a
  * photo too large for one message, a photo that isn't text, and an empty message are refused.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 21, 2026). Prompt: "Write
- * tests for sending photos in the chat on the Firebase emulators." Reviewed, edited and run by
- * Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

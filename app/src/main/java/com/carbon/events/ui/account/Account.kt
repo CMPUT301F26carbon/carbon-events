@@ -58,6 +58,19 @@ private const val SIGN_UP_STEPS = 4
  * State of the account flow.
  *
  * @property role whether the new account is a user (entrant) or a campsite owner.
+ * @property step screen of the sign-up or sign-in flow being shown.
+ * @property name name typed.
+ * @property email email typed.
+ * @property password password typed.
+ * @property phone phone number typed.
+ * @property age age typed.
+ * @property agreed whether the terms were accepted.
+ * @property trust whether to trust this phone and stay signed in.
+ * @property prefs notification choices made while signing up.
+ * @property errors problems to show under each field.
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ * @property note information to show, or null.
  */
 data class AccountState(
     val step: AccountStep = AccountStep.WELCOME,
@@ -191,8 +204,6 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
             return
         }
         run {
-            // Ask before the profile appears, so Home doesn't flash first. Whether this phone is blocked
-            // is only checked once signed in: the server doesn't let a signed-out phone read it.
             SignInTrust.askFor = ASK_PENDING
             val account = try {
                 container.auth.signIn(if (s.byPhone) PhoneLogin.emailFor(s.phone) else s.email, s.password)

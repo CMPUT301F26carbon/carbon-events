@@ -4,10 +4,6 @@
  * Purpose: Compose UI (intent) tests for an owner rejecting a reservation: the reason goes to
  * the guest, the stay is marked Rejected and its spot goes back to the lottery (US 02.08.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner rejecting a reservation."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

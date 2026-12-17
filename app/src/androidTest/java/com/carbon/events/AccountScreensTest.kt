@@ -7,10 +7,6 @@
  * and going straight in, "Trust this device" and "Not now", declining the terms, and an email
  * that is already used.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * UI (intent) tests for every part of the account screens that isn't tested yet." Reviewed, edited
- * and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

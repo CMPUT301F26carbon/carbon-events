@@ -4,9 +4,6 @@
  * Purpose: Unit tests for Notices.kt: the notices for a new lottery, an owner's message and an
  * admin warning.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write tests for every part of Notices.kt that isn't tested yet."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

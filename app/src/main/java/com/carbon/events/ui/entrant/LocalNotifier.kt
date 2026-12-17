@@ -41,16 +41,23 @@ import kotlinx.coroutines.flow.map
 
 /** Posts system notifications for new in-app notifications. */
 object LocalNotifier {
-    private const val CHANNEL_ID = "lottery_results"
+    private const val CHANNEL_ID = "events_alerts"
+    private const val OLD_CHANNEL_ID = "lottery_results"
     private const val PREFS = "local_notifier"
     private const val KEY_SHOWN = "shown_ids"
 
-    /** Creates the "Lottery results" channel (safe to call repeatedly). */
+    /**
+     * Creates the high-priority channel, so notifications drop down over the screen (safe to call
+     * repeatedly). Android never raises an existing channel's priority, so the old normal-priority
+     * channel is removed and a new one made.
+     */
     fun createChannel(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL_ID)
         val channel = NotificationChannel(
-            CHANNEL_ID, context.getString(R.string.notification_channel_lottery), NotificationManager.IMPORTANCE_DEFAULT,
+            CHANNEL_ID, context.getString(R.string.notification_channel_lottery), NotificationManager.IMPORTANCE_HIGH,
         )
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        manager.createNotificationChannel(channel)
     }
 
     /** Whether the app may post notifications (Android 13+ asks the user). */
@@ -91,6 +98,7 @@ object LocalNotifier {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(item.body))
                 .setContentIntent(open)
                 .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
             try {
                 manager.notify(item.id.hashCode(), n)
@@ -105,6 +113,7 @@ object LocalNotifier {
         val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         when (target) {
             is TapTarget.Chat -> intent.putExtra(NotificationTaps.EXTRA_CHAT, target.chatId)
+            is TapTarget.Lottery -> intent.putExtra(NotificationTaps.EXTRA_LOTTERY, target.lotteryId)
             is TapTarget.Campsite -> intent.setAction(Intent.ACTION_VIEW).setData(android.net.Uri.parse(QrCodes.payloadFor(target.campsiteId)))
             TapTarget.App -> Unit
         }
@@ -114,9 +123,23 @@ object LocalNotifier {
 
 /** What tapping a phone notification opens. */
 sealed interface TapTarget {
-    /** The conversation a message arrived in. */
+    /**
+     * The conversation a message arrived in.
+     *
+     * @property chatId the chat to open.
+     */
     data class Chat(val chatId: String) : TapTarget
-    /** The campsite a lottery result, spot, booking change or new lottery is about. */
+    /**
+     * The lottery a result, spot, join, booking change or new lottery is about.
+     *
+     * @property lotteryId the lottery to open.
+     */
+    data class Lottery(val lotteryId: String) : TapTarget
+    /**
+     * The campsite a notice is about, when it names no lottery.
+     *
+     * @property campsiteId the campsite to open.
+     */
     data class Campsite(val campsiteId: String) : TapTarget
     /** Just the app (a warning, or anything without a campsite). */
     data object App : TapTarget
@@ -128,6 +151,7 @@ const val CHAT_NOTICE_PREFIX = "chat-"
 /** What tapping [item] should open. */
 fun tapTarget(item: AppNotification): TapTarget = when {
     item.id.startsWith(CHAT_NOTICE_PREFIX) -> TapTarget.Chat(item.id.removePrefix(CHAT_NOTICE_PREFIX).substringBeforeLast('-'))
+    item.type != NotificationType.WARNING && item.lotteryId.isNotBlank() -> TapTarget.Lottery(item.lotteryId)
     item.type != NotificationType.WARNING && item.campsiteId.isNotBlank() && QrCodes.parseCampsiteId(QrCodes.PREFIX + item.campsiteId) != null -> TapTarget.Campsite(item.campsiteId)
     else -> TapTarget.App
 }
@@ -141,13 +165,24 @@ object NotificationTaps {
     var pendingChat by mutableStateOf<String?>(null)
         private set
 
-    /** Remembers the chat from a tapped notification's [intent]. */
+    /** The extra on the tap's intent holding the lottery ID. */
+    const val EXTRA_LOTTERY = "open_lottery"
+
+    /** The lottery waiting to open, or null. */
+    var pendingLottery by mutableStateOf<String?>(null)
+        private set
+
+    /** Remembers the chat or lottery from a tapped notification's [intent]. */
     fun handle(intent: Intent?) {
         intent?.getStringExtra(EXTRA_CHAT)?.takeIf { it.isNotBlank() }?.let { pendingChat = it }
+        intent?.getStringExtra(EXTRA_LOTTERY)?.takeIf { it.isNotBlank() }?.let { pendingLottery = it }
     }
 
     /** Called once the chat has been opened. */
     fun consume() { pendingChat = null }
+
+    /** Called once the lottery has been opened. */
+    fun consumeLottery() { pendingLottery = null }
 }
 
 /** The corner picture's fill: the app's primary colour (EventsColors.Primary). */
@@ -255,5 +290,45 @@ fun OpenTappedChat(container: AppContainer, onOpen: (Chat) -> Unit) {
         val chat = kotlinx.coroutines.withTimeoutOrNull(10_000) { container.social.observeChat(id).first { it != null } }
         NotificationTaps.consume()
         if (chat != null && (chat.ownerId == container.userId || chat.entrantId == container.userId)) onOpen(chat)
+    }
+}
+
+/** Opens the lottery a tapped phone notification is about, once, with [onOpen]. */
+@Composable
+fun OpenTappedLottery(onOpen: (String) -> Unit) {
+    val pending = NotificationTaps.pendingLottery
+    LaunchedEffect(pending) {
+        val id = pending ?: return@LaunchedEffect
+        NotificationTaps.consumeLottery()
+        onOpen(id)
+    }
+}
+
+/** Asks an owner once, on their first launch, for permission to post notifications (Android 13+). */
+object OwnerNotificationAsk {
+    private const val PREFS = "notification_ask"
+    private const val KEY_ASKED = "owner_asked"
+
+    /** Whether to ask now: Android 13+, not yet allowed, and not asked before. */
+    fun due(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !LocalNotifier.hasPermission(context) &&
+            !context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ASKED, false)
+
+    /** Remembers that the owner has been asked. */
+    fun markAsked(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ASKED, true).apply()
+    }
+}
+
+/** Asks the owner for notification permission once, the first time their screens open. */
+@Composable
+fun AskOwnerForNotificationsOnce() {
+    val context = LocalContext.current
+    val ask = rememberNotificationPermission {}
+    LaunchedEffect(Unit) {
+        if (OwnerNotificationAsk.due(context)) {
+            OwnerNotificationAsk.markAsked(context)
+            ask()
+        }
     }
 }

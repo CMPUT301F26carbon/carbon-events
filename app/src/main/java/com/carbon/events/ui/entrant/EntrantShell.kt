@@ -32,20 +32,35 @@ import kotlinx.coroutines.flow.map
 
 /** Entrant route names. */
 object EntrantRoutes {
+    /** Explore tab. */
     const val EXPLORE = "explore"
+    /** Lotteries tab (My Lotteries). */
     const val LOTTERIES = "lotteries"
+    /** QR code scanner. */
     const val SCAN = "scan"
+    /** Bookings tab. */
     const val BOOKINGS = "bookings"
+    /** Profile tab. */
     const val PROFILE = "profile"
+    /** The bell’s notifications. */
     const val NOTIFICATIONS = "notifications"
+    /** Search results, with the query and filters. */
     const val SEARCH = "search?q={q}&filters={filters}"
+    /** A campsite’s page. */
     const val DETAILS = "campsite/{id}"
+    /** A lottery’s page. */
     const val LOTTERY = "lottery/{id}"
+    /** Choosing which campsite to book after winning several. */
     const val PICK_OWNER = "pick-owner/{id}"
+    /** Choosing nights after winning. */
     const val BOOK = "book/{id}"
+    /** A booked stay. */
     const val RESERVATION = "reservation/{id}"
+    /** A conversation with an owner. */
     const val CHAT = "chat/{id}"
+    /** The entrant’s chats. */
     const val MESSAGES = "messages"
+    /** Campsites on a map. */
     const val MAP = "map"
 
     /** Route to pick dates for a won lottery. */
@@ -78,11 +93,24 @@ private val tabs = listOf(
     NavItem(EntrantRoutes.PROFILE, "Profile", R.drawable.ic_person),
 )
 
+/** The routes of the bottom bar's tabs. */
+private val tabRoutes = tabs.map { it.route }.toSet()
+
 /** Navigates to a top-level tab without stacking copies. */
 fun NavHostController.goToTab(route: String) = navigate(route) {
     popUpTo(graph.startDestinationId) { saveState = true }
     launchSingleTop = true
     restoreState = true
+}
+
+/**
+ * Taps a tab in the bottom bar from any page. A page opened over a tab (notifications, a
+ * campsite's manage page) is closed first; otherwise it would be saved with the tab beneath and
+ * come straight back, so the tab would look like it did nothing.
+ */
+fun NavHostController.tapTab(route: String, tabRoutes: Set<String>) {
+    while (currentDestination?.route !in tabRoutes && previousBackStackEntry != null) popBackStack()
+    goToTab(route)
 }
 
 /**
@@ -119,7 +147,7 @@ fun EntrantShell(
                 // Figma E-NOTIFS keeps the nav bar with Lotteries selected.
                 val selected = if (route == EntrantRoutes.NOTIFICATIONS) EntrantRoutes.LOTTERIES else route
                 if (route in setOf(EntrantRoutes.EXPLORE, EntrantRoutes.LOTTERIES, EntrantRoutes.BOOKINGS, EntrantRoutes.PROFILE, EntrantRoutes.NOTIFICATIONS)) {
-                    EventsNavBar(tabs, selected) { item -> if (item.raised) nav.navigate(item.route) else nav.goToTab(item.route) }
+                    EventsNavBar(tabs, selected) { item -> if (item.raised) nav.navigate(item.route) else nav.tapTab(item.route, tabRoutes) }
                 }
             },
         ) { padding ->
@@ -131,8 +159,9 @@ fun EntrantShell(
                             onSearch = { nav.navigate(EntrantRoutes.search(it)) },
                             onOpen = { nav.navigate(EntrantRoutes.details(it)) },
                             onNotifications = { nav.navigate(EntrantRoutes.NOTIFICATIONS) },
-                            onProfile = { nav.goToTab(EntrantRoutes.PROFILE) },
+                            onProfile = { nav.tapTab(EntrantRoutes.PROFILE, tabRoutes) },
                             onFilters = { nav.navigate(EntrantRoutes.search(filters = true)) },
+                            onLottery = { nav.navigate(EntrantRoutes.lottery(it)) },
                         )
                     }
                     composable(EntrantRoutes.MAP) { CampsiteMapScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(EntrantRoutes.details(it)) }) }
@@ -164,7 +193,7 @@ fun EntrantShell(
                     composable(EntrantRoutes.DETAILS, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
                         val id = it.arguments?.getString("id").orEmpty()
                         CampsiteDetailsScreen(
-                            container, profile, id, onBack = { nav.popBackStack() }, onMyLotteries = { nav.goToTab(EntrantRoutes.LOTTERIES) },
+                            container, profile, id, onBack = { nav.popBackStack() }, onMyLotteries = { nav.tapTab(EntrantRoutes.LOTTERIES, tabRoutes) },
                             onBook = { lot -> nav.navigate(EntrantRoutes.book(lot)) }, onChat = { c -> nav.navigate(EntrantRoutes.chat(c)) },
                             onReservation = { lot -> nav.navigate(EntrantRoutes.reservation(lot)) },
                             onMap = { nav.navigate(EntrantRoutes.MAP) }, onLottery = { lot -> nav.navigate(EntrantRoutes.lottery(lot)) },
@@ -173,13 +202,13 @@ fun EntrantShell(
                     composable(EntrantRoutes.LOTTERY, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
                         LotteryPageScreen(
                             container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
-                            onCampsite = { id -> nav.navigate(EntrantRoutes.details(id)) }, onMyLotteries = { nav.goToTab(EntrantRoutes.LOTTERIES) },
+                            onCampsite = { id -> nav.navigate(EntrantRoutes.details(id)) }, onMyLotteries = { nav.tapTab(EntrantRoutes.LOTTERIES, tabRoutes) },
                             onBook = { lot -> nav.navigate(EntrantRoutes.book(lot)) }, onReservation = { lot -> nav.navigate(EntrantRoutes.reservation(lot)) },
                         )
                     }
                     composable(EntrantRoutes.LOTTERIES) {
                         MyLotteriesScreen(
-                            container, onOpen = { nav.navigate(EntrantRoutes.details(it)) }, onExplore = { nav.goToTab(EntrantRoutes.EXPLORE) },
+                            container, onOpen = { nav.navigate(EntrantRoutes.lottery(it)) }, onExplore = { nav.tapTab(EntrantRoutes.EXPLORE, tabRoutes) },
                             onNotifications = { nav.navigate(EntrantRoutes.NOTIFICATIONS) }, onBook = { nav.navigate(EntrantRoutes.book(it)) },
                             onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onPickOwner = { nav.navigate(EntrantRoutes.pickOwner(it)) },
                         )
@@ -193,14 +222,15 @@ fun EntrantShell(
                     composable(EntrantRoutes.BOOK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
                         BookDatesScreen(
                             container, profile, it.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
-                            onBooked = { nav.navigate(EntrantRoutes.BOOKINGS) { popUpTo(EntrantRoutes.LOTTERIES) } },
+                            onBooked = { nav.tapTab(EntrantRoutes.BOOKINGS, tabRoutes) },
                             onReservation = { lot -> nav.navigate(EntrantRoutes.reservation(lot)) { popUpTo(EntrantRoutes.LOTTERIES) } },
                         )
                     }
                     composable(EntrantRoutes.NOTIFICATIONS) {
                         NotificationsScreen(
                             container, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(EntrantRoutes.details(it)) },
-                            onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onManage = { nav.goToTab(EntrantRoutes.PROFILE) },
+                            onChat = { nav.navigate(EntrantRoutes.chat(it)) }, onManage = { nav.tapTab(EntrantRoutes.PROFILE, tabRoutes) },
+                            onLottery = { nav.navigate(EntrantRoutes.lottery(it)) },
                         )
                     }
                     composable(EntrantRoutes.SCAN) {
@@ -210,7 +240,7 @@ fun EntrantShell(
                     }
                     composable(EntrantRoutes.BOOKINGS) {
                         EntrantBookingsScreen(
-                            container, onOpen = { nav.navigate(EntrantRoutes.reservation(it)) }, onExplore = { nav.goToTab(EntrantRoutes.EXPLORE) },
+                            container, onOpen = { nav.navigate(EntrantRoutes.reservation(it)) }, onExplore = { nav.tapTab(EntrantRoutes.EXPLORE, tabRoutes) },
                             onChat = { nav.navigate(EntrantRoutes.chat(it)) }, profile = profile,
                         )
                     }
@@ -218,6 +248,7 @@ fun EntrantShell(
                 }
                 NewMessageBannerHost(container, Modifier.align(Alignment.TopCenter)) { nav.navigate(EntrantRoutes.chat(it)) }
                 OpenTappedChat(container) { nav.navigate(EntrantRoutes.chat(it)) }
+                OpenTappedLottery { nav.navigate(EntrantRoutes.lottery(it)) }
             }
         }
     }

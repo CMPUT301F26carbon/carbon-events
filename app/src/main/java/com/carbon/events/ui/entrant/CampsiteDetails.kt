@@ -17,6 +17,8 @@
 package com.carbon.events
 
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -236,6 +238,7 @@ private fun LotteryRow(lot: Lottery, now: Long, later: Boolean, onView: (String)
     val alpha = if (later) 0.6f else 1f
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EventsColors.PrimaryContainer.copy(alpha = if (later) 0.5f else 1f))
+            .clickable(role = Role.Button) { onView(lot.id) }
             .padding(horizontal = 14.dp, vertical = 12.dp).testTag("details_lottery_${lot.id}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -299,7 +302,22 @@ enum class LotteryAction {
     GAVE_UP,
 }
 
-/** State of the campsite details screen. */
+/**
+ * State of the campsite details screen.
+ *
+ * @property loading whether the campsite is still loading.
+ * @property campsite the campsite, or null if not found.
+ * @property lottery its current lottery, or null.
+ * @property myEntry the entrant’s entry in that lottery, or null.
+ * @property action what the main button does.
+ * @property now current time (epoch ms).
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ * @property ratings the campsite’s reviews.
+ * @property myRating the entrant’s own review, or null.
+ * @property following whether the entrant follows the campsite.
+ * @property note information to show, or null.
+ */
 data class DetailsState(
     val loading: Boolean = true,
     val campsite: Campsite? = null,

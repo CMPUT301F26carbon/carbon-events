@@ -6,9 +6,6 @@
  * are set): a second lottery on the same nights is refused when their spots add up to more than
  * the campsite's 6, accepted when they fit, and an edit can't push it over.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write emulator tests for lotteries sharing a campsite's nights within its size."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

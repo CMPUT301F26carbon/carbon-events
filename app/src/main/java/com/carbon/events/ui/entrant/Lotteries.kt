@@ -45,7 +45,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** The entrant's lotteries: waiting lists they are on, and draw results (Figma E-LOTTERIES). */
+/**
+ * The entrant's lotteries: waiting lists they are on, and draw results (Figma E-LOTTERIES).
+ *
+ * @param onOpen opens a lottery's page, given its ID, when its card is tapped.
+ */
 @Composable
 fun MyLotteriesScreen(
     container: AppContainer, onOpen: (String) -> Unit, onExplore: () -> Unit, onNotifications: () -> Unit, onBook: (String) -> Unit = {},
@@ -80,10 +84,10 @@ fun MyLotteriesScreen(
         }
         items(items, key = { it.entry.lotteryId }) { item ->
             val lot = item.lottery!!
-            DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.campsiteId) }, padding = PaddingValues(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, item.campsite?.imageBase64) }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            DuskCard(Modifier.fillMaxWidth().testTag("my_lottery_${lot.id}"), onClick = { onOpen(lot.id) }, padding = PaddingValues(16.dp), spacing = 14.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(Modifier.size(60.dp).clip(EventsShapes.Medium)) { CampsiteImage(lot.campsiteId, lot.imageBase64 ?: item.campsite?.imageBase64) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(lot.title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                         MetaItem(
                             R.drawable.ic_clock,
@@ -160,7 +164,14 @@ fun onePerLottery(items: List<MyLotteryItem>): List<MyLotteryItem> =
         }.copy(campsites = group.size)
     }
 
-/** State of the My Lotteries screen. */
+/**
+ * State of the My Lotteries screen.
+ *
+ * @property loading whether lotteries are still loading.
+ * @property active lotteries still waiting for a draw.
+ * @property results lotteries already drawn.
+ * @property now current time (epoch ms).
+ */
 data class MyLotteriesState(val loading: Boolean = true, val active: List<MyLotteryItem> = emptyList(), val results: List<MyLotteryItem> = emptyList(), val now: Long = 0L)
 
 /** Lotteries the entrant has entered, split into active and results. */
@@ -199,7 +210,13 @@ fun BellButton(container: AppContainer, onClick: () -> Unit, modifier: Modifier 
     GlassIconButton(R.drawable.ic_bell, contentDescription, onClick, modifier, badgeText = badge)
 }
 
-/** State of the owner picker: every campsite in the lottery with its owner. */
+/**
+ * State of the owner picker: every campsite in the lottery with its owner.
+ *
+ * @property loading whether the lottery is still loading.
+ * @property lottery the lottery won, or null.
+ * @property sites campsites the winner can choose from.
+ */
 data class OwnerPickState(val loading: Boolean = true, val lottery: Lottery? = null, val sites: List<LotterySite> = emptyList())
 
 /** The campsites of a lottery, to choose whose owner to message. */
@@ -246,7 +263,7 @@ fun MessageOwnerPickerScreen(container: AppContainer, profile: UserProfile, lott
                     },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(52.dp).clip(EventsShapes.Medium)) { CampsiteImage(site.lottery.campsiteId, c?.imageBase64) }
+                        Box(Modifier.size(52.dp).clip(EventsShapes.Medium)) { CampsiteImage(site.lottery.campsiteId, site.lottery.imageBase64 ?: c?.imageBase64) }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(site.lottery.campsiteName, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1)
                             Text("Campsite owner · ${c?.ownerName?.ifBlank { null } ?: "Owner"}", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1)

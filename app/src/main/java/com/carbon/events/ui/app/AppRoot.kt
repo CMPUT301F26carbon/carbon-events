@@ -73,7 +73,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/** What every area of the app needs: the data, the profile and any waiting promo link. */
+/**
+ * What every area of the app needs: the data, the profile and any waiting promo link.
+ *
+ * @property container repositories and services.
+ * @property profileVm the signed-in profile’s ViewModel.
+ * @property profile the signed-in profile, or null.
+ * @property deepLinkCampsiteId campsite a scanned QR code or link should open, or null.
+ * @property onDeepLinkConsumed called once that campsite has been opened.
+ */
 data class AppSession(
     val container: AppContainer,
     val profileVm: ProfileViewModel,
@@ -266,9 +274,6 @@ fun Throwable.userMessage(): String {
     return "Something went wrong. Try again."
 }
 
-/** Maps are OpenStreetMap, which needs no key, so they're always available. */
-val mapsAvailable: Boolean get() = true
-
 /** Small map with a pin at the campsite (OpenStreetMap). [onClick] makes it tappable. */
 @Composable
 fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 96.dp, onClick: (() -> Unit)? = null) {
@@ -285,7 +290,7 @@ fun MapPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Mod
  */
 @Composable
 fun MapPickerDialog(initial: Pair<Double, Double>?, onConfirm: (Double, Double) -> Unit, onDismiss: () -> Unit) {
-    var pin by remember { mutableStateOf(initial ?: (51.1784 to -115.5708)) }
+    var pin by remember { mutableStateOf(initial ?: DEFAULT_MAP_PIN) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         TwilightSky {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -458,5 +463,6 @@ fun ProfileLoadFailedScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
 
 /** Whether the splash has already shown since the app process started. */
 object SplashOnce {
+    /** Whether the splash has been shown since the app started. */
     @Volatile var shown: Boolean = false
 }

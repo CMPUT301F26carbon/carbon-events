@@ -57,6 +57,8 @@ fun NotificationsScreen(
     onOpen: (String) -> Unit,
     onChat: (Chat) -> Unit = {},
     onManage: () -> Unit = {},
+    onNotification: ((AppNotification) -> Unit)? = null,
+    onLottery: ((String) -> Unit)? = null,
 ) {
     val vm = containerViewModel(container) { NotificationsViewModel(it) }
     val stored by vm.notifications.collectAsStateWithLifecycle()
@@ -79,7 +81,13 @@ fun NotificationsScreen(
             val (today, earlier) = rows.orEmpty().partition { isToday(it.at, now) }
             val row: @Composable (InboxRow) -> Unit = { r ->
                 val n = r.notification
-                if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) { onOpen(n.campsiteId) }
+                if (n != null) NotificationCard(n, n.id in highlighted || !n.read, now) {
+                    when {
+                        onNotification != null -> onNotification(n)
+                        onLottery != null && n.lotteryId.isNotBlank() && n.type != NotificationType.WARNING -> onLottery(n.lotteryId)
+                        n.campsiteId.isNotBlank() -> onOpen(n.campsiteId)
+                    }
+                }
                 else InboxChatRow(r, now) { chatById[r.chatId]?.let(onChat) }
             }
             if (today.isNotEmpty()) item { GroupLabel("Today") }
@@ -88,7 +96,7 @@ fun NotificationsScreen(
             items(earlier, key = { it.key }) { row(it) }
             item {
                 Row(
-                    Modifier.fillMaxWidth().clip(EventsShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp).testTag("notifs_manage"),
+                    Modifier.padding(top = 16.dp).clip(EventsShapes.Medium).clickable(onClick = onManage).padding(vertical = 8.dp, horizontal = 4.dp).testTag("notifs_manage"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     EventsIcon(R.drawable.ic_info, size = 16.dp, tint = EventsColors.Coral)
@@ -140,6 +148,7 @@ private fun NotificationCard(n: AppNotification, isNew: Boolean, now: Long, onCl
         NotificationType.CANCELLED -> R.drawable.ic_event_check
         NotificationType.REMOVED -> R.drawable.ic_delete
         NotificationType.SLOTS -> R.drawable.ic_group
+        NotificationType.JOINED -> R.drawable.ic_ticket
     }
     DuskCard(
         Modifier.fillMaxWidth().testTag("notification_${n.type.name}"),

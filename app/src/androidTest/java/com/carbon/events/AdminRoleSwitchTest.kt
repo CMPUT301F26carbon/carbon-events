@@ -5,10 +5,6 @@
  * campsite owner: Account > View the app as switches the whole app, and back again; people
  * who aren't admins can't switch (US 03.11.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an admin acting as an entrant or campsite owner with their admin profile."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

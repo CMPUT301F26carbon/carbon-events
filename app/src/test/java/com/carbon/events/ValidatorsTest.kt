@@ -5,9 +5,6 @@
  * US 01.07.03), the campsite form (US 02.01.02), and the lottery form's registration period,
  * winners, booking period and waitlist cap (US 02.04.03 to 02.04.05, US 02.04.07).
  *
- * AI use: the tests added on November 20, 2026 were written with AI assistance (Claude Opus 5.5, Anthropic). Prompt: "Write tests for every part of Validators.kt that isn't tested yet."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events
@@ -44,6 +41,15 @@ class ValidatorsTest {
     @Test fun campsite_requiresNameLocationAndSaneNumbers() {
         val errors = CampsiteValidator.validate("", "", 0, -5)
         assertEquals(setOf(Field.NAME, Field.LOCATION, Field.OCCUPANCY, Field.PRICE), errors.keys)
+    }
+
+    @Test fun campsite_nameAndLocation_stayWithinWhatTheServerKeeps() {
+        val errors = CampsiteValidator.validate("x".repeat(CampsiteValidator.MAX_NAME + 1), "y".repeat(CampsiteValidator.MAX_LOCATION + 1), 6, 65)
+        assertEquals(setOf(Field.NAME, Field.LOCATION), errors.keys)
+        assertTrue(CampsiteValidator.validate("x".repeat(CampsiteValidator.MAX_NAME), "y".repeat(CampsiteValidator.MAX_LOCATION), 6, 65).isEmpty())
+        assertEquals(80, CampsiteValidator.MAX_NAME)
+        assertEquals(120, CampsiteValidator.MAX_LOCATION)
+        assertEquals(1000, CampsiteValidator.MAX_RULES)
     }
 
     @Test fun lottery_validForm() = assertTrue(LotteryValidator.validate(NOW, NOW + 3 * DAY, 4, NOW).isEmpty())

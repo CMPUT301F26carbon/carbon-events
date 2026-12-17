@@ -35,7 +35,11 @@ fun reservationCode(lotteryId: String, entrantId: String): String {
 
 /** Builds the CSV receipts guests can download for a booking or a cancellation. */
 object ReceiptCsv {
-    /** What a receipt confirms. */
+    /**
+     * What a receipt confirms.
+     *
+     * @property title heading of the downloaded file.
+     */
     enum class Kind(val title: String) {
         RESERVATION("Reservation confirmation"),
         CANCELLATION("Cancellation confirmation"),

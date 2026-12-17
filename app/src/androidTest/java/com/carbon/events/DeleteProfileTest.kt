@@ -5,10 +5,6 @@
  * asks you to type your email, then removes the profile, signs the phone out and takes you off
  * the waiting lists you were on (US 01.08.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an entrant deleting their profile."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

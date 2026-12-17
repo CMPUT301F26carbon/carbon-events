@@ -7,9 +7,6 @@
  * (US 02.01.01, US 02.01.03), shows in their list, can be edited, and goes when deleted. The class name ends in FirestorePersistenceTest so the
  * emulator job in CI runs it with the other emulator tests.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * emulator tests for the Firestore store." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

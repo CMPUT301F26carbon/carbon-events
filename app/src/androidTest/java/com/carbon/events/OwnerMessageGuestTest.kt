@@ -5,10 +5,6 @@
  * campsite: from the guest's row in Bookings into a conversation, sending a message, and the
  * conversation showing up in the Inbox (US 02.12.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner messaging a user who is reserving their campsite."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

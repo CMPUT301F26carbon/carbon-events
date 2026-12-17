@@ -5,9 +5,6 @@
  * (US 01.07.03), adding, changing and removing the profile image (US 01.08.02), switching the role an admin views the app as (US 03.11.01), and the
  * notifications switch (US 01.10.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 20, 2026). Prompt: "Write
- * tests for the profile view model." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

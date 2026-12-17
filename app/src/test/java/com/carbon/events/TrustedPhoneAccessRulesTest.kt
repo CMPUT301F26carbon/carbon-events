@@ -6,9 +6,6 @@
  * are set): a phone can look up its own record, people can list their own phones, but nobody can
  * list everyone's phones or someone else's.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * emulator tests for who can read trusted-phone records." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

@@ -6,10 +6,6 @@
  * AUTH_EMULATOR are set): the draw goes by the server's clock, so a phone with its clock set ahead
  * can't draw early, a drawn lottery can't be reopened, and nobody joins after the draw.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * emulator tests for when a lottery can be drawn and joined." Reviewed, edited and run by Team
- * Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

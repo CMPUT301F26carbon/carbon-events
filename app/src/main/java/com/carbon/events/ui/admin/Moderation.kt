@@ -60,7 +60,16 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
 
 // ---- Images ----
 
-/** An uploaded image an admin can review: a campsite photo or a profile photo. */
+/**
+ * An uploaded image an admin can review: a campsite photo or a profile photo.
+ *
+ * @property key stable key for the list.
+ * @property base64 the photo as compressed base64 JPEG.
+ * @property title whose or which photo it is.
+ * @property subtitle where it appears.
+ * @property campsite campsite it belongs to, or null.
+ * @property profile profile it belongs to, or null.
+ */
 data class ModeratedImage(val key: String, val base64: String, val title: String, val subtitle: String, val campsite: Campsite?, val profile: UserProfile?)
 
 /** Every uploaded image, newest owners first. */
@@ -139,7 +148,16 @@ fun AdminImagesScreen(container: AppContainer) {
 
 // ---- Logs ----
 
-/** State of the admin logs. */
+/**
+ * State of the admin logs.
+ *
+ * @property notifications every notification, or null while loading.
+ * @property chats every chat.
+ * @property names profile names by ID.
+ * @property campsites campsites by ID.
+ * @property now current time (epoch ms).
+ * @property announcements every notice owners sent.
+ */
 data class LogsState(
     val notifications: List<AppNotification>? = null,
     val chats: List<Chat> = emptyList(),
@@ -152,6 +170,14 @@ data class LogsState(
 /**
  * One line of the notification log (Figma A-LOGS): a notification sent to one or more people at
  * once, e.g. "Lottery results · System → 58 entrants".
+ *
+ * @property type kind of notification.
+ * @property title its title.
+ * @property sender who sent it.
+ * @property ownerId owner who sent it, or null for the app.
+ * @property recipients who received it.
+ * @property at when it was sent (epoch ms).
+ * @property body its text.
  */
 data class LogEntry(val type: NotificationType, val title: String, val sender: String, val ownerId: String?, val recipients: List<String>, val at: Long, val body: String)
 

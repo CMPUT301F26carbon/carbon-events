@@ -79,7 +79,7 @@ data class UserProfile(
  * Which phone notifications a person wants (Figma S-NOTIFS, S-NOTIFS-OWNER and the Profile
  * switch). The in-app Notifications tab always keeps everything.
  *
- * @property results entrant: lottery wins, losses and spots that open up.
+ * @property results entrant: lottery wins, losses, spots that open up and waiting lists joined.
  * @property reservations entrant: reservation updates (rejections, cancellations).
  * @property messages entrant "Messages from owners" / owner "Messages from entrants".
  * @property news entrant: news & tips (no such notifications are sent yet).
@@ -105,7 +105,7 @@ data class NotificationPrefs(
         type == NotificationType.WARNING -> true
         optOut -> false
         else -> when (type) {
-            NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST, NotificationType.SPOT_OPENED, NotificationType.SLOTS -> results
+            NotificationType.LOTTERY_WON, NotificationType.LOTTERY_LOST, NotificationType.SPOT_OPENED, NotificationType.SLOTS, NotificationType.JOINED -> results
             NotificationType.REJECTED, NotificationType.CANCELLED, NotificationType.REMOVED -> reservations
             NotificationType.MESSAGE -> messages
             NotificationType.OPENED -> openings
@@ -119,6 +119,7 @@ data class NotificationPrefs(
         "bookings" to bookings, "draws" to draws, "waitlist" to waitlist, "optOut" to optOut,
     )
 
+    /** Reading stored notification preferences. */
     companion object {
         /** Reads the `prefs` map; missing keys keep their defaults. */
         fun from(get: (String) -> Boolean?): NotificationPrefs {
@@ -136,6 +137,8 @@ data class NotificationPrefs(
  * When guests can cancel for free (Figma O-AVAILABILITY "Cancellation & refunds").
  *
  * @property freeDaysBefore free cancellation until this many days before check-in.
+ * @property label name shown to owners and guests.
+ * @property summary one-line explanation of the refund rules.
  */
 enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val summary: String) {
     FLEXIBLE("Flexible", 1, "Free cancellation until the day before check-in; after that the first night isn't refunded."),
@@ -159,6 +162,7 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
         else "Under the $label cancellation policy, the first night ($$owed) isn't refunded; the rest goes back to CarbonPay."
     }
 
+    /** Reading a stored cancellation policy. */
     companion object {
         /** Reads the stored word, defaulting to Flexible. */
         fun of(word: String?): CancellationPolicy = entries.firstOrNull { it.name.equals(word, true) } ?: FLEXIBLE
@@ -189,6 +193,7 @@ enum class CancellationPolicy(val label: String, val freeDaysBefore: Int, val su
  * @property minNights fewest nights a winner may book.
  * @property maxNights most nights a winner may book.
  * @property rules house rules guests accept when they book.
+ * @property cancellation refund rules when a guest cancels.
  */
 data class Campsite(
     val id: String,
@@ -254,6 +259,7 @@ enum class LotteryStatus {
  * @property closedAt when the host closed the waitlist early with Close lottery, or null.
  * @property spots how many of the campsite's places a night this lottery uses: up to that many
  *   winners can stay the same night. A spot for one night is one slot.
+ * @property imageBase64 optional promo photo for the lottery as a small base64 JPEG; entrants see the campsite's photo when null.
  */
 data class Lottery(
     val id: String,
@@ -275,6 +281,7 @@ data class Lottery(
     val hostId: String = "",
     val closedAt: Long? = null,
     val spots: Int = 1,
+    val imageBase64: String? = null,
 ) {
     /** The owner who created the lottery and can close it. */
     val host: String get() = hostId.ifBlank { ownerId }
@@ -450,14 +457,19 @@ enum class NotificationType {
     REMOVED,
 
     /** A winner booked nights: how many of the lottery's slots are booked and how many are left. */
-    SLOTS;
+    SLOTS,
+
+    /** The entrant joined a lottery's waiting list (US 01.02.01). */
+    JOINED;
 
     /** The word stored in Firestore ("won", "lost", "spot", ...). */
     val word: String get() = when (this) {
         LOTTERY_WON -> "won"; LOTTERY_LOST -> "lost"; SPOT_OPENED -> "spot"; REJECTED -> "rejected"
         MESSAGE -> "message"; OPENED -> "opened"; WARNING -> "warning"; CANCELLED -> "cancelled"; REMOVED -> "removed"; SLOTS -> "slots"
+        JOINED -> "joined"
     }
 
+    /** Reading a stored notification type. */
     companion object {
         /** The type stored as [word], or [MESSAGE] for anything unknown. */
         fun of(word: String?): NotificationType = entries.firstOrNull { it.word == word } ?: MESSAGE
@@ -497,5 +509,6 @@ data class AppNotification(
  * @property userId the person it belongs to.
  * @property model phone name shown in the trusted-phones list, e.g. "Google Pixel 8".
  * @property addedAt when it was trusted (epoch ms).
+ * @property blocked whether an admin blocked this phone, so it can never be trusted again.
  */
 data class TrustedDevice(val deviceId: String, val userId: String, val model: String, val addedAt: Long, val blocked: Boolean = false)

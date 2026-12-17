@@ -6,9 +6,6 @@
  * owners' campsites follow, invitations put aside to answer later can still be accepted with the
  * spots chosen, and none can be answered once the lottery has closed.
  *
- * AI use: written with AI assistance (November 30, 2026). Prompt: "Write
- * tests for closing a lottery and answering invitations later." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

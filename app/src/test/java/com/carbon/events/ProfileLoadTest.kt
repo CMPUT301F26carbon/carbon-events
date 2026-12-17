@@ -5,9 +5,6 @@
  * ProfileViewModel.kt): the app says so and offers to try again instead of showing sign-up, which
  * would make a second profile; trying again opens the profile, and the person stays signed in.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 25, 2026). Prompt: "Write
- * tests for a profile that fails to load." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

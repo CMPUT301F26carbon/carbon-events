@@ -11,13 +11,13 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,7 +63,12 @@ fun DuskCard(
     )
 }
 
-/** Tag tones from the Figma Tag component. */
+/**
+ * Tag tones from the Figma Tag component.
+ *
+ * @property bg background colour.
+ * @property fg text colour.
+ */
 enum class TagTone(val bg: Color, val fg: Color) {
     BLUE(EventsColors.PrimaryContainer, EventsColors.OnPrimaryContainer),
     GREEN(EventsColors.GreenContainer, EventsColors.Green),
@@ -195,10 +200,6 @@ fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier, bg: Color = 
     Box(modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(bg), contentAlignment = Alignment.Center) { EventsIcon(icon, tint = tint, size = 20.dp) }
 }
 
-/** A row reserved for content that hugs the bottom of a column. */
-@Composable
-fun RowScope.Fill() = Spacer(Modifier.weight(1f))
-
 /** The status tag for a lottery at time [now]. */
 @Composable
 fun LotteryStatusTag(lottery: Lottery?, now: Long, modifier: Modifier = Modifier, openTone: TagTone = TagTone.GREEN) {
@@ -226,7 +227,11 @@ fun RatingLine(rating: Double, count: Int, countLabel: String = "($count)") {
  * name SemiBold 14, location and "Max N" with rating, chevron. Summary for US 01.01.04.
  */
 @Composable
-fun CampsiteListCard(campsite: Campsite, onClick: () -> Unit, modifier: Modifier = Modifier, thumb: Dp = 84.dp, distance: String? = null, status: (@Composable () -> Unit)? = null) {
+fun CampsiteListCard(
+    campsite: Campsite, onClick: () -> Unit, modifier: Modifier = Modifier, thumb: Dp = 84.dp, distance: String? = null,
+    title: String = campsite.name, place: String = campsite.location,
+    below: (@Composable () -> Unit)? = null, status: (@Composable () -> Unit)? = null,
+) {
     DuskCard(
         modifier.fillMaxWidth().testTag("campsite_card_${campsite.id}"),
         onClick = onClick,
@@ -235,8 +240,8 @@ fun CampsiteListCard(campsite: Campsite, onClick: () -> Unit, modifier: Modifier
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (thumb < 80.dp) 12.dp else 14.dp)) {
             Box(Modifier.size(thumb).clip(EventsShapes.Medium)) { CampsiteImage(campsite.id, campsite.imageBase64) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(campsite.name, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                MetaItem(R.drawable.ic_location, campsite.location)
+                Text(title, style = EventsType.BodyStrong, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                MetaItem(R.drawable.ic_location, place)
                 if (status != null) {
                     status()
                 } else {
@@ -251,14 +256,15 @@ fun CampsiteListCard(campsite: Campsite, onClick: () -> Unit, modifier: Modifier
             }
             EventsIcon(R.drawable.ic_chevron_right, tint = EventsColors.TextSecondary, size = 20.dp)
         }
+        below?.invoke()
     }
 }
 
 /** Featured lottery card from the Explore carousel: 290x282, radius 24, scene art, info panel. */
 @Composable
 fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick: () -> Unit, modifier: Modifier = Modifier, distance: String? = null) {
-    Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).testTag("featured_${campsite.id}")) {
-        CampsiteImage(campsite.id, campsite.imageBase64, Modifier.fillMaxSize())
+    Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).clickable(role = Role.Button, onClick = onClick).testTag("featured_${campsite.id}")) {
+        CampsiteImage(campsite.id, lottery.imageBase64 ?: campsite.imageBase64, Modifier.fillMaxSize())
         LotteryStatusTag(lottery, now, Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp), openTone = TagTone.SOLID)
         if (distance != null) Row(
             Modifier.align(Alignment.TopStart).padding(top = 16.dp, start = 14.dp).height(24.dp).clip(EventsShapes.Pill)
@@ -280,7 +286,6 @@ fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // The lottery's own name, with the campsite under it (older lotteries without a name show the campsite).
                 Text(lottery.title, style = EventsType.TitleSmall, color = EventsColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("featured_title_${campsite.id}"))
                 // Figma: coral meta icons; the guest count never truncates, the location gives way.
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -288,7 +293,7 @@ fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick
                     MetaItem(R.drawable.ic_group, "Up to ${campsite.maxOccupancy}", EventsColors.TextSoft, iconTint = EventsColors.Coral)
                 }
             }
-            PrimaryButton("View", onClick, size = ButtonSize.SMALL)
+            PrimaryButton("View", onClick, Modifier.testTag("featured_view_${campsite.id}"), size = ButtonSize.SMALL)
         }
     }
 }

@@ -3,7 +3,7 @@
  *
  * One lottery's page for entrants (Figma E-LOTTERY), opened with View from a campsite's
  * Lotteries section: its name, status and dates, the price range of the campsites in it, a
- * dropdown of those campsites with each one's price, and Join lottery / Leave waitlist at the
+ * card for each of those campsites, one after another, with its price, and Join lottery / Leave waitlist at the
  * bottom. Only campsites whose owners accepted are in a lottery, so only they are listed.
  *
  * Stories: US 01.01.06 join from details, US 01.02.01 join the waiting list, US 01.02.02 leave it.
@@ -15,6 +15,7 @@ package com.carbon.events
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +56,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
@@ -62,7 +64,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** One campsite in a lottery, with its price, for the lottery page's dropdown. */
+/**
+ * One campsite in a lottery, with its price, for the lottery page's campsite cards.
+ *
+ * @property lottery the campsite’s lottery in the group.
+ * @property campsite the campsite, or null if not loaded.
+ */
 data class LotterySite(val lottery: Lottery, val campsite: Campsite?) {
     /** Price per night, or null if the campsite is no longer listed. */
     val price: Int? get() = campsite?.pricePerNight
@@ -78,7 +85,17 @@ fun priceRange(sites: List<LotterySite>): IntRange? {
 fun priceRangeText(range: IntRange): String =
     if (range.first == range.last) "$${range.first} / night" else "$${range.first} – $${range.last} / night"
 
-/** State of the lottery page. */
+/**
+ * State of the lottery page.
+ *
+ * @property loading whether the lottery is still loading.
+ * @property lottery the lottery, or null if not found.
+ * @property myEntry the entrant’s entry, or null.
+ * @property action what the bottom button does.
+ * @property now current time (epoch ms).
+ * @property working whether a request is in progress.
+ * @property message error to show, or null.
+ */
 data class LotteryPageState(
     val loading: Boolean = true,
     val lottery: Lottery? = null,
@@ -119,18 +136,32 @@ class LotteryPageViewModel(private val container: AppContainer, private val lott
         LotteryPageState(false, lot, s, entry, lotteryAction(lot, entry, now), now, working, message)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LotteryPageState())
 
+    private val _banner = MutableStateFlow<String?>(null)
+
+    /** The line for the banner at the top once a join or leave has gone through, or null. */
+    val banner: StateFlow<String?> = _banner.asStateFlow()
+
+    /** Hides the banner. */
+    fun clearBanner() { _banner.value = null }
+
     /** Joins the lottery's waiting list, for every campsite in it (US 01.02.01). */
-    fun join(entrantName: String) = act { LotteryGroups.joinAll(container.lotteries, it, container.userId, entrantName, container.clock.now()) }
+    fun join(entrantName: String) = act({ "You joined ${it.title}. We’ll let you know after the ${formatDay(it.registrationEnd)} draw." }) {
+        LotteryGroups.joinAll(container.lotteries, it, container.userId, entrantName, container.clock.now())
+    }
 
     /** Leaves the lottery's waiting list, for every campsite in it (US 01.02.02). */
-    fun leave() = act { LotteryGroups.leaveAll(container.lotteries, it, container.userId, container.clock.now()) }
+    fun leave() = act({ "You left ${it.title}. You can rejoin before ${formatDay(it.registrationEnd)}." }) {
+        LotteryGroups.leaveAll(container.lotteries, it, container.userId, container.clock.now())
+    }
 
-    private fun act(block: suspend (Lottery) -> Unit) {
+    private fun act(done: (Lottery) -> String, block: suspend (Lottery) -> Unit) {
         val lot = state.value.lottery ?: return
         ui.value = true to null
+        _banner.value = null
         viewModelScope.launch {
             val error = runCatching { block(lot) }.exceptionOrNull()
             ui.value = false to error?.userMessage()
+            if (error == null) _banner.value = done(lot)
         }
     }
 }
@@ -154,16 +185,8 @@ fun LotteryPageScreen(
     val vm = containerViewModel(container, key = "lottery-$lotteryId") { LotteryPageViewModel(it, lotteryId) }
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
-    var joinRequested by remember { mutableStateOf(false) }
-    var snack by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(s.action) {
-        if (joinRequested && s.action == LotteryAction.JOINED) {
-            joinRequested = false
-            snack = s.lottery?.let { "Joined! We’ll notify you after the ${formatDay(it.registrationEnd)} draw." }
-            delay(4_000)
-            snack = null
-        }
-    }
+    val banner by vm.banner.collectAsStateWithLifecycle()
+    LaunchedEffect(banner) { if (banner != null) { delay(4_000); vm.clearBanner() } }
     val lot = s.lottery
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -175,27 +198,34 @@ fun LotteryPageScreen(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = PageMargin).padding(top = 8.dp, bottom = 120.dp).testTag("lottery_page"),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    val hero = s.sites.firstOrNull { it.lottery.campsiteId == lot.campsiteId }?.campsite
+                    Box(Modifier.fillMaxWidth().height(180.dp).clip(EventsShapes.Large).testTag("lottery_picture")) {
+                        CampsiteImage(lot.campsiteId, lot.imageBase64 ?: hero?.imageBase64, Modifier.fillMaxSize())
+                    }
                     LotteryOverview(lot, s.sites, s.action, s.now)
-                    CampsitesDropdown(s.sites, onCampsite)
+                    LotteryCampsites(s.sites, onCampsite)
                 }
             }
         }
         if (lot != null) Column(Modifier.align(Alignment.BottomCenter)) {
-            AnimatedVisibility(snack != null, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
-                Row(
-                    Modifier.padding(horizontal = PageMargin, vertical = 10.dp).fillMaxWidth().heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(16.dp)).background(EventsColors.SkyTop.copy(alpha = 0.94f))
-                        .padding(horizontal = 16.dp, vertical = 12.dp).testTag("joined_snackbar"),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    EventsIcon(R.drawable.ic_check, tint = EventsColors.Green, size = 18.dp)
-                    Text(snack.orEmpty(), style = EventsType.BodySmall, color = EventsColors.TextSoft)
-                }
-            }
             ActionBar(header = {
                 if (s.message != null) Text(s.message!!, style = EventsType.BodySmall, color = EventsColors.Danger, modifier = Modifier.padding(bottom = 10.dp).testTag("lottery_message"))
             }) {
-                LotteryPageAction(s, onJoin = { joinRequested = true; askNotifications(); vm.join(profile.name) }, onLeave = { confirmLeave = true }, onMyLotteries, onBook, onReservation)
+                LotteryPageAction(s, onJoin = { askNotifications(); vm.join(profile.name) }, onLeave = { confirmLeave = true }, onMyLotteries, onBook, onReservation)
+            }
+        }
+        AnimatedVisibility(
+            banner != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = PageMargin, vertical = 8.dp),
+            enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut(),
+        ) {
+            DuskCard(
+                Modifier.fillMaxWidth().testTag("lottery_banner"), onClick = { vm.clearBanner() },
+                padding = PaddingValues(12.dp), color = EventsColors.SurfaceSoft, borderColor = EventsColors.Primary,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    IconTile(R.drawable.ic_ticket, bg = EventsColors.GreenContainer, tint = EventsColors.Green)
+                    Text(banner.orEmpty(), style = EventsType.BodySmall, color = EventsColors.Text, modifier = Modifier.weight(1f))
+                }
             }
         }
     }
@@ -233,30 +263,27 @@ private fun LotteryOverview(lot: Lottery, sites: List<LotterySite>, action: Lott
 }
 
 /**
- * "Campsites in this lottery": a dropdown listing each campsite, its price on the right in
- * coral. Joining enters you for all of them; a winner of more than one chooses which to book.
+ * The lottery's campsites, one card after another with no heading: each shows its name, location,
+ * spots a night and price, and opens the campsite. Joining enters you for all of them; a winner of
+ * more than one chooses which to book.
  */
 @Composable
-private fun CampsitesDropdown(sites: List<LotterySite>, onCampsite: (String) -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    DuskCard(Modifier.fillMaxWidth().testTag("lottery_sites"), padding = PaddingValues(14.dp), spacing = 10.dp) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.testTag("lottery_sites_toggle"), verticalAlignment = Alignment.CenterVertically) {
-            EventsIcon(R.drawable.ic_tent, size = 18.dp, tint = EventsColors.TextSecondary)
-            Text("Campsites in this lottery", style = EventsType.BodySmallStrong, color = EventsColors.Text, modifier = Modifier.weight(1f).padding(start = 8.dp))
-            Text("${sites.size} campsite${if (sites.size == 1) "" else "s"}", style = EventsType.BodySmallStrong, color = EventsColors.Text, modifier = Modifier.padding(end = 6.dp))
-            EventsIcon(if (open) R.drawable.ic_chevron_down else R.drawable.ic_chevron_right, size = 18.dp, tint = EventsColors.TextSecondary)
-        }
-        if (open) sites.forEachIndexed { i, site ->
-            if (i > 0) CardDivider()
-            Row(
-                Modifier.fillMaxWidth().clickable { onCampsite(site.lottery.campsiteId) }.padding(vertical = 4.dp).testTag("lottery_site_${site.lottery.campsiteId}"),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+private fun LotteryCampsites(sites: List<LotterySite>, onCampsite: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().testTag("lottery_sites"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        sites.forEach { site ->
+            DuskCard(
+                Modifier.fillMaxWidth().clickable { onCampsite(site.lottery.campsiteId) }.testTag("lottery_site_${site.lottery.campsiteId}"),
+                padding = PaddingValues(14.dp), spacing = 4.dp,
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(site.lottery.campsiteName, style = EventsType.BodySmallStrong, color = EventsColors.Text, maxLines = 1)
-                    site.campsite?.let { Text("${it.location} · ${spots(site.lottery.spots)} a night", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    EventsIcon(R.drawable.ic_tent, size = 18.dp, tint = EventsColors.TextSecondary)
+                    Column(Modifier.weight(1f)) {
+                        Text(site.lottery.campsiteName, style = EventsType.BodySmallStrong, color = EventsColors.Text, maxLines = 1)
+                        site.campsite?.let { Text("${it.location} · ${spots(site.lottery.spots)} a night", style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1) }
+                    }
+                    Text(site.price?.let { "$$it / night" } ?: "—", style = EventsType.BodySmallStrong, color = EventsColors.Coral)
+                    EventsIcon(R.drawable.ic_chevron_right, size = 16.dp, tint = EventsColors.TextTertiary)
                 }
-                Text(site.price?.let { "$$it / night" } ?: "—", style = EventsType.BodySmallStrong, color = EventsColors.Coral)
             }
         }
         if (sites.size > 1) Text(

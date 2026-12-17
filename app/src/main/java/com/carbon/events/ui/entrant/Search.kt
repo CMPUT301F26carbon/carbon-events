@@ -234,7 +234,16 @@ private fun PickerField(icon: Int, value: String, tag: String, onClick: () -> Un
     }
 }
 
-/** State of the Search screen. */
+/**
+ * State of the Search screen.
+ *
+ * @property query search text.
+ * @property results campsites that match.
+ * @property loading whether campsites are still loading.
+ * @property filters filters applied.
+ * @property allTags every tag, for the filter sheet.
+ * @property allLocations every location, for the filter sheet.
+ */
 data class SearchState(
     val query: String = "",
     val results: List<Campsite> = emptyList(),

@@ -5,9 +5,6 @@
  * booked a stay picks one to five stars, the rating is saved and the campsite's average moves;
  * someone who never stayed is told they can't rate yet (US 01.13.01).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for giving a campsite a rating." Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

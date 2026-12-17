@@ -202,7 +202,7 @@ private fun DeleteProfileDialog(profile: UserProfile, vm: ProfileViewModel, onDi
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) { DeleteProfileCard(profile, vm, onDismiss) }
 }
 
-/** The Delete Your Profile card shown in [DeleteProfileDialog]. */
+/** The Delete Your Profile card shown in the delete-profile dialog. */
 @Composable
 fun DeleteProfileCard(profile: UserProfile, vm: ProfileViewModel, onDismiss: () -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
@@ -235,7 +235,11 @@ fun DeleteProfileCard(profile: UserProfile, vm: ProfileViewModel, onDismiss: () 
     }
 }
 
-/** Pages reachable from Profile. Every role's area registers them with [profilePages]. */
+/**
+ * Pages reachable from Profile. Every role's area registers them with [profilePages].
+ *
+ * @property path route segment for the page.
+ */
 enum class ProfilePage(val path: String) { EDIT("edit"), DEVICES("devices"), HELP("help"), POLICIES("policies") }
 
 /**

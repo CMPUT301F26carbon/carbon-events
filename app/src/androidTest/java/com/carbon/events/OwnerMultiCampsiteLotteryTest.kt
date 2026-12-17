@@ -5,10 +5,6 @@
  * the same period: each campsite gets its waitlist, all tied together, and entrants who join
  * one join them all (US 02.04.02).
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an owner listing multiple campsites in one lottery."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

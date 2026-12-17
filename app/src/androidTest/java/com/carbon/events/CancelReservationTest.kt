@@ -6,10 +6,6 @@
  * Cancelled screen, a notification, a CSV to download, and the stay under Past as Cancelled;
  * after the free-cancellation date, each of these says the first night isn't refunded.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for an entrant cancelling a reservation and getting the cancellation confirmation."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

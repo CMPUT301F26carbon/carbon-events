@@ -5,10 +5,6 @@
  * US 03.07.01): opening the app shows only Your account was removed, and the phone they used
  * can't be used to sign up again.
  *
- * AI use: written with AI assistance (Claude Opus 5.5, Anthropic, November 16, 2026). Prompt: "Write
- * UI (intent) tests for what a person an admin removed sees."
- * Reviewed, edited and run by Team Carbon.
- *
  * Outstanding issues: none known.
  */
 package com.carbon.events

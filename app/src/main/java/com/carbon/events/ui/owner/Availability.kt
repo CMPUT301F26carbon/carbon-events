@@ -35,7 +35,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** State of Availability & price. */
+/**
+ * State of Availability & price.
+ *
+ * @property loading whether the campsite is still loading.
+ * @property campsite the campsite, or null.
+ * @property price price per night typed.
+ * @property maxGuests most guests per site.
+ * @property minNights shortest stay.
+ * @property maxNights longest stay.
+ * @property checkIn check-in time.
+ * @property checkOut check-out time.
+ * @property saving whether a save is in progress.
+ * @property saved whether it has been saved.
+ * @property message error to show, or null.
+ */
 data class AvailabilityState(
     val loading: Boolean = true,
     val campsite: Campsite? = null,

@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit
 
 /** One background pass for whoever is signed in on this phone. */
 class BackgroundSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    /** Runs due lottery draws for the signed-in owner and posts phone notifications for anything new. */
     override suspend fun doWork(): Result {
         if (FirebaseApp.getApps(applicationContext).isEmpty()) return Result.success() // offline demo build
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.success() // signed out

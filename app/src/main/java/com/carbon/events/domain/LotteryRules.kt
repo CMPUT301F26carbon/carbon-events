@@ -26,6 +26,7 @@ fun interface Clock {
     /** @return the current time in epoch milliseconds. */
     fun now(): Long
 
+    /** The clocks the app uses. */
     companion object {
         /** The real device clock. */
         val System: Clock = Clock { java.lang.System.currentTimeMillis() }
@@ -108,6 +109,16 @@ object LotteryDrawer {
             )
         }
         return DrawResult(updated, notifications)
+    }
+
+    /**
+     * Whether deleting a profile takes [entry] off the list: always while it's still waiting for
+     * the draw, and a losing one while a spot given back could still be re-drawn for it.
+     */
+    fun leavesOnDelete(lottery: Lottery, entry: WaitlistEntry, now: Long): Boolean = when (entry.status) {
+        EntryStatus.WAITING -> true
+        EntryStatus.LOST -> hasNightsLeft(lottery, now)
+        else -> false
     }
 
     /**
@@ -207,6 +218,14 @@ object LotteryDrawer {
         lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
     )
 
+    /** The notification an entrant gets after joining [lottery]'s waiting list, saying when the draw is. */
+    fun joinedNotice(lottery: Lottery, entrantId: String, now: Long) = AppNotification(
+        id = "", recipientId = entrantId, type = NotificationType.JOINED,
+        title = "You joined ${lottery.title}",
+        body = "You're on the waiting list. The draw is ${formatDayTime(lottery.registrationEnd)}, and you'll be told here whether you're selected.",
+        lotteryId = lottery.id, campsiteId = lottery.campsiteId, createdAt = now,
+    )
+
     /** The notification a guest gets when the owner rejects their reservation. */
     fun rejectedNotice(lottery: Lottery, entrantId: String, reason: String, now: Long) = AppNotification(
         id = "", recipientId = entrantId, type = NotificationType.REJECTED,
@@ -228,7 +247,11 @@ class DrawScheduler(
     private val clock: Clock,
     private val tickMillis: Long = 15_000L,
 ) {
-    /** Who this phone draws for: the signed-in person, for the lotteries of campsites they own. */
+    /**
+     * Who this phone draws for: the signed-in person, for the lotteries of campsites they own.
+     *
+     * @property userId profile ID of the owner whose phone runs the draws.
+     */
     data class Actor(val userId: String)
 
     private val actor = MutableStateFlow<Actor?>(null)
@@ -293,7 +316,11 @@ class DrawScheduler(
     }
 }
 
-/** Why joining or leaving a waiting list was refused. */
+/**
+ * Why joining or leaving a waiting list was refused.
+ *
+ * @property message what the entrant is told.
+ */
 enum class WaitlistError(val message: String) {
     NOT_OPEN_YET("Registration for this lottery hasn't opened yet."),
     CLOSED("Registration for this lottery has closed."),
@@ -302,7 +329,11 @@ enum class WaitlistError(val message: String) {
     NOT_JOINED("You're not on this waiting list."),
 }
 
-/** Thrown by repositories when a waiting-list change breaks a [WaitlistPolicy] rule. */
+/**
+ * Thrown by repositories when a waiting-list change breaks a [WaitlistPolicy] rule.
+ *
+ * @property error why joining or leaving was refused.
+ */
 class WaitlistException(val error: WaitlistError) : Exception(error.message)
 
 /** Rules for joining and leaving lottery waiting lists. */

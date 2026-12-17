@@ -66,7 +66,8 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
 fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNew: () -> Unit) {
     val vm = containerViewModel(container) { OwnerLotteriesViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
-    val (drawn, live) = s.lotteries.partition { it.status == LotteryStatus.DRAWN }
+    val (drawn, notDrawn) = s.lotteries.partition { it.status == LotteryStatus.DRAWN }
+    val (upcoming, live) = notDrawn.partition { it.closedAt == null && s.now < it.registrationStart }
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 24.dp),
@@ -75,6 +76,7 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
         item {
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Lotteries", style = EventsType.DisplaySmall, color = EventsColors.Coral, modifier = Modifier.weight(1f))
+                PrimaryButton("Add", onNew, Modifier.testTag("owner_new_lottery"), icon = R.drawable.ic_add, size = ButtonSize.SMALL)
             }
         }
         // Invitations to lotteries shared with other owners (US 02.04.08): new ones, ones put
@@ -87,11 +89,14 @@ fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNe
         }
         if (!s.loading && s.lotteries.isEmpty()) item { DuskCard { EmptyState(R.drawable.ic_ticket, "No lotteries yet", "Create a lottery for one of your campsites.") } }
         if (live.isNotEmpty()) item { SectionTitle("Live Now · ${live.size}") }
-        items(live, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen) }
+        val sentFor = s.lotteries.associate { lot -> lot.id to s.invitesOut.filter { it.isFor(lot) } }
+        val unplaced = s.invitesOut.filter { inv -> s.lotteries.none { inv.isFor(it) } }
+        items(live, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen, sentFor[lot.id].orEmpty()) }
+        if (upcoming.isNotEmpty()) item { SectionTitle("Opening Soon · ${upcoming.size}", Modifier.padding(top = 4.dp)) }
+        items(upcoming.sortedBy { it.registrationStart }, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen, sentFor[lot.id].orEmpty()) }
         if (drawn.isNotEmpty()) item { SectionTitle("Recently Drawn", Modifier.padding(top = 4.dp)) }
-        items(drawn, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen) }
-        if (s.invitesOut.isNotEmpty()) item { SentInvitesCard(s.invitesOut) }
-        item { PrimaryButton("New lottery", onNew, Modifier.fillMaxWidth().padding(top = 4.dp).testTag("owner_new_lottery"), icon = R.drawable.ic_add) }
+        items(drawn, key = { it.id }) { lot -> OwnerLotteryCard(lot, s.campsites[lot.campsiteId], s.now, onOpen, sentFor[lot.id].orEmpty()) }
+        if (unplaced.isNotEmpty()) item { SentInvitesCard(unplaced) }
     }
 }
 
@@ -173,29 +178,45 @@ private fun InviteRow(inv: LotteryInvite, now: Long, actions: @Composable () -> 
     }
 }
 
-/** Invitations this owner sent, and whether each owner has accepted yet (US 02.04.08). */
+/** Whether this invitation was sent from [lot]: the same shared lottery and the campsite that sent it. */
+private fun LotteryInvite.isFor(lot: Lottery) = groupId.isNotBlank() && groupId == lot.groupId && fromCampsiteId == lot.campsiteId
+
+/** Whether the invited campsite has said yes, not yet, or no. */
+@Composable
+private fun InviteStatusTag(inv: LotteryInvite) = when (inv.status) {
+    InviteStatus.PENDING, InviteStatus.LATER -> StatusTag("Waiting", TagTone.AMBER)
+    InviteStatus.ACCEPTED -> StatusTag("Joined", TagTone.GREEN)
+    InviteStatus.DECLINED -> StatusTag("Declined", TagTone.GREY)
+}
+
+/** Invitations sent from a lottery that isn't in the list any more, and how each was answered (US 02.04.08). */
 @Composable
 private fun SentInvitesCard(invites: List<LotteryInvite>) {
     DuskCard(Modifier.fillMaxWidth().testTag("owner_invites_sent"), spacing = 8.dp) {
         Text("Invitations you sent", style = EventsType.TitleSmall, color = EventsColors.Text)
         invites.forEach { inv ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${inv.campsiteName} · with ${inv.fromCampsiteName}", style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
-                when (inv.status) {
-                    InviteStatus.PENDING, InviteStatus.LATER -> StatusTag("Waiting", TagTone.AMBER)
-                    InviteStatus.ACCEPTED -> StatusTag("Joined", TagTone.GREEN)
-                    InviteStatus.DECLINED -> StatusTag("Declined", TagTone.GREY)
-                }
+                Text("${inv.campsiteName} · ${inv.lotteryName.ifBlank { inv.fromCampsiteName }}", style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1)
+                InviteStatusTag(inv)
             }
         }
     }
 }
 
-/** Figma lottery row: campsite card with a LIVE / DRAWN tag and the close date and count. */
+/**
+ * Figma lottery row: titled with the lottery's name, its campsite and place under it, a LIVE /
+ * DRAWN tag with the close date and count, and the campsites invited to it with their answers.
+ */
 @Composable
-private fun OwnerLotteryCard(lot: Lottery, site: Campsite?, now: Long, onOpen: (String) -> Unit) {
-    val campsite = site ?: Campsite(id = lot.campsiteId, name = lot.campsiteName, location = "", ownerId = lot.ownerId, ownerName = "", maxOccupancy = 0)
-    CampsiteListCard(campsite, { onOpen(lot.id) }, Modifier.testTag("owner_lottery_${lot.id}"), thumb = 72.dp) {
+private fun OwnerLotteryCard(lot: Lottery, site: Campsite?, now: Long, onOpen: (String) -> Unit, invitesSent: List<LotteryInvite> = emptyList()) {
+    val campsite = (site ?: Campsite(id = lot.campsiteId, name = lot.campsiteName, location = "", ownerId = lot.ownerId, ownerName = "", maxOccupancy = 0))
+        .let { c -> if (lot.imageBase64 != null) c.copy(imageBase64 = lot.imageBase64) else c }
+    val siteName = campsite.name.ifBlank { lot.campsiteName }
+    CampsiteListCard(
+        campsite, { onOpen(lot.id) }, Modifier.testTag("owner_lottery_${lot.id}"), thumb = 72.dp,
+        title = lot.title, place = listOf(siteName, campsite.location).filter { it.isNotBlank() }.joinToString(" · "),
+        below = if (invitesSent.isEmpty()) null else { { SentInvitesRows(invitesSent) } },
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 lot.status == LotteryStatus.DRAWN -> StatusTag("Drawn", TagTone.BLUE)
@@ -205,9 +226,26 @@ private fun OwnerLotteryCard(lot: Lottery, site: Campsite?, now: Long, onOpen: (
             }
             Text(
                 if (lot.status == LotteryStatus.DRAWN) "${formatDay(lot.drawnAt ?: lot.registrationEnd)} · ${lot.winnerCount} winners notified"
+                else if (now < lot.registrationStart && lot.closedAt == null) "Opens ${formatDay(lot.registrationStart)} · closes ${formatDay(lot.registrationEnd)}"
                 else "Closes ${formatDay(lot.registrationEnd)} · ${lot.waitlistCap?.let { "${lot.entrantCount} / $it" } ?: "${lot.entrantCount}"} joined",
                 style = EventsType.Caption, color = EventsColors.TextSecondary, maxLines = 1,
             )
+        }
+    }
+}
+
+/** The campsites invited to a lottery, each with whether it has joined yet, under the lottery's row. */
+@Composable
+private fun SentInvitesRows(invites: List<LotteryInvite>) {
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CardDivider()
+        Text("Invited", style = EventsType.LabelSmall, color = EventsColors.TextSoft)
+        invites.forEach { inv ->
+            Row(Modifier.fillMaxWidth().testTag("invite_sent_${inv.id}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                EventsIcon(R.drawable.ic_tent, tint = EventsColors.TextSecondary, size = 16.dp)
+                Text(inv.campsiteName, style = EventsType.BodySmall, color = EventsColors.TextSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                InviteStatusTag(inv)
+            }
         }
     }
 }
@@ -284,7 +322,7 @@ fun WaitlistScreen(
                     EmptyState(
                         R.drawable.ic_group,
                         if (tab == 0) (if (s.entries.isEmpty()) "No one has joined yet" else "Everyone was drawn") else if (lot.status != LotteryStatus.DRAWN) "Not drawn yet" else "No winners",
-                        if (tab == 0) "Share your promo QR code so campers can find this lottery." else "Winners are drawn automatically on ${formatDayTime(lot.registrationEnd)}.",
+                        if (tab == 0) waitlistHint(lot, s.now) else "Winners are drawn automatically on ${formatDayTime(lot.registrationEnd)}.",
                     )
                 }
             }
@@ -309,8 +347,7 @@ fun WaitlistScreen(
                                     style = EventsType.BodySmall, color = EventsColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            // Individual messages are only for entrants selected in this lottery.
-                            if (e.status == EntryStatus.WON) RoundIconButton(
+                            RoundIconButton(
                                 R.drawable.ic_chat, "Message ${e.entrantName}", EventsColors.PrimaryContainer, EventsColors.Text, Modifier.testTag("waitlist_chat_${e.entrantId}"),
                             ) { onChat(Chat(Chat.idFor(lot.campsiteId, e.entrantId), lot.campsiteId, lot.campsiteName, lot.ownerId, ownerName, e.entrantId, e.entrantName, lotteryKey = Paths.keyOf(lot.id))) }
                             when (e.status) {
@@ -333,7 +370,15 @@ fun WaitlistScreen(
     }
 }
 
-/** State of the owner's lotteries list. */
+/**
+ * State of the owner's lotteries list.
+ *
+ * @property loading whether lotteries are still loading.
+ * @property lotteries the owner’s lotteries.
+ * @property now current time (epoch ms).
+ * @property campsites campsites by ID.
+ * @property message error to show, or null.
+ */
 data class OwnerLotteriesState(
     val loading: Boolean = true,
     val lotteries: List<Lottery> = emptyList(),
@@ -386,7 +431,17 @@ class OwnerLotteriesViewModel(private val container: AppContainer) : ViewModel()
     }
 }
 
-/** State of the waiting-list screen. */
+/**
+ * State of the waiting-list screen.
+ *
+ * @property loading whether the waiting list is still loading.
+ * @property lottery the lottery, or null.
+ * @property entries people on the waiting list.
+ * @property now current time (epoch ms).
+ * @property drawing whether a draw is running.
+ * @property closing whether registration is being closed.
+ * @property message error to show, or null.
+ */
 data class WaitlistState(
     val loading: Boolean = true, val lottery: Lottery? = null, val entries: List<WaitlistEntry> = emptyList(), val now: Long = 0L,
     val drawing: Boolean = false, val closing: Boolean = false, val message: String? = null,
@@ -429,4 +484,11 @@ class WaitlistViewModel(private val container: AppContainer, private val lottery
         drawing.value = true
         viewModelScope.launch { runCatching { container.lotteries.runDrawIfDue(lotteryId, container.clock.now()) }; drawing.value = false }
     }
+}
+
+/** What the empty waiting list says: when campers can join, or that they can join now. */
+internal fun waitlistHint(lot: Lottery, now: Long): String = when {
+    lot.status == LotteryStatus.DRAWN || lot.closedAt != null || now >= lot.registrationEnd -> "No one joined before the waitlist closed."
+    now < lot.registrationStart -> "Campers can join once the waitlist opens on ${formatDayTime(lot.registrationStart)}."
+    else -> "The waitlist is open. Campers who join show up here."
 }
