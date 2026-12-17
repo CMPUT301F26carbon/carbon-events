@@ -1,4 +1,4 @@
-/*
+/**
  * RatingModerationTest.kt (Suvir)
  *
  * Purpose: Unit tests for admins removing ratings and reviews that break the app policy
@@ -26,6 +26,9 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RatingModerationTest {
     private val dispatcher = UnconfinedTestDispatcher()

@@ -1,4 +1,4 @@
-/*
+/**
  * ChatReactingTest.kt (Tausif)
  *
  * Purpose: Unit tests for reacting to a chat message (ChatViewModel in Chat.kt): a reaction is
@@ -24,7 +24,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/** Wren, a selected guest, reacting to Priya's messages about Two Jack Lakeside. */
+/**
+ * Wren, a selected guest, reacting to Priya's messages about Two Jack Lakeside.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReactingTest {
     private val dispatcher = UnconfinedTestDispatcher()

@@ -1,4 +1,4 @@
-/*
+/**
  * JoinNotificationFirestorePersistenceTest.kt (Rayner)
  *
  * Purpose: Joining a lottery's waiting list against the security rules on the local Firebase
@@ -34,7 +34,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Maya Chen joining an owner's open lottery, and Liam Okafor, who hasn't joined it. */
+/**
+ * Maya Chen joining an owner's open lottery, and Liam Okafor, who hasn't joined it.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

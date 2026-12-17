@@ -1,4 +1,4 @@
-/*
+/**
  * AppRootTest.kt (Tausif)
  *
  * Purpose: Unit tests for the helpers in AppRoot.kt that no other test calls directly: the
@@ -44,6 +44,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+/**
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

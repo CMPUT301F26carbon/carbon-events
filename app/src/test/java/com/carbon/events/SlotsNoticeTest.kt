@@ -1,4 +1,4 @@
-/*
+/**
  * SlotsNoticeTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for the slots update after a winner books (LotteryRules.kt and
@@ -14,7 +14,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Two Jack Lakeside with a 14-night stay period and 2 spots a night, won by Maya and Sam. */
+/**
+ * Two Jack Lakeside with a 14-night stay period and 2 spots a night, won by Maya and Sam.
+ *
+ * @author Vaibhav Baswala
+ */
 class SlotsNoticeTest {
     private val now = TestData.NOW
     private val today = dayOf(now)

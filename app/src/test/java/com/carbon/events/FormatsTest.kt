@@ -1,4 +1,4 @@
-/*
+/**
  * FormatsTest.kt (Aditya)
  *
  * Purpose: Unit tests for Formats.kt: how dates, times, stays and countdowns are written across
@@ -15,6 +15,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Aditya Nair
+ */
 class FormatsTest {
     private val zone = ZoneId.systemDefault()
     private fun at(y: Int, m: Int, d: Int, h: Int = 9, min: Int = 0) = LocalDate.of(y, m, d).atTime(h, min).atZone(zone).toInstant().toEpochMilli()

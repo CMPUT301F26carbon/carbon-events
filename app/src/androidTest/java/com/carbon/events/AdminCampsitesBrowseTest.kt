@@ -1,4 +1,4 @@
-/*
+/**
  * AdminCampsitesBrowseTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for the admin console's campsite browser: every campsite is
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An admin looking through the sample campsites on an in-memory store. */
+/**
+ * An admin looking through the sample campsites on an in-memory store.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminCampsitesBrowseTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

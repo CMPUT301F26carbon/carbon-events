@@ -1,4 +1,4 @@
-/*
+/**
  * StayPeriodsFirestorePersistenceTest.kt (Vaibhav)
  *
  * Purpose: One campsite's lotteries sharing nights within its size, on the local Firebase
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** An owner with one campsite scheduling two lotteries. */
+/**
+ * An owner with one campsite scheduling two lotteries.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

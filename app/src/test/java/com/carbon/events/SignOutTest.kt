@@ -1,4 +1,4 @@
-/*
+/**
  * SignOutTest.kt (Rayner)
  *
  * Purpose: Unit tests for Profile > Sign out (Figma E-SIGNOUT, US 01.09.01): signing out stops
@@ -28,7 +28,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Adam Kent, trusted on his Pixel and his tablet, signs out on the Pixel. */
+/**
+ * Adam Kent, trusted on his Pixel and his tablet, signs out on the Pixel.
+ *
+ * @author Rayner Dcunha
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SignOutTest {
     private val dispatcher = UnconfinedTestDispatcher()

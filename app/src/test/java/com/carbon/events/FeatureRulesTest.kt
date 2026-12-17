@@ -1,4 +1,4 @@
-/*
+/**
  * FeatureRulesTest.kt (Suvir)
  *
  * Purpose: regression tests for search, notification preferences, prices, social models and
@@ -11,7 +11,11 @@ package com.carbon.events
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Regression tests for search, preferences, prices, social models and promo codes. */
+/**
+ * Regression tests for search, preferences, prices, social models and promo codes.
+ *
+ * @author Suvir Duggal
+ */
 class FeatureRulesTest {
     private val site = TestData.campsite()
 

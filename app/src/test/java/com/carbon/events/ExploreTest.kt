@@ -1,4 +1,4 @@
-/*
+/**
  * ExploreTest.kt (Ansh)
  *
  * Purpose: Unit tests for Explore.kt: the filter summary chips (US 01.01.02), the lottery shown for a
@@ -11,6 +11,9 @@ package com.carbon.events
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * @author Ansh Rajput
+ */
 class ExploreTest {
     @Test fun filterSummary_listsEveryChosenFilter() {
         val f = SearchFilters(guests = 4, maxPrice = 80, withinKm = 50, openOnly = true, tags = setOf("Lakeside"), sort = SearchSort.PRICE, location = "Banff, AB")

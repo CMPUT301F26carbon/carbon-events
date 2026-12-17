@@ -1,4 +1,4 @@
-/*
+/**
  * FirestoreMappingTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for FirestoreMapping.kt: the record left when an admin removes a profile
@@ -14,6 +14,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class FirestoreMappingTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

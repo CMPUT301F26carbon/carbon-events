@@ -1,4 +1,4 @@
-/*
+/**
  * NotificationOptOutTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for opting out of notifications with the switch on Profile:
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant using the Notifications switch on their profile. */
+/**
+ * An entrant using the Notifications switch on their profile.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class NotificationOptOutTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

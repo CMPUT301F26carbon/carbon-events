@@ -1,4 +1,4 @@
-/*
+/**
  * RatingModerationFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: Removing ratings and reviews against the security rules on the local Firebase
@@ -34,7 +34,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** A guest who stayed at an owner's campsite, their rating and review, and an admin. */
+/**
+ * A guest who stayed at an owner's campsite, their rating and review, and an admin.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

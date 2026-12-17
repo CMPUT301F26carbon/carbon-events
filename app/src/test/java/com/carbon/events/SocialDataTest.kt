@@ -1,4 +1,4 @@
-/*
+/**
  * SocialDataTest.kt (Tausif)
  *
  * Purpose: Unit tests for the parts of SocialData.kt that no other test calls directly: the
@@ -19,6 +19,9 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Tausif Hasnine Choudhury
+ */
 class SocialDataTest {
     private val now = TestData.NOW
     private val lot = TestData.lottery()

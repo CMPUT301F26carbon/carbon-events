@@ -1,4 +1,4 @@
-/*
+/**
  * IdsTest.kt (Vaibhav)
  *
  * Purpose: unit tests for the generated Firestore document IDs (naming convention in
@@ -15,6 +15,9 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class IdsTest {
     @Test fun slug_lowercaseWordsJoinedByDashes() = assertEquals("two-jack-lakeside", Ids.slug("  Two Jack Lakeside! "))
 

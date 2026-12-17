@@ -1,4 +1,4 @@
-/*
+/**
  * QrCodesTest.kt (Suvir, Vaibhav)
  *
  * Purpose: Unit tests for QrCodes.kt: the text in a campsite's promo QR code, and reading it back
@@ -13,6 +13,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ * @author Vaibhav Baswala
+ */
 class QrCodesTest {
     @Test fun payload_roundTrips() = assertEquals("two-jack", QrCodes.parseCampsiteId(QrCodes.payloadFor("two-jack")))
     @Test fun acceptsBareCodeForManualEntry() = assertEquals("site1001", QrCodes.parseCampsiteId("  site1001 "))

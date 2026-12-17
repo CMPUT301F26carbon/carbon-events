@@ -1,4 +1,4 @@
-/*
+/**
  * StayCalendarTest.kt (Suvir)
  *
  * Purpose: Compose UI tests for StayCalendar.kt: winners pick nights inside the booking period, nights
@@ -17,6 +17,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class StayCalendarTest {
     @get:Rule val compose = createComposeRule()

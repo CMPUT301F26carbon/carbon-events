@@ -1,4 +1,4 @@
-/*
+/**
  * NoticeThreadsTest.kt (Vaibhav)
  *
  * Purpose: unit tests for owner notices: each chosen entrant gets the notice in their campsite
@@ -14,7 +14,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Owner "Notify" lands in each chosen entrant's campsite conversation; unread counts go up and reset when read. */
+/**
+ * Owner "Notify" lands in each chosen entrant's campsite conversation; unread counts go up and reset when read.
+ *
+ * @author Vaibhav Baswala
+ */
 class NoticeThreadsTest {
     private val lot = TestData.lottery()
     private fun store(): InMemoryEventsStore {

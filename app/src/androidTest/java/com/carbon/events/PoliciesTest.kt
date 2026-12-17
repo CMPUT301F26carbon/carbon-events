@@ -1,4 +1,4 @@
-/*
+/**
  * PoliciesTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for reading the app's policies and guidelines:
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant opening the policies from their profile, on an in-memory store. */
+/**
+ * An entrant opening the policies from their profile, on an in-memory store.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class PoliciesTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

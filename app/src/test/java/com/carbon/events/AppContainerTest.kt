@@ -1,4 +1,4 @@
-/*
+/**
  * AppContainerTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for AppContainer.kt: acting as the signed-in person on the same data.
@@ -12,6 +12,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class AppContainerTest {
     private val now = TestData.NOW
 

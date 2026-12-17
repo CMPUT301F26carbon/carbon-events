@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerBookingsTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for OwnerBookings.kt: the campsite filter on Bookings (US 02.07.01).
@@ -19,7 +19,11 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
-/** The sample owner, Parks Lodge, and their campsites. */
+/**
+ * The sample owner, Parks Lodge, and their campsites.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerBookingsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

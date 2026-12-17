@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerRejectReservationTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for an owner rejecting a reservation: the reason goes to
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The owner's Bookings tab with an active, an upcoming, a finished and a cancelled stay. */
+/**
+ * The owner's Bookings tab with an active, an upcoming, a finished and a cancelled stay.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerRejectReservationTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

@@ -1,4 +1,4 @@
-/*
+/**
  * ReceiptsTest.kt (Suvir)
  *
  * Purpose: Unit tests for Receipts.kt: reservation codes and the CSV receipts guests and owners
@@ -14,6 +14,9 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 class ReceiptsTest {
     private val site = TestData.campsite().copy(checkInTime = "3:00 PM", checkOutTime = "11:00 AM")
     private fun stay(status: EntryStatus = EntryStatus.WON, note: String = "", endedAt: Long? = null) =

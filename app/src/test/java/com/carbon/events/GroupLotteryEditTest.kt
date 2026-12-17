@@ -1,4 +1,4 @@
-/*
+/**
  * GroupLotteryEditTest.kt (Suvir)
  *
  * Purpose: Unit tests for editing a lottery that covers several campsites (US 02.04.06 with
@@ -31,6 +31,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GroupLotteryEditTest {
     private val dispatcher = UnconfinedTestDispatcher()

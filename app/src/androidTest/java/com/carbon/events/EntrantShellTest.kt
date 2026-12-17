@@ -1,4 +1,4 @@
-/*
+/**
  * EntrantShellTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for EntrantShell.kt: every tab of the entrant's bottom bar opens its screen.
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant on the sample data. */
+/**
+ * An entrant on the sample data.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class EntrantShellTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

@@ -1,4 +1,4 @@
-/*
+/**
  * BrandingTest.kt (Aditya)
  *
  * Purpose: Compose and unit tests for Branding.kt: decoding uploaded photos, the splash screen, the scene art,
@@ -22,6 +22,9 @@ import kotlin.math.abs
 import android.util.Base64
 import java.io.ByteArrayOutputStream
 
+/**
+ * @author Aditya Nair
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class BrandingTest {

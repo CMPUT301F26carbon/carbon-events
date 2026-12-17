@@ -1,4 +1,4 @@
-/*
+/**
  * RulesHardeningFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: The security rules against made-up rating averages (C1) and owners picking winners by
@@ -36,7 +36,11 @@ import java.util.UUID
 import kotlinx.coroutines.tasks.await
 import com.google.firebase.firestore.DocumentReference
 
-/** An owner with a lottery, entrants, and a guest who stayed. */
+/**
+ * An owner with a lottery, entrants, and a guest who stayed.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

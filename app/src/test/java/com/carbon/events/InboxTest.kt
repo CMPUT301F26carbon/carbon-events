@@ -1,4 +1,4 @@
-/*
+/**
  * InboxTest.kt (Suvir)
  *
  * Purpose: unit tests for the inbox list behind the bell: one row per conversation plus app
@@ -12,7 +12,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The bell's WhatsApp-style list: one row per conversation plus app updates, newest first. */
+/**
+ * The bell's WhatsApp-style list: one row per conversation plus app updates, newest first.
+ *
+ * @author Suvir Duggal
+ */
 class InboxTest {
     private val n = TestData.NOW
     private fun chat(site: String, siteName: String, entrant: String, lastAt: Long, unreadEntrant: Int = 0, unreadOwner: Int = 0, last: String = "Hi") =

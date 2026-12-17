@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteSummaryTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for what an entrant sees about a campsite: the summary on
@@ -22,7 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant browsing the sample Banff campsites on an in-memory store. */
+/**
+ * An entrant browsing the sample Banff campsites on an in-memory store.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class CampsiteSummaryTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

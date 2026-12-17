@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryPageTest.kt (Suvir)
  *
  * Purpose: Unit tests for the lottery page and My Lotteries: the price range of a lottery's
@@ -13,6 +13,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 class LotteryPageTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

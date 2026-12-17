@@ -1,4 +1,4 @@
-/*
+/**
  * LoadErrorsFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: A live read the server refuses, on the local Firebase emulators, never the production
@@ -33,6 +33,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

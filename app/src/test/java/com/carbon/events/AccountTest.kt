@@ -1,4 +1,4 @@
-/*
+/**
  * AccountTest.kt (Tausif)
  *
  * Purpose: Unit tests for Account.kt, the account flow's view model: moving between the steps
@@ -25,6 +25,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountTest {
     private val dispatcher = UnconfinedTestDispatcher()

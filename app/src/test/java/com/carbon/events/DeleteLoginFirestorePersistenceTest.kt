@@ -1,4 +1,4 @@
-/*
+/**
  * DeleteLoginFirestorePersistenceTest.kt (Rayner)
  *
  * Purpose: Deleting your own profile against the local Firebase emulators, never the production
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Adam signs up by email, then deletes his profile. */
+/**
+ * Adam signs up by email, then deletes his profile.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

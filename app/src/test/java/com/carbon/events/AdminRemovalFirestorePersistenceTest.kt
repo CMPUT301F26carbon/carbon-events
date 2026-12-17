@@ -1,4 +1,4 @@
-/*
+/**
  * AdminRemovalFirestorePersistenceTest.kt (Tausif)
  *
  * Purpose: An admin removing someone for good, against the security rules on the local Firebase
@@ -34,7 +34,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** Maya on an owner's open waitlist, with her phone trusted, and an admin. */
+/**
+ * Maya on an owner's open waitlist, with her phone trusted, and an admin.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

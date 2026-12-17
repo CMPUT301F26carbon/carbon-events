@@ -1,4 +1,4 @@
-/*
+/**
  * EmailChangeFirestorePersistenceTest.kt (Tausif)
  *
  * Purpose: Changing the sign-in email against the local Firebase emulators, never the production
@@ -29,7 +29,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Maya Chen moving her sign-in to a new address, and Liam Okafor, who already has one. */
+/**
+ * Maya Chen moving her sign-in to a new address, and Liam Okafor, who already has one.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryInvitesTest.kt (Suvir)
  *
  * Purpose: Unit tests for the rules in LotteryInvites.kt for sharing a lottery with other owners'
@@ -16,7 +16,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Parks Lodge sharing its "Winter Weekends" lottery at Two Jack with Alpine Co.'s Tunnel Mountain. */
+/**
+ * Parks Lodge sharing its "Winter Weekends" lottery at Two Jack with Alpine Co.'s Tunnel Mountain.
+ *
+ * @author Suvir Duggal
+ */
 class LotteryInvitesTest {
     private val now = TestData.NOW
     private val twoJack = TestData.campsite()

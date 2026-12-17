@@ -1,4 +1,4 @@
-/*
+/**
  * SlotsNoticeFirestorePersistenceTest.kt (Vaibhav)
  *
  * Purpose: The slots update after a winner books, on the local Firebase emulators, never the
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Parks Lodge with a 6-guest campsite and a two-week stay period, and its winners booking. */
+/**
+ * Parks Lodge with a 6-guest campsite and a two-week stay period, and its winners booking.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

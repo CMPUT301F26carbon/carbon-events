@@ -1,4 +1,4 @@
-/*
+/**
  * SplashGreetingTest.kt (Aditya)
  *
  * Purpose: unit tests for the "Welcome back" greeting, kept only on a trusted phone.
@@ -15,7 +15,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** "Welcome back, <name>" is remembered only for a trusted phone; anything else clears it. */
+/**
+ * "Welcome back, <name>" is remembered only for a trusted phone; anything else clears it.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SplashGreetingTest {

@@ -1,4 +1,4 @@
-/*
+/**
  * StartupRoutingTest.kt (Tausif)
  *
  * Purpose: checks signed-out startup routing to Welcome through the production app wrapper,
@@ -26,7 +26,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Covers signed-out routing through the same wrapper used by the configured production app. */
+/**
+ * Covers signed-out routing through the same wrapper used by the configured production app.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class StartupRoutingTest {

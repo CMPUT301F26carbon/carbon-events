@@ -1,4 +1,4 @@
-/*
+/**
  * FirestoreEventsStoreTest.kt (Vaibhav)
  *
  * Purpose: Tests for FirestoreEventsStore.kt against the security rules on the local Firebase
@@ -33,7 +33,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** An owner, Parks Lodge, and their campsite on the emulators. */
+/**
+ * An owner, Parks Lodge, and their campsite on the emulators.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

@@ -1,4 +1,4 @@
-/*
+/**
  * ManageCampsiteTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for ManageCampsite.kt: the screen after publishing a campsite and
@@ -24,7 +24,11 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
-/** The sample owner, Parks Lodge, and their campsites. */
+/**
+ * The sample owner, Parks Lodge, and their campsites.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class ManageCampsiteTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerSentNotificationsTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for the owner's list of every notification they have
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An owner who has sent notices to two different waitlists. */
+/**
+ * An owner who has sent notices to two different waitlists.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerSentNotificationsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

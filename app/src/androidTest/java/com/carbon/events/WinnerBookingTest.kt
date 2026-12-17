@@ -1,4 +1,4 @@
-/*
+/**
  * WinnerBookingTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for a lottery winner booking their stay: the calendar shows
@@ -23,7 +23,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Johnston Canyon in the sample data: its lottery is drawn and its booking period is open. */
+/**
+ * Johnston Canyon in the sample data: its lottery is drawn and its booking period is open.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class WinnerBookingTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

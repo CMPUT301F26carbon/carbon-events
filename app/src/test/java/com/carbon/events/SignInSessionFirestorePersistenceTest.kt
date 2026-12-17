@@ -1,4 +1,4 @@
-/*
+/**
  * SignInSessionFirestorePersistenceTest.kt (Rayner)
  *
  * Purpose: Staying signed in, checked against the security rules on the local Firebase emulators,
@@ -39,7 +39,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** One person signing up and then logging out of all their phones. */
+/**
+ * One person signing up and then logging out of all their phones.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

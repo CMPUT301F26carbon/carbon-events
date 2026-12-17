@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteMapTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for CampsiteMap.kt: the small map on a campsite opens the full map.
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant on the sample data. */
+/**
+ * An entrant on the sample data.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class CampsiteMapTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

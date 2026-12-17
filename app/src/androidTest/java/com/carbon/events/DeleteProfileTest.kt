@@ -1,4 +1,4 @@
-/*
+/**
  * DeleteProfileTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for deleting your own profile: Profile > Delete my profile
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Maya, who is on two open waiting lists in the sample data, deleting her profile. */
+/**
+ * Maya, who is on two open waiting lists in the sample data, deleting her profile.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class DeleteProfileTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

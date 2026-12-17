@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerCancelledReservationsTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for the owner's list of cancelled reservations: the
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The owner's Bookings tab with an active, an upcoming, a finished and a cancelled stay. */
+/**
+ * The owner's Bookings tab with an active, an upcoming, a finished and a cancelled stay.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerCancelledReservationsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

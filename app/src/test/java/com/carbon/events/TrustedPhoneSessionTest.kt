@@ -1,4 +1,4 @@
-/*
+/**
  * TrustedPhoneSessionTest.kt (Rayner)
  *
  * Purpose: Unit tests for staying signed in on a trusted phone (US 01.09.01): a phone whose trust
@@ -33,7 +33,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Adam Kent, signed in on one or more phones. */
+/**
+ * Adam Kent, signed in on one or more phones.
+ *
+ * @author Rayner Dcunha
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrustedPhoneSessionTest {
     private val dispatcher = UnconfinedTestDispatcher()

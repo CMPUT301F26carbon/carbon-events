@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryDrawerTest.kt (Vaibhav)
  *
  * Purpose: unit tests for the automatic draw logic (US 02.05.01) and the win / loss
@@ -13,6 +13,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
+/**
+ * @author Vaibhav Baswala
+ */
 class LotteryDrawerTest {
 
     @Test

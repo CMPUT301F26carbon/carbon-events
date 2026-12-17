@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryClosingTest.kt (Suvir)
  *
  * Purpose: Unit tests for Close lottery and shared-lottery invitations: only the owner who created
@@ -19,7 +19,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Parks Lodge hosts "Summer Weekends" at Two Jack Lakeside and invited Jasper's Whistlers Hollow. */
+/**
+ * Parks Lodge hosts "Summer Weekends" at Two Jack Lakeside and invited Jasper's Whistlers Hollow.
+ *
+ * @author Suvir Duggal
+ */
 class LotteryClosingTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

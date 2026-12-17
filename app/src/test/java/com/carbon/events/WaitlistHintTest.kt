@@ -1,4 +1,4 @@
-/*
+/**
  * WaitlistHintTest.kt (Aditya)
  *
  * Purpose: Unit tests for what an owner's empty waiting list says (waitlistHint in
@@ -13,7 +13,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The Two Jack Lakeside lottery before, during and after its waitlist. */
+/**
+ * The Two Jack Lakeside lottery before, during and after its waitlist.
+ *
+ * @author Aditya Nair
+ */
 class WaitlistHintTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

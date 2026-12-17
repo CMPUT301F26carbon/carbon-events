@@ -1,4 +1,4 @@
-/*
+/**
  * BookedDatesTest.kt (Vaibhav)
  *
  * Purpose: Compose UI (intent) tests for the owner's Booked dates card on Bookings (US 02.06.01): it
@@ -18,7 +18,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Parks Lodge's Two Jack Lakeside, with Maya Chen staying soon and Lee Park three weeks out. */
+/**
+ * Parks Lodge's Two Jack Lakeside, with Maya Chen staying soon and Lee Park three weeks out.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(AndroidJUnit4::class)
 class BookedDatesTest {
     @get:Rule val compose = createComposeRule()

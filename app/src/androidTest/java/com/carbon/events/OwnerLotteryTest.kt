@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerLotteryTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for the owner's promo QR code (US 02.02.01), listing a
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample owner, Parks Lodge, running lotteries on an in-memory store. */
+/**
+ * The sample owner, Parks Lodge, running lotteries on an in-memory store.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerLotteryTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

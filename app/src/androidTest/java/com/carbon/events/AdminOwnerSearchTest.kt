@@ -1,4 +1,4 @@
-/*
+/**
  * AdminOwnerSearchTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for searching the admin console's campsite list by the
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The admin console's Campsites tab with two owners' campsites. */
+/**
+ * The admin console's Campsites tab with two owners' campsites.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminOwnerSearchTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

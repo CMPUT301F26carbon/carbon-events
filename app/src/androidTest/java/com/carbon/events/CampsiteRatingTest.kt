@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteRatingTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for rating a campsite from its details screen: a guest who
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Johnston Canyon in the sample data: its lottery was drawn and two winners booked stays. */
+/**
+ * Johnston Canyon in the sample data: its lottery was drawn and two winners booked stays.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class CampsiteRatingTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

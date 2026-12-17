@@ -1,4 +1,4 @@
-/*
+/**
  * ChatPhotoSendingTest.kt (Tausif)
  *
  * Purpose: Unit tests for sending a photo from a chat (ChatViewModel in Chat.kt): a picked photo
@@ -26,7 +26,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Priya, owner of Two Jack Lakeside, chatting with Wren, a selected guest. */
+/**
+ * Priya, owner of Two Jack Lakeside, chatting with Wren, a selected guest.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatPhotoSendingTest {
     private val dispatcher = UnconfinedTestDispatcher()

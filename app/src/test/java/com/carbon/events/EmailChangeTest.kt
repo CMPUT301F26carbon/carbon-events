@@ -1,4 +1,4 @@
-/*
+/**
  * EmailChangeTest.kt (Tausif)
  *
  * Purpose: Unit tests for changing the sign-in email (ProfileViewModel in ProfileViewModel.kt,
@@ -31,7 +31,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Adam Kent, who signs in with adam@example.com, moving to a new address. */
+/**
+ * Adam Kent, who signs in with adam@example.com, moving to a new address.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EmailChangeTest {
     private val dispatcher = UnconfinedTestDispatcher()

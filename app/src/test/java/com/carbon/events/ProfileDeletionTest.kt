@@ -1,4 +1,4 @@
-/*
+/**
  * ProfileDeletionTest.kt (Rayner)
  *
  * Purpose: Unit tests for what deleting a profile does to the person's lottery entries: open
@@ -14,7 +14,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 
-/** The sample data: an open list (Two Jack) and a drawn lottery with two booked winners (Johnston Canyon). */
+/**
+ * The sample data: an open list (Two Jack) and a drawn lottery with two booked winners (Johnston Canyon).
+ *
+ * @author Rayner Dcunha
+ */
 class ProfileDeletionTest {
     private val now = TestData.NOW
     private val store = InMemoryEventsStore(SampleData.snapshot(now))

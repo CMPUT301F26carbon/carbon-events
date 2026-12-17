@@ -1,4 +1,4 @@
-/*
+/**
  * ReplyDeadlineFirestorePersistenceTest.kt (Vaibhav)
  *
  * Purpose: The time a winner has to book, on the local Firebase emulators, never the production
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Parks Lodge running a lottery with one winner, who never books. */
+/**
+ * Parks Lodge running a lottery with one winner, who never books.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

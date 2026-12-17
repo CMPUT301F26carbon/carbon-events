@@ -1,4 +1,4 @@
-/*
+/**
  * MapsTest.kt (Aditya)
  *
  * Purpose: Unit tests for Maps.kt: the OpenStreetMap view draws one tent pin per campsite at its
@@ -29,7 +29,11 @@ import org.osmdroid.views.overlay.Marker
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The map widgets, drawn off-screen; no tiles are downloaded. */
+/**
+ * The map widgets, drawn off-screen; no tiles are downloaded.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class MapsTest {

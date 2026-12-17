@@ -1,4 +1,4 @@
-/*
+/**
  * ValidatorsTest.kt (Suvir, Vaibhav)
  *
  * Purpose: Unit tests for Validators.kt: profile, sign-up and password checks (US 01.09.01,
@@ -17,6 +17,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ * @author Vaibhav Baswala
+ */
 class ValidatorsTest {
     @Test fun lottery_needsAName() {
         assertEquals("Give the lottery a name", LotteryValidator.validateName("  "))

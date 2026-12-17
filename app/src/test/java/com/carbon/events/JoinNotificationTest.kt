@@ -1,4 +1,4 @@
-/*
+/**
  * JoinNotificationTest.kt (Rayner)
  *
  * Purpose: Unit tests for the notification an entrant gets after joining a lottery's waiting list
@@ -17,7 +17,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Maya Chen joining the Two Jack Lakeside lottery, on its own or together with Whistlers Hollow. */
+/**
+ * Maya Chen joining the Two Jack Lakeside lottery, on its own or together with Whistlers Hollow.
+ *
+ * @author Rayner Dcunha
+ */
 class JoinNotificationTest {
     private val now = TestData.NOW
     private val lot = TestData.lottery()

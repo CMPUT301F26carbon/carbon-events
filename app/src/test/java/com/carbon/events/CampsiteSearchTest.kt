@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteSearchTest.kt (Suvir, Vaibhav)
  *
  * Purpose: Unit tests for CampsiteSearch.kt: keyword search and what a campsite is searched by
@@ -12,6 +12,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ * @author Vaibhav Baswala
+ */
 class CampsiteSearchTest {
     private val sites = listOf(
         TestData.campsite("two-jack", "Two Jack Lakeside", "Banff, AB", listOf("Lakeside")),

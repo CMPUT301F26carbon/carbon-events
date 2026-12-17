@@ -1,4 +1,4 @@
-/*
+/**
  * ChatTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for Chat.kt: a winner messages their host from Bookings, and the message is sent (US 01.14.01).
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Liam Okafor, a Johnston Canyon winner. */
+/**
+ * Liam Okafor, a Johnston Canyon winner.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class ChatTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

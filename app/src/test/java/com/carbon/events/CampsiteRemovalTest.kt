@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteRemovalTest.kt (Suvir)
  *
  * Purpose: Unit tests for removing a campsite (US 03.01.01, and its owner deleting it): everyone it
@@ -29,6 +29,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CampsiteRemovalTest {
     private val dispatcher = UnconfinedTestDispatcher()

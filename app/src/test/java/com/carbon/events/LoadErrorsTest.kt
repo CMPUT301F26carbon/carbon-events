@@ -1,4 +1,4 @@
-/*
+/**
  * LoadErrorsTest.kt (Suvir)
  *
  * Purpose: Unit tests for live data that can't be loaded (B15): a read that fails is tried again
@@ -30,6 +30,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])

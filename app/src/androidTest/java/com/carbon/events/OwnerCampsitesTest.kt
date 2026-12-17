@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerCampsitesTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for the owner's campsites: list my campsites
@@ -28,7 +28,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample owner, Parks Lodge, managing their campsites on an in-memory store. */
+/**
+ * The sample owner, Parks Lodge, managing their campsites on an in-memory store.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerCampsitesTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

@@ -1,4 +1,4 @@
-/*
+/**
  * MainActivityTest.kt (Rayner)
  *
  * Purpose: Unit tests for how the app is opened (MainActivity.kt): from the launcher, and from a
@@ -24,6 +24,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class MainActivityTest {

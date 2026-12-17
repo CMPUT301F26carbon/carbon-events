@@ -1,4 +1,4 @@
-/*
+/**
  * AdminTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for the admin screens in Admin.kt and Moderation.kt that no other test covers: the Flagged filter on Campsites, reading and dismissing the reports about a campsite (US 03.01.01), sending a profile a warning (US 03.07.01), and removing a rating together with its review (US 03.10.01).
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An admin on the sample data. */
+/**
+ * An admin on the sample data.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

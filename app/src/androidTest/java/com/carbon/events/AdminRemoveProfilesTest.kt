@@ -1,4 +1,4 @@
-/*
+/**
  * AdminRemoveProfilesTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for the admin removing people for good: an entrant
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The admin console's Profiles tab over the sample data. */
+/**
+ * The admin console's Profiles tab over the sample data.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminRemoveProfilesTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

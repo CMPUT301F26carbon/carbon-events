@@ -1,4 +1,4 @@
-/*
+/**
  * ControllerTest.kt (Rayner)
  *
  * Purpose: tests form validation and the screen controllers (ViewModels) through the real
@@ -21,7 +21,11 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 
-/** Exercises form validation and screen controllers through real repository interfaces. */
+/**
+ * Exercises form validation and screen controllers through real repository interfaces.
+ *
+ * @author Rayner Dcunha
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ControllerTest {
     private val dispatcher = UnconfinedTestDispatcher()

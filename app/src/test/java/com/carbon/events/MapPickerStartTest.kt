@@ -1,4 +1,4 @@
-/*
+/**
  * MapPickerStartTest.kt (Aditya)
  *
  * Purpose: Unit tests for where the campsite form's map picker opens (mapPickerStart in
@@ -17,7 +17,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** An owner in Canmore registering a campsite. */
+/**
+ * An owner in Canmore registering a campsite.
+ *
+ * @author Aditya Nair
+ */
 class MapPickerStartTest {
     private val canmore = GeoPoint(51.089, -115.358)
 

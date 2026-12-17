@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerWaitlistCapTest.kt (Vaibhav)
  *
  * Purpose: Compose UI (intent) tests for the optional waitlist cap on a lottery (Figma
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Two Jack Lakeside's open lottery in the sample data, which has six people on its waitlist. */
+/**
+ * Two Jack Lakeside's open lottery in the sample data, which has six people on its waitlist.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerWaitlistCapTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

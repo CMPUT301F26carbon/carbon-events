@@ -1,4 +1,4 @@
-/*
+/**
  * PhoneSignInTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for signing up and in with a phone number instead of an
@@ -30,7 +30,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A new person on a phone nobody has used, on an in-memory store. */
+/**
+ * A new person on a phone nobody has used, on an in-memory store.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class PhoneSignInTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

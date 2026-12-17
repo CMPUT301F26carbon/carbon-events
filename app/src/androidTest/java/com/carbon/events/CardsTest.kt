@@ -1,4 +1,4 @@
-/*
+/**
  * CardsTest.kt (Aditya)
  *
  * Purpose: Compose UI tests for Cards.kt: tags, chips, empty states, the lottery status tag and the
@@ -22,6 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class CardsTest {
     @get:Rule val compose = createComposeRule()

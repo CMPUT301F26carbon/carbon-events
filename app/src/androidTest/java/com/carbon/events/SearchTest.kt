@@ -1,4 +1,4 @@
-/*
+/**
  * SearchTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for Search.kt: search lists every campsite, and the Filters sheet can be reset (US 01.01.01 to 01.01.03).
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant on the sample data. */
+/**
+ * An entrant on the sample data.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class SearchTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

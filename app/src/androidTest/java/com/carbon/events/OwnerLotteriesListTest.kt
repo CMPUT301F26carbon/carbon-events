@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerLotteriesListTest.kt (Aditya)
  *
  * Purpose: Compose UI tests for the owner's Lotteries list (OwnerLotteriesScreen in OwnerLotteries.kt):
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Parks Lodge's "Winter Weekends" lottery at its Gym campsite, with Tunnel Mountain invited. */
+/**
+ * Parks Lodge's "Winter Weekends" lottery at its Gym campsite, with Tunnel Mountain invited.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerLotteriesListTest {
     @get:Rule val compose = createComposeRule()

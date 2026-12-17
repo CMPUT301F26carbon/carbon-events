@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteDetailsTest.kt (Ansh, Vaibhav)
  *
  * Purpose: Unit tests for CampsiteDetails.kt: which lottery button the details screen shows (US 01.01.05, US 01.01.06, US 01.02.01, US 01.02.02) and promo links (US 01.12.01).
@@ -15,6 +15,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * @author Ansh Rajput
+ * @author Vaibhav Baswala
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class CampsiteDetailsTest {

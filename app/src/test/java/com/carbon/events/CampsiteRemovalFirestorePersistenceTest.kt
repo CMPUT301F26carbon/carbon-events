@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteRemovalFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: An owner deleting their own campsite against the security rules on the local Firebase
@@ -34,7 +34,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** An owner, a guest with an upcoming stay, someone not selected, and a stranger. */
+/**
+ * An owner, a guest with an upcoming stay, someone not selected, and a stranger.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

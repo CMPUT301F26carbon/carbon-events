@@ -1,4 +1,4 @@
-/*
+/**
  * LocalNotifierTest.kt (Suvir)
  *
  * Purpose: Unit tests for how a phone notification looks (US 01.03.01, US 01.03.02): the Events
@@ -33,6 +33,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

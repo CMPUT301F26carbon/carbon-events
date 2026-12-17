@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryRulesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for LotteryRules.kt that no other test calls directly: filling spots a
@@ -15,6 +15,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class LotteryRulesTest {
     private val now = TestData.NOW
 

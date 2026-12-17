@@ -1,4 +1,4 @@
-/*
+/**
  * DeviceTrustTest.kt (Rayner)
  *
  * Purpose: Unit tests for trusting a phone at sign-up and sign-in: one phone belongs to one
@@ -23,7 +23,11 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 
-/** One phone, several people: who the phone is trusted for after each sign-up or sign-in. */
+/**
+ * One phone, several people: who the phone is trusted for after each sign-up or sign-in.
+ *
+ * @author Rayner Dcunha
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeviceTrustTest {
     private val dispatcher = UnconfinedTestDispatcher()

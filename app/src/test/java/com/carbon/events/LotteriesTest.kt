@@ -1,4 +1,4 @@
-/*
+/**
  * LotteriesTest.kt (Suvir)
  *
  * Purpose: Compose tests for Lotteries.kt: My Lotteries shows open entries and results (US 01.03.01, US 01.03.02), a card
@@ -18,6 +18,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class LotteriesTest {

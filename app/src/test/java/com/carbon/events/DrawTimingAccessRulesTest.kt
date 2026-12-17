@@ -1,4 +1,4 @@
-/*
+/**
  * DrawTimingAccessRulesTest.kt (Rayner)
  *
  * Purpose: When a lottery can be drawn and joined, against the security rules on the local
@@ -34,7 +34,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Parks Lodge running lotteries, and Maya trying to join them. */
+/**
+ * Parks Lodge running lotteries, and Maya trying to join them.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

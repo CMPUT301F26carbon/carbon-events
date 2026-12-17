@@ -1,4 +1,4 @@
-/*
+/**
  * ChatReturningGuestFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: A returning guest messaging the owner (US 01.14.01) against the security rules on the
@@ -34,7 +34,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** An owner with two lotteries at one campsite, Maya who lost the first and won the second, and Adam who never won. */
+/**
+ * An owner with two lotteries at one campsite, Maya who lost the first and won the second, and Adam who never won.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

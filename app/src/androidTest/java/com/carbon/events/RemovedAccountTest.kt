@@ -1,4 +1,4 @@
-/*
+/**
  * RemovedAccountTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for what someone an admin removed sees (US 03.02.01,
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Maya, removed by an admin, on the phone she used. */
+/**
+ * Maya, removed by an admin, on the phone she used.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class RemovedAccountTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

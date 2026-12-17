@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerNoticeTargetTest.kt (Tausif)
  *
  * Purpose: Unit tests for where tapping one of the owner's notifications goes (ownerNoticeTarget
@@ -14,7 +14,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Parks Lodge, who owns Two Jack Lakeside and its lottery lot-two-jack. */
+/**
+ * Parks Lodge, who owns Two Jack Lakeside and its lottery lot-two-jack.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class OwnerNoticeTargetTest {
     private val now = TestData.NOW
     private val myCampsites = setOf("two-jack")

@@ -1,4 +1,4 @@
-/*
+/**
  * ModerationTest.kt (Tausif)
  *
  * Purpose: Unit tests for Moderation.kt: grouping notifications into the admin notification log (US 03.08.01).
@@ -10,6 +10,9 @@ package com.carbon.events
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * @author Tausif Hasnine Choudhury
+ */
 class ModerationTest {
     private val t = 1_792_162_800_000L
     private val site = Campsite("two-jack", "parks", "Parks Lodge", "Two Jack Lakeside", "Banff, AB", maxOccupancy = 6)

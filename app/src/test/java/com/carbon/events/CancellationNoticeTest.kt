@@ -1,4 +1,4 @@
-/*
+/**
  * CancellationNoticeTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for the automatic cancellation confirmation (Figma storyboard "E-CANCELLED
@@ -15,7 +15,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 
-/** One drawn lottery with two winners: Maya booked her nights, Liam hasn't yet. */
+/**
+ * One drawn lottery with two winners: Maya booked her nights, Liam hasn't yet.
+ *
+ * @author Vaibhav Baswala
+ */
 class CancellationNoticeTest {
     private val now = TestData.NOW
     private val today = dayOf(now)

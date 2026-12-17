@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerMessageGuestTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for an owner messaging a guest who is reserving their
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Johnston Canyon in the sample data: Liam Okafor has a reservation there and is staying now. */
+/**
+ * Johnston Canyon in the sample data: Liam Okafor has a reservation there and is staying now.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerMessageGuestTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

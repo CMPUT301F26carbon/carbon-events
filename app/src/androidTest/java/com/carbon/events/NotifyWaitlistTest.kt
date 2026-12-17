@@ -1,4 +1,4 @@
-/*
+/**
  * NotifyWaitlistTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for NotifyWaitlist.kt: an owner's message goes to the chosen part of the waitlist and shows in the sent log (US 02.10.01, US 02.10.02).
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample owner, Parks Lodge. */
+/**
+ * The sample owner, Parks Lodge.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class NotifyWaitlistTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(
