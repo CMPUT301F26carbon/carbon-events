@@ -9,7 +9,6 @@
  *
  * Outstanding issues: none known.
  */
-package com.carbon.events
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
