@@ -1,4 +1,4 @@
-/*
+/**
  * EditProfile.kt (Tausif)
  *
  * Edit profile: name, email, phone (US 01.07.03) and photo (US 01.08.02).
@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
  * sign-in email.
  *
  * @param onDone called after saving or when backing out.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun EditProfileScreen(profile: UserProfile, vm: ProfileViewModel, onDone: () -> Unit) {

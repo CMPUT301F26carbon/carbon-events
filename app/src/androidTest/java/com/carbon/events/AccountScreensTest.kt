@@ -1,4 +1,4 @@
-/*
+/**
  * AccountScreensTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for the account screens in AccountScreens.kt that no other test
@@ -35,7 +35,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A phone on Welcome, with Adam Kent's email account already on the server. */
+/**
+ * A phone on Welcome, with Adam Kent's email account already on the server.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AccountScreensTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

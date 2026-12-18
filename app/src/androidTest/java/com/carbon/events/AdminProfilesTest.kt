@@ -1,4 +1,4 @@
-/*
+/**
  * AdminProfilesTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for an admin browsing every entrant and owner profile and
@@ -18,7 +18,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An admin on an in-memory store holding the sample owner and three entrants. */
+/**
+ * An admin on an in-memory store holding the sample owner and three entrants.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminProfilesTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

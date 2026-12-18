@@ -1,4 +1,4 @@
-/*
+/**
  * Scan.kt (Suvir)
  *
  * QR scanner: camera preview, on-device decoding and the "QR detected" card.
@@ -78,6 +78,8 @@ import kotlinx.coroutines.flow.flowOf
  *
  * @param campsite looks up a decoded campsite so the "QR detected" card can name it.
  * @param onCampsite called with the campsite ID to open.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun ScanScreen(onClose: () -> Unit, onCampsite: (String) -> Unit, campsite: (String) -> Flow<Campsite?> = { flowOf(null) }) {

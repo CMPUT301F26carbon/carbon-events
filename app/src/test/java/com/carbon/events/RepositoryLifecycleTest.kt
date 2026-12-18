@@ -1,4 +1,4 @@
-/*
+/**
  * RepositoryLifecycleTest.kt (Tausif)
  *
  * Purpose: repository tests for create / edit / delete, booking changes and timer-driven draws.
@@ -14,7 +14,11 @@ import kotlinx.coroutines.test.*
 import org.junit.Assert.*
 import org.junit.Test
 
-/** CRUD, booking transitions and timer-driven draws using isolated repository snapshots. */
+/**
+ * CRUD, booking transitions and timer-driven draws using isolated repository snapshots.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RepositoryLifecycleTest {
     private val now = TestData.NOW

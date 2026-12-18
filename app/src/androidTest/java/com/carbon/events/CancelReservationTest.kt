@@ -1,4 +1,4 @@
-/*
+/**
  * CancelReservationTest.kt (Vaibhav)
  *
  * Purpose: Compose UI (intent) tests for an entrant cancelling a reservation (Figma E-CANCEL,
@@ -22,7 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant with one upcoming stay, one in progress, one finished and one cancelled. */
+/**
+ * An entrant with one upcoming stay, one in progress, one finished and one cancelled.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(AndroidJUnit4::class)
 class CancelReservationTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

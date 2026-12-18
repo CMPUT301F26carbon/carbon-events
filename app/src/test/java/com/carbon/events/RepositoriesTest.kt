@@ -1,4 +1,4 @@
-/*
+/**
  * RepositoriesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for Repositories.kt, through the in-memory store: the lottery lists the app
@@ -17,6 +17,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class RepositoriesTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

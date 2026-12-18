@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerWinnersInputTest.kt (Vaibhav)
  *
  * Purpose: Compose UI (intent) tests for typing the number of winners in the lottery form, as
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Two Jack Lakeside's open lottery in the sample data. */
+/**
+ * Two Jack Lakeside's open lottery in the sample data.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerWinnersInputTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

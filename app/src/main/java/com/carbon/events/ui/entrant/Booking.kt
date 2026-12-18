@@ -1,4 +1,4 @@
-/*
+/**
  * Booking.kt (Suvir)
  *
  * After winning: pick nights and guests, review the reservation (price, campsite rules) and
@@ -69,6 +69,8 @@ const val GST_RATE = 0.05
  *
  * @property nights number of nights.
  * @property perNight price per night in dollars.
+ *
+ * @author Suvir Duggal
  */
 data class StayPrice(val nights: Long, val perNight: Int) {
     /** Nights × price. */
@@ -95,6 +97,8 @@ data class StayPrice(val nights: Long, val perNight: Int) {
  * @property agreed whether the campsite rules were accepted.
  * @property saving whether the booking is being saved.
  * @property message error to show, or null.
+ *
+ * @author Suvir Duggal
  */
 data class BookDatesState(
     val loading: Boolean = true,
@@ -117,6 +121,8 @@ data class BookDatesState(
  * E-RULES, E-CONFIRMED), or decline the spot (E-DECLINE).
  *
  * @param lotteryId the lottery the entrant won.
+ *
+ * @author Suvir Duggal
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BookDatesViewModel(private val container: AppContainer, private val lotteryId: String) : ViewModel() {
@@ -219,6 +225,8 @@ class BookDatesViewModel(private val container: AppContainer, private val lotter
  * @param lotteryId the lottery the entrant won.
  * @param onBooked leaves after booking ("View my bookings").
  * @param onReservation opens the confirmed reservation.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun BookDatesScreen(
@@ -358,7 +366,11 @@ private fun RulesSheet(campsiteName: String, site: Campsite?, agreed: Boolean, o
     }
 }
 
-/** The card inside the campsite rules sheet (separate so it can be screenshotted). */
+/**
+ * The card inside the campsite rules sheet (separate so it can be screenshotted).
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun RulesCard(campsiteName: String, site: Campsite?, ticked: Boolean, onTick: (Boolean) -> Unit, onGotIt: () -> Unit) {
     Column(
@@ -391,7 +403,11 @@ fun RulesCard(campsiteName: String, site: Campsite?, ticked: Boolean, onTick: (B
     }
 }
 
-/** The owner's rules as a list (one per sentence), plus the guest limit and check-in times. */
+/**
+ * The owner's rules as a list (one per sentence), plus the guest limit and check-in times.
+ *
+ * @author Suvir Duggal
+ */
 fun rulesList(rules: String, site: Campsite?): List<String> = buildList {
     addAll(rules.split(Regex("(?<=[.!])\\s+|\\n+")).map { it.trim().trimEnd('.') }.filter { it.isNotEmpty() })
     site?.let {
@@ -459,7 +475,11 @@ internal fun SummaryRow(label: String, value: String, valueColor: androidx.compo
     }
 }
 
-/** Nights × price, GST and total. */
+/**
+ * Nights × price, GST and total.
+ *
+ * @author Suvir Duggal
+ */
 @Composable
 fun PriceCard(price: StayPrice) {
     DuskCard(Modifier.fillMaxWidth().testTag("price_card"), spacing = 8.dp) {

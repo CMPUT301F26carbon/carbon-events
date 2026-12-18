@@ -1,4 +1,4 @@
-/*
+/**
  * Chat.kt (Tausif)
  *
  * One conversation between a guest and a campsite's owner: text messages, photos, and emoji
@@ -69,6 +69,8 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
  * @property draft text being typed.
  * @property sending whether a message is being sent.
  * @property message error to show, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class ChatState(
     val chat: Chat? = null,
@@ -86,6 +88,8 @@ data class ChatState(
 
 /**
  * One conversation. [start] is the chat to create with the first message if it doesn't exist yet.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 class ChatViewModel(private val container: AppContainer, private val start: Chat) : ViewModel() {
     private val draft = MutableStateFlow(ChatState())
@@ -169,7 +173,11 @@ class ChatViewModel(private val container: AppContainer, private val start: Chat
     }
 }
 
-/** A chat between a guest and a host (Figma E-CHAT / O-CHAT). */
+/**
+ * A chat between a guest and a host (Figma E-CHAT / O-CHAT).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun ChatScreen(container: AppContainer, profile: UserProfile, start: Chat, onBack: () -> Unit) {
     val vm = containerViewModel(container, key = "chat-${start.id}") { ChatViewModel(it, start) }

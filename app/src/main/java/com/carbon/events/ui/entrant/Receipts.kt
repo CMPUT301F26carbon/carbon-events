@@ -1,4 +1,4 @@
-/*
+/**
  * Receipts.kt (Suvir)
  *
  * Reservation codes and the CSV receipts guests and owners can download.
@@ -22,7 +22,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-/** A short code guests show at check-in, e.g. "EV-NOV26-7K3Q". */
+/**
+ * A short code guests show at check-in, e.g. "EV-NOV26-7K3Q".
+ *
+ * @author Suvir Duggal
+ */
 fun reservationCode(lotteryId: String, entrantId: String): String {
     val key = Paths.keyOf(lotteryId).split('-').let { p -> (p.getOrNull(0).orEmpty().take(3) + p.getOrNull(1).orEmpty().takeLast(2)) }.uppercase()
     val chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -33,7 +37,11 @@ fun reservationCode(lotteryId: String, entrantId: String): String {
 
 // ---- Downloadable receipts (US 01.05.02, 01.07.02) ----
 
-/** Builds the CSV receipts guests can download for a booking or a cancellation. */
+/**
+ * Builds the CSV receipts guests can download for a booking or a cancellation.
+ *
+ * @author Suvir Duggal
+ */
 object ReceiptCsv {
     /**
      * What a receipt confirms.
@@ -98,6 +106,8 @@ object ReceiptCsv {
 /**
  * "Download CSV" button: asks Android where to save (no storage permission needed) and writes
  * [csv] there.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun CsvDownloadButton(label: String, fileName: String, csv: () -> String, modifier: Modifier = Modifier) {

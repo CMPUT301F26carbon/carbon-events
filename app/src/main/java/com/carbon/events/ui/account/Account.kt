@@ -1,4 +1,4 @@
-/*
+/**
  * Account.kt (Tausif)
  *
  * Signing up and in: the account flow's state and view model. Firebase Authentication
@@ -36,15 +36,23 @@ const val PHONE_REMOVED_MESSAGE = "This phone was used by an account an administ
 /**
  * Reachable account screens. Signup has four numbered steps: email or phone, details, Terms
  * and Trust. Signing in on a phone that isn't trusted yet asks to trust it afterwards.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 enum class AccountStep { WELCOME, SIGN_IN, ACCOUNT, DETAILS, TERMS, TRUST }
 
-/** How an account signs up and in: with an email address or with a phone number. */
+/**
+ * How an account signs up and in: with an email address or with a phone number.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 enum class SignInMethod { EMAIL, PHONE }
 
 /**
  * Set after signing in on a phone that isn't trusted yet: the app asks once whether to trust
  * it before opening Home (Figma S-TRUST after S-START).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 object SignInTrust {
     /** The profile to ask for, or null. */
@@ -71,6 +79,8 @@ private const val SIGN_UP_STEPS = 4
  * @property working whether a request is in progress.
  * @property message error to show, or null.
  * @property note information to show, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AccountState(
     val step: AccountStep = AccountStep.WELCOME,
@@ -106,6 +116,8 @@ const val ASK_PENDING = "pending"
  * errors; callers should disable duplicate submission while AccountState.working is true.
  *
  * @param account an account that is signed in but has no profile yet, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 class AccountViewModel(private val container: AppContainer, account: AuthAccount?) : ViewModel() {
     private val _state = MutableStateFlow(
@@ -287,6 +299,8 @@ class AccountViewModel(private val container: AppContainer, account: AuthAccount
 /**
  * Returns a function that asks Android 13+ for permission to post notifications, then calls
  * [then] whatever the answer (older phones call it straight away).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun rememberNotificationPermission(then: () -> Unit): () -> Unit {

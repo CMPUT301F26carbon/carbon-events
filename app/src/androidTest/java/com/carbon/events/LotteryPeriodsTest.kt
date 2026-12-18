@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryPeriodsTest.kt (Vaibhav)
  *
  * Purpose: Compose UI (intent) tests for setting a lottery's registration period (US 02.04.03),
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample owner, Parks Lodge, setting up a new lottery for Tunnel Mountain Village. */
+/**
+ * The sample owner, Parks Lodge, setting up a new lottery for Tunnel Mountain Village.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(AndroidJUnit4::class)
 class LotteryPeriodsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

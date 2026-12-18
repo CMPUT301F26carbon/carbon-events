@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryInvites.kt (Suvir)
  *
  * One lottery over campsites of several owners (US 02.04.08). An owner publishing a lottery can
@@ -14,7 +14,11 @@
  */
 package com.carbon.events
 
-/** Where an invitation to a shared lottery stands. */
+/**
+ * Where an invitation to a shared lottery stands.
+ *
+ * @author Suvir Duggal
+ */
 enum class InviteStatus {
     /** Sent; the invited owner hasn't answered yet. */
     PENDING,
@@ -52,6 +56,8 @@ enum class InviteStatus {
  * @property bookingEndDay day after the last night winners can book (day number), or null.
  * @property winnerCount how many winners each campsite draws.
  * @property waitlistCap most people the waiting list takes, or null for no limit.
+ *
+ * @author Suvir Duggal
  */
 data class LotteryInvite(
     val id: String,
@@ -76,7 +82,11 @@ data class LotteryInvite(
     val lotteryName: String = "",
 )
 
-/** Rules for inviting other owners' campsites into a shared lottery (US 02.04.08). */
+/**
+ * Rules for inviting other owners' campsites into a shared lottery (US 02.04.08).
+ *
+ * @author Suvir Duggal
+ */
 object LotteryInvites {
 
     /**

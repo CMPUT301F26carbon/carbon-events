@@ -1,4 +1,4 @@
-/*
+/**
  * Search.kt (Ansh)
  *
  * Keyword search and the Filters sheet: location, dates, guests, vibe and amenities
@@ -69,6 +69,8 @@ private val sharing = SharingStarted.WhileSubscribed(5_000)
  *
  * @param initialQuery text to start with (e.g. a vibe tag from Explore).
  * @param openFilters opens the Filters sheet straight away (Explore's filter button).
+ *
+ * @author Ansh Rajput
  */
 @Composable
 fun SearchScreen(container: AppContainer, initialQuery: String, onBack: () -> Unit, onOpen: (String) -> Unit, openFilters: Boolean = false) {
@@ -123,7 +125,11 @@ fun SearchScreen(container: AppContainer, initialQuery: String, onBack: () -> Un
     )
 }
 
-/** Short labels for the filters that are on. */
+/**
+ * Short labels for the filters that are on.
+ *
+ * @author Ansh Rajput
+ */
 fun filterSummary(f: SearchFilters): List<String> = buildList {
     f.location?.let { add(it) }
     if (f.stayFrom != null && f.stayUntil != null) add(formatStay(f.stayFrom, f.stayUntil).substringBefore(" ·"))
@@ -141,6 +147,8 @@ fun filterSummary(f: SearchFilters): List<String> = buildList {
  * Amenities, Reset, and "Show N campsites".
  *
  * @param count how many campsites the given filters would show.
+ *
+ * @author Ansh Rajput
  */
 @Composable
 fun FiltersDialog(
@@ -158,7 +166,11 @@ fun FiltersDialog(
     }
 }
 
-/** The Filters sheet itself (separate so it can be previewed and screenshotted). */
+/**
+ * The Filters sheet itself (separate so it can be previewed and screenshotted).
+ *
+ * @author Ansh Rajput
+ */
 @Composable
 fun FiltersSheet(
     f: SearchFilters,
@@ -243,6 +255,8 @@ private fun PickerField(icon: Int, value: String, tag: String, onClick: () -> Un
  * @property filters filters applied.
  * @property allTags every tag, for the filter sheet.
  * @property allLocations every location, for the filter sheet.
+ *
+ * @author Ansh Rajput
  */
 data class SearchState(
     val query: String = "",
@@ -253,7 +267,11 @@ data class SearchState(
     val allLocations: List<String> = emptyList(),
 )
 
-/** Keyword search with filters over all campsites (US 01.01.01). */
+/**
+ * Keyword search with filters over all campsites (US 01.01.01).
+ *
+ * @author Ansh Rajput
+ */
 class SearchViewModel(private val container: AppContainer, initialQuery: String = "") : ViewModel() {
     private val query = MutableStateFlow(initialQuery)
     private val filters = MutableStateFlow(SearchFilters())

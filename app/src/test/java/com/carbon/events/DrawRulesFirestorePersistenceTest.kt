@@ -1,4 +1,4 @@
-/*
+/**
  * DrawRulesFirestorePersistenceTest.kt (Rayner)
  *
  * Purpose: Who may run a lottery draw, against the security rules on the local Firebase
@@ -31,7 +31,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** An owner's lottery whose registration has just closed, an entrant on it, and an admin. */
+/**
+ * An owner's lottery whose registration has just closed, an entrant on it, and an admin.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

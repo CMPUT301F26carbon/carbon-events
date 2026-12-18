@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerPhoneNotificationsTest.kt (Rayner)
  *
  * Purpose: Unit tests for phone notifications reaching owners (US 01.03.01, US 02.04.08): an owner
@@ -26,7 +26,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** Parks Lodge opening the app on an Android 15 phone. */
+/**
+ * Parks Lodge opening the app on an Android 15 phone.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class OwnerPhoneNotificationsTest {

@@ -1,4 +1,4 @@
-/*
+/**
  * NameChangeTest.kt (Suvir)
  *
  * Purpose: Unit tests for changing your name in Edit Profile (US 01.07.03, B12): the new name also
@@ -24,6 +24,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NameChangeTest {
     private val dispatcher = UnconfinedTestDispatcher()

@@ -1,4 +1,4 @@
-/*
+/**
  * AdminRemovalTest.kt (Tausif)
  *
  * Purpose: Unit tests for an admin removing someone (US 03.02.01, US 03.07.01) for good: their
@@ -25,7 +25,11 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 
-/** The sample data: Maya is on two waitlists and won a stay; Parks Lodge owns every campsite. */
+/**
+ * The sample data: Maya is on two waitlists and won a stay; Parks Lodge owns every campsite.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AdminRemovalTest {
     private val dispatcher = UnconfinedTestDispatcher()

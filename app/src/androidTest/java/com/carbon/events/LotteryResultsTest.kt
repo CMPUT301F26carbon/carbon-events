@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryResultsTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for the entrant's lottery results and the QR scanner:
@@ -22,7 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Sample entrants on the Lake Louise waitlist, after its draw, on an in-memory store. */
+/**
+ * Sample entrants on the Lake Louise waitlist, after its draw, on an in-memory store.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class LotteryResultsTest {
     // The scanner test types the code, so the camera permission is not needed here.

@@ -1,4 +1,4 @@
-/*
+/**
  * SampleData.kt (Vaibhav)
  *
  * Purpose: realistic Banff-area campsites, lotteries, waiting lists and reservations used to
@@ -8,7 +8,11 @@
  */
 package com.carbon.events
 
-/** Builds the sample data set. */
+/**
+ * Builds the sample data set.
+ *
+ * @author Vaibhav Baswala
+ */
 object SampleData {
     /** Device ID of the sample owner, "Parks Lodge". */
     const val OWNER_ID = "owner-parks-lodge"

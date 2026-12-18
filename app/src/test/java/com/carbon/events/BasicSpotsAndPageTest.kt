@@ -1,4 +1,4 @@
-/*
+/**
  * BasicSpotsAndPageTest.kt (Suvir)
  *
  * Purpose: Basic unit tests: a lottery over two campsites saves each campsite's own spots a
@@ -21,6 +21,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BasicSpotsAndPageTest {
     private val dispatcher = UnconfinedTestDispatcher()

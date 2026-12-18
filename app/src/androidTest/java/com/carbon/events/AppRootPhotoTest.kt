@@ -1,4 +1,4 @@
-/*
+/**
  * AppRootPhotoTest.kt (Tausif)
  *
  * Purpose: Instrumented test for photo uploads (US 02.01.02, US 01.08.02): a large photo picked for a campsite
@@ -24,7 +24,11 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A 2400 × 1200 photo picked from the phone. */
+/**
+ * A 2400 × 1200 photo picked from the phone.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AppRootPhotoTest {
     @Test fun aLargePhoto_isShrunkToFit_andStillAPicture() {

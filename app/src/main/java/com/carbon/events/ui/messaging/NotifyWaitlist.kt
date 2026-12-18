@@ -1,4 +1,4 @@
-/*
+/**
  * NotifyWaitlist.kt (Tausif)
  *
  * An owner's Notify waitlist, with the log of what they sent.
@@ -53,6 +53,8 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
  * @property sending whether it is being sent.
  * @property result confirmation to show, or null.
  * @property error error to show, or null.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class NotifyState(
     val lottery: Lottery? = null,
@@ -68,7 +70,11 @@ data class NotifyState(
     val reach: Int get() = entries.count(audience::includes)
 }
 
-/** An owner messaging (part of) a lottery's waiting list, with the sent log. */
+/**
+ * An owner messaging (part of) a lottery's waiting list, with the sent log.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class NotifyViewModel(private val container: AppContainer, lotteryId: String) : ViewModel() {
     private val form = MutableStateFlow(NotifyState())
 
@@ -98,7 +104,11 @@ class NotifyViewModel(private val container: AppContainer, lotteryId: String) : 
     }
 }
 
-/** Notify waitlist (Figma O-NOTIFY): pick a group, write, send; sent messages below. */
+/**
+ * Notify waitlist (Figma O-NOTIFY): pick a group, write, send; sent messages below.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun NotifyWaitlistScreen(container: AppContainer, lotteryId: String, onBack: () -> Unit) {
     val vm = containerViewModel(container, key = "notify-$lotteryId") { NotifyViewModel(it, lotteryId) }

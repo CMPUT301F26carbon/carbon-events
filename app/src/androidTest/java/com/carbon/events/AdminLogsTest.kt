@@ -1,4 +1,4 @@
-/*
+/**
  * AdminLogsTest.kt (Aditya, Tausif)
  *
  * Purpose: Compose UI (intent) tests for the admin console's Logs tab: the log of every
@@ -21,7 +21,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The admin console's Logs tab after an owner notified a waitlist and messaged a guest. */
+/**
+ * The admin console's Logs tab after an owner notified a waitlist and messaged a guest.
+ *
+ * @author Aditya Nair
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminLogsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

@@ -1,4 +1,4 @@
-/*
+/**
  * ProfileViewModelTest.kt (Tausif)
  *
  * Purpose: Unit tests for ProfileViewModel.kt: editing the profile and its checks
@@ -26,6 +26,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()

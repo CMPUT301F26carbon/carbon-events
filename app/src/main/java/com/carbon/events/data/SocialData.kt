@@ -1,4 +1,4 @@
-/*
+/**
  * SocialData.kt (Tausif)
  *
  * Models and the repository for everything people send each other: ratings, follows
@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.Flow
  * @property campsiteId the campsite rated.
  * @property userName reviewer’s name as shown with the review.
  * @property createdAt when it was posted (epoch ms).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class Rating(
     val campsiteId: String,
@@ -34,7 +36,11 @@ data class Rating(
     val createdAt: Long,
 )
 
-/** Rating rules. */
+/**
+ * Rating rules.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 object RatingPolicy {
     /** Longest review comment. */
     const val MAX_COMMENT = 280
@@ -80,6 +86,8 @@ object RatingPolicy {
  * @property lastText preview of the latest message.
  * @property lastAt when the latest message was sent (epoch ms).
  * @property lastSenderId who sent the latest message.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class Chat(
     val id: String,
@@ -127,6 +135,8 @@ data class Chat(
  * @property announcement whether it is an owner notice copied into the chat.
  * @property photoBase64 attached photo as compressed base64 JPEG, or null.
  * @property reactions emoji reactions by profile ID.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class ChatMessage(
     val id: String,
@@ -140,7 +150,11 @@ data class ChatMessage(
     val reactions: Map<String, String> = emptyMap(),
 )
 
-/** Emoji reactions to chat messages: one per person, picked from six. */
+/**
+ * Emoji reactions to chat messages: one per person, picked from six.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 object ChatReactions {
     /** The reactions on offer, in the order they're shown. */
     val CHOICES = listOf("👍", "❤️", "😂", "😮", "⛺", "🔥")
@@ -157,7 +171,11 @@ object ChatReactions {
         CHOICES.map { e -> e to reactions.values.count { it == e } }.filter { it.second > 0 }
 }
 
-/** Photos sent in a chat. */
+/**
+ * Photos sent in a chat.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 object ChatPhotos {
     /** What the bell list and phone notifications show for a photo. */
     const val PREVIEW = "📷 Photo"
@@ -179,6 +197,8 @@ object ChatPhotos {
 /**
  * Who may type in a campsite conversation: a guest messages the owner about a reservation they
  * have (US 01.14.01), and the owner messages a guest reserving their campsite (US 02.12.01).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 object ChatRules {
     /**
@@ -221,6 +241,8 @@ object ChatRules {
  * @property at time of the latest activity (epoch ms).
  * @property unread number of unread messages.
  * @property notification the notification the row shows, or null for a chat.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class InboxRow(
     val key: String,
@@ -234,7 +256,11 @@ data class InboxRow(
     val notification: AppNotification? = null,
 )
 
-/** The bell list for [userId]: every conversation and app update, newest first. */
+/**
+ * The bell list for [userId]: every conversation and app update, newest first.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun buildInbox(userId: String, chats: List<Chat>, notifications: List<AppNotification>): List<InboxRow> {
     val chatRows = chats.filter { userId == it.ownerId || userId == it.entrantId }.map { c ->
         val asOwner = userId == c.ownerId
@@ -249,7 +275,11 @@ fun buildInbox(userId: String, chats: List<Chat>, notifications: List<AppNotific
     return (chatRows + noteRows).sortedByDescending { it.at }
 }
 
-/** The red badge on the bell: hidden at 0, the count up to 9, then "9+". */
+/**
+ * The red badge on the bell: hidden at 0, the count up to 9, then "9+".
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 fun bellBadge(rows: List<InboxRow>): String? {
     val total = rows.sumOf { it.unread }
     return when { total <= 0 -> null; total > 9 -> "9+"; else -> total.toString() }
@@ -259,6 +289,8 @@ fun bellBadge(rows: List<InboxRow>): String? {
  * The conversation to announce in the top banner, or null: one that gained unread messages from
  * someone else, other than the one open on screen. [before] is null on the first load, so old
  * unread messages don't pop up when the app starts.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 fun newMessageBanner(before: List<Chat>?, after: List<Chat>, userId: String, openChatId: String?): Chat? {
     if (before == null) return null
@@ -272,6 +304,8 @@ fun newMessageBanner(before: List<Chat>?, after: List<Chat>, userId: String, ope
  * Who an owner's announcement goes to.
  *
  * @property label name shown when choosing who receives a notice.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 enum class Audience(val label: String) {
     ALL("Everyone"),
@@ -300,6 +334,8 @@ enum class Audience(val label: String) {
  * @property audience who it went to.
  * @property recipientCount how many people received it.
  * @property sentAt when it was sent (epoch ms).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class Announcement(
     val id: String,
@@ -323,6 +359,8 @@ data class Announcement(
  * @property reporterName their name.
  * @property reason why they reported it.
  * @property createdAt when it was reported (epoch ms).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class Report(
     val id: String,
@@ -341,6 +379,8 @@ val REPORT_REASONS = listOf("Misleading listing", "Inappropriate photo", "Unsafe
  * Observable social data and moderation commands. Firestore implementations enforce access using
  * server rules; the in-memory implementation is a test double, not an authorization boundary.
  * Observer subscriptions must be cancelled when their owning screen or controller is destroyed.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 interface SocialRepository {
     /** Emits a campsite's ratings, newest first. */

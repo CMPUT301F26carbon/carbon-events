@@ -1,4 +1,4 @@
-/*
+/**
  * Auth.kt (Vaibhav)
  *
  * Signing up and in: the sign-in interface, Firebase Authentication behind it, and an
@@ -26,6 +26,8 @@ import kotlinx.coroutines.tasks.await
  * @property uid credential identity used by server access rules.
  * @property email sign-in email, not an editable profile contact field.
  * @property emailVerified verification status reported by Firebase.
+ *
+ * @author Vaibhav Baswala
  */
 data class AuthAccount(val uid: String, val email: String, val emailVerified: Boolean)
 
@@ -33,6 +35,8 @@ data class AuthAccount(val uid: String, val email: String, val emailVerified: Bo
  * Phone-number logins. Firebase signs in with an email and password, so an account made with a
  * phone number signs in with an address built from the number's digits; the person never sees
  * it, and it is reported as no sign-in email ([AuthAccount.email] is blank).
+ *
+ * @author Vaibhav Baswala
  */
 object PhoneLogin {
     /** Domain of the addresses phone-number logins use. */
@@ -55,6 +59,8 @@ object PhoneLogin {
  * Why signing up or in failed.
  *
  * @property message what the person is told.
+ *
+ * @author Vaibhav Baswala
  */
 enum class AuthError(val message: String) {
     WRONG_PASSWORD("Incorrect email, phone number or password."),
@@ -73,12 +79,16 @@ enum class AuthError(val message: String) {
  * Thrown by [AuthRepository] when signing up or in fails.
  *
  * @property error which sign-in problem happened.
+ *
+ * @author Vaibhav Baswala
  */
 class AuthException(val error: AuthError) : Exception(error.message)
 
 /**
  * Email and password accounts. Passwords go straight to Firebase Authentication, which stores
  * them hashed; the app and the database never see or keep them.
+ *
+ * @author Vaibhav Baswala
  */
 interface AuthRepository {
     /** Emits the signed-in account, or null when signed out. */
@@ -136,6 +146,8 @@ interface AuthRepository {
  * memory and never leave the process.
  *
  * @param signedInUid the account already signed in, or null to start signed out.
+ *
+ * @author Vaibhav Baswala
  */
 class InMemoryAuth(signedInUid: String? = null) : AuthRepository {
     private data class Account(val uid: String, val email: String, val password: String, var verified: Boolean = false)
@@ -246,6 +258,8 @@ private const val FRESH_SIGN_IN_MS = 4 * 60_000L
  * passwords; nothing about them reaches Firestore or this app's storage.
  *
  * @param auth the FirebaseAuth instance.
+ *
+ * @author Vaibhav Baswala
  */
 class FirebaseAuthStore(private val auth: FirebaseAuth) : AuthRepository {
     private fun com.google.firebase.auth.FirebaseUser.toAccount() = AuthAccount(uid, PhoneLogin.visible(email), isEmailVerified)

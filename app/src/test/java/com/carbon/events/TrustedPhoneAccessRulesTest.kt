@@ -1,4 +1,4 @@
-/*
+/**
  * TrustedPhoneAccessRulesTest.kt (Rayner)
  *
  * Purpose: Who can read trusted-phone records, against the security rules on the local Firebase
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Two people, each with a trusted phone. */
+/**
+ * Two people, each with a trusted phone.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

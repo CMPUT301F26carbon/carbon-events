@@ -1,4 +1,4 @@
-/*
+/**
  * NameChangeFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: A new name reaching the copies other screens show (B12) against the security rules on the
@@ -34,6 +34,9 @@ import java.net.URL
 import java.util.UUID
 import kotlinx.coroutines.tasks.await
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

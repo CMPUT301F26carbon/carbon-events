@@ -1,4 +1,4 @@
-/*
+/**
  * AdminImagesTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for the admin console's Images tab: every uploaded campsite
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The admin console's Images tab, with two campsite photos and one profile photo uploaded. */
+/**
+ * The admin console's Images tab, with two campsite photos and one profile photo uploaded.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminImagesTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

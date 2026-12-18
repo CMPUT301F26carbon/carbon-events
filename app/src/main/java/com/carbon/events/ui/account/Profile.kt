@@ -1,4 +1,4 @@
-/*
+/**
  * Profile.kt (Tausif)
  *
  * The profile page: details, role, notifications, links, signing out and deleting the
@@ -49,6 +49,8 @@ import kotlinx.coroutines.flow.first
  * Kept under this name because MainActivity's WelcomeSetup() calls it.
  *
  * @param vm the profile view model (tells whether an account is signed in without a profile).
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun SetupScreen(vm: ProfileViewModel) {
@@ -68,6 +70,8 @@ private fun Role.label() = when (this) {
  * a notifications switch, help, policies, trusted devices, sign out and delete.
  *
  * @param onEdit opens Edit Profile.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun ProfileScreen(profile: UserProfile, vm: ProfileViewModel, onEdit: () -> Unit, onOpen: (ProfilePage) -> Unit = {}) {
@@ -202,7 +206,11 @@ private fun DeleteProfileDialog(profile: UserProfile, vm: ProfileViewModel, onDi
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) { DeleteProfileCard(profile, vm, onDismiss) }
 }
 
-/** The Delete Your Profile card shown in the delete-profile dialog. */
+/**
+ * The Delete Your Profile card shown in the delete-profile dialog.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun DeleteProfileCard(profile: UserProfile, vm: ProfileViewModel, onDismiss: () -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
@@ -239,12 +247,16 @@ fun DeleteProfileCard(profile: UserProfile, vm: ProfileViewModel, onDismiss: () 
  * Pages reachable from Profile. Every role's area registers them with [profilePages].
  *
  * @property path route segment for the page.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 enum class ProfilePage(val path: String) { EDIT("edit"), DEVICES("devices"), HELP("help"), POLICIES("policies") }
 
 /**
  * Registers Profile and its pages under [base] (e.g. "profile", "owner/profile") so the
  * entrant, owner and admin areas share them.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 fun androidx.navigation.NavGraphBuilder.profilePages(
     base: String,
@@ -286,7 +298,11 @@ private fun ActionRow(icon: Int, title: String, tag: String, danger: Boolean = f
     }
 }
 
-/** The person's photo, or their initials when they haven't added one. */
+/**
+ * The person's photo, or their initials when they haven't added one.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun ProfileAvatar(profile: UserProfile, size: Dp = 36.dp, modifier: Modifier = Modifier) {
     val photo = remember(profile.photoBase64) { decodeBase64Image(profile.photoBase64) }

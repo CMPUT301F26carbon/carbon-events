@@ -1,4 +1,4 @@
-/*
+/**
  * AdminRoleSwitchTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for an admin using their one profile as an entrant or a
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The "View the app as" control on Profile. */
+/**
+ * The "View the app as" control on Profile.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminRoleSwitchTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

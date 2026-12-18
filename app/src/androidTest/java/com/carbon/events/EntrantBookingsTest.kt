@@ -1,4 +1,4 @@
-/*
+/**
  * EntrantBookingsTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for EntrantBookings.kt: the Bookings tab shows a winner's stay with a way to message the host, and someone with no bookings sees none (US 01.06.01).
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Entrants on the sample data. */
+/**
+ * Entrants on the sample data.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class EntrantBookingsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

@@ -1,4 +1,4 @@
-/*
+/**
  * CreateLotteryTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for CreateLottery.kt: ticking a campsite again takes it out of the new lottery (US 02.04.02), a lottery without its dates isn't published (US 02.04.03, US 02.04.04), the number of winners chosen is the one saved (US 02.04.05), a lottery needs a name and keeps it, it offers an optional photo, and lotteries sharing nights at a campsite must fit its spots. Publishing one lottery over several campsites is tested in OwnerMultiCampsiteLotteryTest.
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample owner, Parks Lodge, with six campsites. */
+/**
+ * The sample owner, Parks Lodge, with six campsites.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class CreateLotteryTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

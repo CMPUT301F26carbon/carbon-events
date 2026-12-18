@@ -1,4 +1,4 @@
-/*
+/**
  * AppNavigationTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for the main flows: search (US 01.01.01), join and leave a
@@ -25,7 +25,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Real Compose navigation and interactions, isolated from the production Firebase project. */
+/**
+ * Real Compose navigation and interactions, isolated from the production Firebase project.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class AppNavigationTest {
     // These tests cover app navigation; native permission-dialog acceptance has separate scope.

@@ -1,4 +1,4 @@
-/*
+/**
  * Owner.kt (Rayner, Aditya, Vaibhav, Suvir)
  *
  * Owner side: the bottom-nav shell and its routes. Each screen lives in its own file:
@@ -32,7 +32,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.map
 
-/** Owner route names. */
+/**
+ * Owner route names.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
+ * @author Suvir Duggal
+ */
 object OwnerRoutes {
     /** Campsites tab. */
     const val CAMPSITES = "owner/campsites"
@@ -117,7 +124,14 @@ private val tabRoutes = tabs.map { it.route }.toSet()
 
 private val idArg = listOf(navArgument("id") { type = NavType.StringType })
 
-/** The campsite owner experience. */
+/**
+ * The campsite owner experience.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
+ * @author Suvir Duggal
+ */
 @Composable
 fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: ProfileViewModel) {
     val nav = rememberNavController()
@@ -225,7 +239,14 @@ fun OwnerShell(container: AppContainer, profile: UserProfile, profileVm: Profile
     }
 }
 
-/** Where tapping one of the owner's notifications goes. */
+/**
+ * Where tapping one of the owner's notifications goes.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
+ * @author Suvir Duggal
+ */
 sealed interface OwnerNoticeTarget {
     /**
      * One of their lotteries: its waiting list and winners.
@@ -247,6 +268,11 @@ sealed interface OwnerNoticeTarget {
  * Where [n] leads for an owner with [myCampsites] and [myLotteries]: their own lottery, else their
  * own campsite, else Lotteries for anything about a shared lottery (an invitation or an answer
  * about another owner's campsite). A notice about neither, such as a warning, stays on the list (null).
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ * @author Vaibhav Baswala
+ * @author Suvir Duggal
  */
 fun ownerNoticeTarget(n: AppNotification, myCampsites: Set<String>, myLotteries: Set<String>): OwnerNoticeTarget? = when {
     n.lotteryId.isNotBlank() && n.lotteryId in myLotteries -> OwnerNoticeTarget.Lottery(n.lotteryId)

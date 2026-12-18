@@ -1,4 +1,4 @@
-/*
+/**
  * ScanTest.kt (Suvir)
  *
  * Purpose: Compose tests for Scan.kt: typing a promo QR code opens that campsite, and a wrong code is refused (US 01.12.01);
@@ -18,6 +18,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ScanTest {

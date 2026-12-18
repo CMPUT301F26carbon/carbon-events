@@ -1,4 +1,4 @@
-/*
+/**
  * AdminRemovalSequenceTest.kt (Rayner)
  *
  * Purpose: Compose UI (intent) tests for the order of things when an administrator removes a
@@ -29,7 +29,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample campsites and Parks Lodge, with an admin whose connection holds things up on cue. */
+/**
+ * The sample campsites and Parks Lodge, with an admin whose connection holds things up on cue.
+ *
+ * @author Rayner Dcunha
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class AdminRemovalSequenceTest {

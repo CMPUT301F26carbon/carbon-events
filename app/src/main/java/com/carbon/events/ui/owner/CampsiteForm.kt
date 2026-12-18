@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteForm.kt (Rayner, Aditya)
  *
  * Registering and editing a campsite: details, map pin, photo, tags, rules and price
@@ -64,6 +64,9 @@ import kotlinx.coroutines.launch
  *
  * @param campsiteId null to register a new campsite.
  * @param onSaved called with the campsite ID after saving.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
  */
 @Composable
 fun CampsiteFormScreen(container: AppContainer, profile: UserProfile, campsiteId: String?, onBack: () -> Unit, onSaved: (String) -> Unit) {
@@ -235,6 +238,9 @@ private fun ColumnScope.AvailabilityStep(s: CampsiteFormState, vm: CampsiteFormV
  * @property errors problems to show under each field.
  * @property saving whether a save is in progress.
  * @property message error to show, or null.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
  */
 data class CampsiteFormState(
     val loading: Boolean = false,
@@ -266,6 +272,9 @@ val SuggestedTags = listOf("Lakeside", "Mountain", "Forest", "Riverside", "Pet f
  * Registers a new campsite or edits an existing one.
  *
  * @param campsiteId the campsite to edit, or null to register a new one.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
  */
 class CampsiteFormViewModel(private val container: AppContainer, private val campsiteId: String?) : ViewModel() {
     private val _state = MutableStateFlow(CampsiteFormState(loading = campsiteId != null))
@@ -369,12 +378,22 @@ internal fun mapPickerStart(latitude: Double?, longitude: Double?, here: GeoPoin
 /** Where the map picker opens when there's nothing better: Banff. */
 val DEFAULT_MAP_PIN: Pair<Double, Double> = 51.1784 to -115.5708
 
-/** The pin a new campsite is saved with: the one the owner set, else where the phone is ([here]), else null (not set yet). */
+/**
+ * The pin a new campsite is saved with: the one the owner set, else where the phone is ([here]), else null (not set yet).
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ */
 fun newCampsitePin(latitude: Double?, longitude: Double?, here: GeoPoint?): Pair<Double, Double>? = when {
     latitude != null && longitude != null -> latitude to longitude
     here != null -> here.latitude to here.longitude
     else -> null
 }
 
-/** Whether the campsite form asks for location permission as soon as it opens: only for a new campsite, when not yet allowed. */
+/**
+ * Whether the campsite form asks for location permission as soon as it opens: only for a new campsite, when not yet allowed.
+ *
+ * @author Rayner Dcunha
+ * @author Aditya Nair
+ */
 fun asksForLocationOnOpen(isNew: Boolean, allowed: Boolean): Boolean = isNew && !allowed

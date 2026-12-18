@@ -1,4 +1,4 @@
-/*
+/**
  * TrustedDevices.kt (Tausif)
  *
  * Profile > Trusted devices: the phones that stay signed in, with Remove (US 01.09.01).
@@ -33,6 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  * Profile > Trusted devices: the phones this person trusts to stay signed in (US 01.09.01, Figma
  * S-TRUST "Remove trusted devices any time in Profile"), each with Remove. Signing in on another
  * phone with "Yes, trust this device" adds it here.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun TrustedDevicesScreen(vm: ProfileViewModel, onBack: () -> Unit) {

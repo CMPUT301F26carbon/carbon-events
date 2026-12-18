@@ -1,4 +1,4 @@
-/*
+/**
  * ChatReactionViewsTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for ChatReactionViews.kt: long-pressing a message (or its
@@ -23,7 +23,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Wren, a guest Priya selected at Two Jack Lakeside, reacting to her messages. */
+/**
+ * Wren, a guest Priya selected at Two Jack Lakeside, reacting to her messages.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class ChatReactionViewsTest {
     @get:Rule val compose = createComposeRule()

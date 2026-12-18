@@ -1,4 +1,4 @@
-/*
+/**
  * BottomBarFromBellTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for the bottom tab bar on pages opened over a tab: the
@@ -22,7 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample entrant Adam Kent and the sample owner Parks Lodge. */
+/**
+ * The sample entrant Adam Kent and the sample owner Parks Lodge.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class BottomBarFromBellTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

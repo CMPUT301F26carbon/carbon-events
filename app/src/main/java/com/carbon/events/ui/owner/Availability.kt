@@ -1,4 +1,4 @@
-/*
+/**
  * Availability.kt (Rayner)
  *
  * Availability & Price: price per night, shortest and longest stay, check-in and
@@ -49,6 +49,8 @@ import kotlinx.coroutines.launch
  * @property saving whether a save is in progress.
  * @property saved whether it has been saved.
  * @property message error to show, or null.
+ *
+ * @author Rayner Dcunha
  */
 data class AvailabilityState(
     val loading: Boolean = true,
@@ -64,7 +66,11 @@ data class AvailabilityState(
     val message: String? = null,
 )
 
-/** Edits a campsite's price, guests, stay length and check-in / check-out times. */
+/**
+ * Edits a campsite's price, guests, stay length and check-in / check-out times.
+ *
+ * @author Rayner Dcunha
+ */
 class AvailabilityViewModel(private val container: AppContainer, campsiteId: String) : ViewModel() {
     private val _state = MutableStateFlow(AvailabilityState())
 
@@ -107,7 +113,11 @@ class AvailabilityViewModel(private val container: AppContainer, campsiteId: Str
     }
 }
 
-/** Availability & price (Figma O-AVAILABILITY). */
+/**
+ * Availability & price (Figma O-AVAILABILITY).
+ *
+ * @author Rayner Dcunha
+ */
 @Composable
 fun AvailabilityScreen(container: AppContainer, campsiteId: String, onBack: () -> Unit) {
     val vm = containerViewModel(container, key = "availability-$campsiteId") { AvailabilityViewModel(it, campsiteId) }

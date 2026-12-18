@@ -1,4 +1,4 @@
-/*
+/**
  * EditProfileTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for EditProfile.kt: saving shows "Profile updated", and the email
@@ -20,7 +20,11 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
-/** Adam Kent on his trusted phone, in the entrant app. */
+/**
+ * Adam Kent on his trusted phone, in the entrant app.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class EditProfileTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

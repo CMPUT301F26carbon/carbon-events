@@ -1,4 +1,4 @@
-/*
+/**
  * SearchFiltersTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for the Filters sheet: filtering campsites by location and
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** An entrant filtering the six sample campsites on an in-memory store. */
+/**
+ * An entrant filtering the six sample campsites on an in-memory store.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class SearchFiltersTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

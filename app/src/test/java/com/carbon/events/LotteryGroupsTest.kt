@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryGroupsTest.kt (Aditya, Suvir)
  *
  * Purpose: Unit tests for LotteryGroups.kt: campsites published together in one lottery, joining
@@ -15,7 +15,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Two Jack and Tunnel Mountain in one lottery, plus Lake Louise on its own. */
+/**
+ * Two Jack and Tunnel Mountain in one lottery, plus Lake Louise on its own.
+ *
+ * @author Aditya Nair
+ * @author Suvir Duggal
+ */
 class LotteryGroupsTest {
     private val now = TestData.NOW
     private val day = dayOf(now)

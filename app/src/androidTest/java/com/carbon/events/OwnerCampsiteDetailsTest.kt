@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerCampsiteDetailsTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for the details an owner gives a campsite in the form:
@@ -25,7 +25,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A new owner filling in the campsite form on an in-memory store. */
+/**
+ * A new owner filling in the campsite form on an in-memory store.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerCampsiteDetailsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

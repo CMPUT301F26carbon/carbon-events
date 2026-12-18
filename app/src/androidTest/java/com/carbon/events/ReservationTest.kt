@@ -1,4 +1,4 @@
-/*
+/**
  * ReservationTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for Reservation.kt: opening a stay from Bookings shows its details, and a stay in progress offers no cancel (US 01.04.01, US 01.07.01).
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Liam Okafor, whose Johnston Canyon stay is in progress. */
+/**
+ * Liam Okafor, whose Johnston Canyon stay is in progress.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class ReservationTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

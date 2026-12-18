@@ -1,4 +1,4 @@
-/*
+/**
  * Reservation.kt (Suvir)
  *
  * One reservation: its details, cancelling it, and the Booking Cancelled screen.
@@ -62,6 +62,8 @@ private val keepAlive = SharingStarted.WhileSubscribed(5_000)
  * @property today today (day number).
  * @property working whether a request is in progress.
  * @property message error to show, or null.
+ *
+ * @author Suvir Duggal
  */
 data class ReservationState(
     val loading: Boolean = true,
@@ -74,7 +76,11 @@ data class ReservationState(
     val message: String? = null,
 )
 
-/** A guest's reservation: details, cancel, rate. */
+/**
+ * A guest's reservation: details, cancel, rate.
+ *
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReservationViewModel(private val container: AppContainer, private val lotteryId: String) : ViewModel() {
     private val ui = MutableStateFlow(ReservationState())
@@ -116,6 +122,8 @@ class ReservationViewModel(private val container: AppContainer, private val lott
 /**
  * One reservation (Figma E-RESERVATION): code, stay, guests, price, rules, Message owner,
  * Rate your stay and Cancel reservation.
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: String, onBack: () -> Unit, onCampsite: (String) -> Unit, onChat: (Chat) -> Unit) {
@@ -222,6 +230,8 @@ fun ReservationScreen(container: AppContainer, profile: UserProfile, lotteryId: 
  * free-cancellation date, then the first night under the campsite's policy; guests pay at
  * check-in, so there is no refund to wait for), that the confirmation is in the notifications,
  * the CSV to keep, and Back to bookings (US 01.07.02).
+ *
+ * @author Suvir Duggal
  */
 @Composable
 fun BookingCancelledScreen(r: Reservation, site: Campsite?, code: String, onBack: () -> Unit) {
@@ -257,7 +267,11 @@ fun BookingCancelledScreen(r: Reservation, site: Campsite?, code: String, onBack
     }
 }
 
-/** What cancelling [r] cost under [site]'s policy, judged on the day it was cancelled; 0 if unknown. */
+/**
+ * What cancelling [r] cost under [site]'s policy, judged on the day it was cancelled; 0 if unknown.
+ *
+ * @author Suvir Duggal
+ */
 fun cancellationCharge(r: Reservation, site: Campsite?): Int =
     if (site == null || r.status != EntryStatus.CANCELLED) 0
     else site.cancellation.charge(r.checkInDay, dayOf(r.endedAt ?: r.bookedAt), site.pricePerNight)
@@ -265,7 +279,11 @@ fun cancellationCharge(r: Reservation, site: Campsite?): Int =
 /** Shown when a booking changed (rejected or already cancelled) before the guest's cancel arrived. */
 const val CANCEL_CHANGED_MESSAGE = "This booking changed before it could be cancelled. It may have been rejected by the owner; check Past."
 
-/** What to tell a guest whose cancel didn't go through. */
+/**
+ * What to tell a guest whose cancel didn't go through.
+ *
+ * @author Suvir Duggal
+ */
 fun Throwable.cancelMessage(): String {
     var t: Throwable? = this
     while (t != null) {

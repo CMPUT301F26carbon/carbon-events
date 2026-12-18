@@ -1,4 +1,4 @@
-/*
+/**
  * BookingTest.kt (Suvir)
  *
  * Purpose: Unit tests for Booking.kt: stay price with GST, reservation codes, the campsite rules list and the CSV receipts (US 01.05.02, US 01.07.02).
@@ -10,6 +10,9 @@ package com.carbon.events
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 class BookingTest {
     private val site = Campsite("two-jack", "owner", "Parks Lodge", "Two Jack Lakeside", "Banff, AB", maxOccupancy = 6, pricePerNight = 65)
     private fun reservation(status: EntryStatus = EntryStatus.WON, note: String = "", endedAt: Long? = null) =

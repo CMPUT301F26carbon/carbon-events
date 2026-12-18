@@ -1,4 +1,4 @@
-/*
+/**
  * MultiCampsiteFirestorePersistenceTest.kt (Aditya)
  *
  * Purpose: One lottery over several campsites against the security rules on the local Firebase
@@ -31,7 +31,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** An owner's lottery over two campsites, and an entrant using it, on the server. */
+/**
+ * An owner's lottery over two campsites, and an entrant using it, on the server.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

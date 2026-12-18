@@ -1,4 +1,4 @@
-/*
+/**
  * AuthTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for Auth.kt, through the in-memory sign-in used by tests and the offline
@@ -19,6 +19,9 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class AuthTest {
     private val auth = InMemoryAuth(null)
 

@@ -1,4 +1,4 @@
-/*
+/**
  * DeletedEntrantsFirestorePersistenceTest.kt (Rayner)
  *
  * Purpose: People who delete their profile after registration has closed, on the local Firebase
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Parks Lodge running a lottery, and guests who delete their profiles after it closes. */
+/**
+ * Parks Lodge running a lottery, and guests who delete their profiles after it closes.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

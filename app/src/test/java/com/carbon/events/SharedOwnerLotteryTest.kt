@@ -1,4 +1,4 @@
-/*
+/**
  * SharedOwnerLotteryTest.kt (Suvir)
  *
  * Purpose: Unit tests for listing campsites with other campsite owners in one lottery
@@ -32,6 +32,9 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SharedOwnerLotteryTest {
     private val dispatcher = UnconfinedTestDispatcher()

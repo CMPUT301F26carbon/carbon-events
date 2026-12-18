@@ -1,4 +1,4 @@
-/*
+/**
  * BarsTest.kt (Aditya)
  *
  * Purpose: Compose UI tests for Bars.kt: the bottom nav bar, the top bar's Back, and the confirm
@@ -19,6 +19,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class BarsTest {
     @get:Rule val compose = createComposeRule()

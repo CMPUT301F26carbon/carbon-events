@@ -1,4 +1,4 @@
-/*
+/**
  * ChatPhotoFirestorePersistenceTest.kt (Tausif)
  *
  * Purpose: Photos in a chat against the security rules on the local Firebase emulators, never the
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** An owner and the guest they selected, sending photos in their conversation. */
+/**
+ * An owner and the guest they selected, sending photos in their conversation.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

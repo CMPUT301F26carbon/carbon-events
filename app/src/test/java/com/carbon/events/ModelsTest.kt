@@ -1,4 +1,4 @@
-/*
+/**
  * ModelsTest.kt (Vaibhav)
  *
  * Purpose: unit tests for Models.kt: lottery registration windows (US 02.04.03), profile
@@ -18,6 +18,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class LotteryModelTest {
     private val lottery = TestData.lottery(start = NOW, end = NOW + DAY)
 
@@ -38,6 +41,9 @@ class LotteryModelTest {
     }
 }
 
+/**
+ * @author Vaibhav Baswala
+ */
 class UserProfileTest {
     private val adam = UserProfile("device-1", "Adam Kent", "adam@example.com")
 
@@ -60,6 +66,9 @@ class UserProfileTest {
     }
 }
 
+/**
+ * @author Vaibhav Baswala
+ */
 class ModelsTest {
     private val now = TestData.NOW
     private val day = TestData.DAY
@@ -167,6 +176,9 @@ class ModelsTest {
     }
 }
 
+/**
+ * @author Vaibhav Baswala
+ */
 class EndedReservationTest {
     private val booked = WaitlistEntry("lot-1", "maya", "Maya Chen", NOW, EntryStatus.WON, 20_500L, 20_503L, NOW, "two-jack", "Two Jack Lakeside", "owner-1", guests = 3)
 

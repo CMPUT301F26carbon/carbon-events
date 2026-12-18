@@ -1,4 +1,4 @@
-/*
+/**
  * Cards.kt (Aditya)
  *
  * Cards, tags, chips, tiles and the campsite and lottery cards from our Figma.
@@ -39,7 +39,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Dusk surface card: #2D2A6E, radius 24, no outline. */
+/**
+ * Dusk surface card: #2D2A6E, radius 24, no outline.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun DuskCard(
     modifier: Modifier = Modifier,
@@ -68,6 +72,8 @@ fun DuskCard(
  *
  * @property bg background colour.
  * @property fg text colour.
+ *
+ * @author Aditya Nair
  */
 enum class TagTone(val bg: Color, val fg: Color) {
     BLUE(EventsColors.PrimaryContainer, EventsColors.OnPrimaryContainer),
@@ -79,7 +85,11 @@ enum class TagTone(val bg: Color, val fg: Color) {
     SOLID(EventsColors.Primary, EventsColors.OnPrimary),
 }
 
-/** Tag: 24dp pill, Plus Jakarta Bold 11 uppercase with 0.8 letter spacing. */
+/**
+ * Tag: 24dp pill, Plus Jakarta Bold 11 uppercase with 0.8 letter spacing.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun StatusTag(text: String, tone: TagTone, modifier: Modifier = Modifier) {
     Box(modifier.height(24.dp).clip(EventsShapes.Pill).background(tone.bg).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
@@ -87,7 +97,11 @@ fun StatusTag(text: String, tone: TagTone, modifier: Modifier = Modifier) {
     }
 }
 
-/** Chip styles used across the Figma screens. */
+/**
+ * Chip styles used across the Figma screens.
+ *
+ * @author Aditya Nair
+ */
 enum class ChipStyle {
     /** Frosted chip on the sky (Explore vibes, search filters). */
     GLASS,
@@ -99,7 +113,11 @@ enum class ChipStyle {
     SELECTED,
 }
 
-/** Chip: 36dp pill, 16dp icon, Plus Jakarta SemiBold 12. */
+/**
+ * Chip: 36dp pill, 16dp icon, Plus Jakarta SemiBold 12.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun EventsChip(text: String, style: ChipStyle, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
     val (bg, fg, stroke) = when (style) {
@@ -124,7 +142,11 @@ fun EventsChip(text: String, style: ChipStyle, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** Stat tile (details): #37347F, radius 16, value SemiBold 14 with 16dp icon, label Medium 11. */
+/**
+ * Stat tile (details): #37347F, radius 16, value SemiBold 14 with 16dp icon, label Medium 11.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun InfoTile(@DrawableRes icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
     // Tight padding and SemiBold 13 so Figma's "6 guests" / "Nov 1 – 15" fit three tiles on a 360dp phone.
@@ -137,7 +159,11 @@ fun InfoTile(@DrawableRes icon: Int, value: String, label: String, modifier: Mod
     }
 }
 
-/** Label / value row: 16dp icon, Regular 12 label, SemiBold 12 value (lottery card rows). */
+/**
+ * Label / value row: 16dp icon, Regular 12 label, SemiBold 12 value (lottery card rows).
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun DetailRow(@DrawableRes icon: Int, label: String, value: String, labelColor: Color = EventsColors.OnPrimaryContainer) {
     Row(Modifier.fillMaxWidth().height(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -147,7 +173,11 @@ fun DetailRow(@DrawableRes icon: Int, label: String, value: String, labelColor: 
     }
 }
 
-/** Icon + text meta line (location, guests, email): 16dp icon, Regular 12. */
+/**
+ * Icon + text meta line (location, guests, email): 16dp icon, Regular 12.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun MetaItem(@DrawableRes icon: Int, text: String, color: Color = EventsColors.TextSecondary, modifier: Modifier = Modifier, iconTint: Color = color) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -156,7 +186,11 @@ fun MetaItem(@DrawableRes icon: Int, text: String, color: Color = EventsColors.T
     }
 }
 
-/** Section header: Fraunces SemiBold 18/26, with an optional trailing action. */
+/**
+ * Section header: Fraunces SemiBold 18/26, with an optional trailing action.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -165,7 +199,11 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composab
     }
 }
 
-/** Friendly empty state with an icon tile, title and message. */
+/**
+ * Friendly empty state with an icon tile, title and message.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun EmptyState(@DrawableRes icon: Int, title: String, message: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Column(modifier.fillMaxWidth().padding(vertical = 32.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -183,7 +221,11 @@ fun EmptyState(@DrawableRes icon: Int, title: String, message: String, modifier:
     }
 }
 
-/** Avatar: #4E2F5C circle with a Dusk outline and white SemiBold initials. */
+/**
+ * Avatar: #4E2F5C circle with a Dusk outline and white SemiBold initials.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun Avatar(initials: String, modifier: Modifier = Modifier, size: Dp = 36.dp, bg: Color = EventsColors.CoralContainer, fg: Color? = null) {
     Box(
@@ -194,13 +236,21 @@ fun Avatar(initials: String, modifier: Modifier = Modifier, size: Dp = 36.dp, bg
     }
 }
 
-/** Icon tile used in settings rows: 36dp, radius 12, #3E3A8A. */
+/**
+ * Icon tile used in settings rows: 36dp, radius 12, #3E3A8A.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier, bg: Color = EventsColors.PrimaryContainer, tint: Color = EventsColors.Text) {
     Box(modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(bg), contentAlignment = Alignment.Center) { EventsIcon(icon, tint = tint, size = 20.dp) }
 }
 
-/** The status tag for a lottery at time [now]. */
+/**
+ * The status tag for a lottery at time [now].
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun LotteryStatusTag(lottery: Lottery?, now: Long, modifier: Modifier = Modifier, openTone: TagTone = TagTone.GREEN) {
     when {
@@ -212,7 +262,11 @@ fun LotteryStatusTag(lottery: Lottery?, now: Long, modifier: Modifier = Modifier
     }
 }
 
-/** Rating line: star, SemiBold 12 score, Regular 12 count in tertiary. */
+/**
+ * Rating line: star, SemiBold 12 score, Regular 12 count in tertiary.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun RatingLine(rating: Double, count: Int, countLabel: String = "($count)") {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -225,6 +279,8 @@ fun RatingLine(rating: Double, count: Int, countLabel: String = "($count)") {
 /**
  * Campsite list card (Figma search result): 104dp tall, 84dp thumbnail (radius 16),
  * name SemiBold 14, location and "Max N" with rating, chevron. Summary for US 01.01.04.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun CampsiteListCard(
@@ -260,7 +316,11 @@ fun CampsiteListCard(
     }
 }
 
-/** Featured lottery card from the Explore carousel: 290x282, radius 24, scene art, info panel. */
+/**
+ * Featured lottery card from the Explore carousel: 290x282, radius 24, scene art, info panel.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick: () -> Unit, modifier: Modifier = Modifier, distance: String? = null) {
     Box(modifier.size(width = 290.dp, height = 282.dp).clip(EventsShapes.Large).background(EventsColors.Surface).clickable(role = Role.Button, onClick = onClick).testTag("featured_${campsite.id}")) {
@@ -298,7 +358,11 @@ fun FeaturedLotteryCard(campsite: Campsite, lottery: Lottery, now: Long, onClick
     }
 }
 
-/** Carousel dots: active 18x6, inactive 6x6 at 35% white, 6dp apart. */
+/**
+ * Carousel dots: active 18x6, inactive 6x6 at 35% white, 6dp apart.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun CarouselDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -308,7 +372,11 @@ fun CarouselDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Thin divider (#4A4790) used inside cards. */
+/**
+ * Thin divider (#4A4790) used inside cards.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun CardDivider(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(EventsColors.Outline))

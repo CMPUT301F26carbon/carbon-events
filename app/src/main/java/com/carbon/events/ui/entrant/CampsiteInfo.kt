@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteInfo.kt (Ansh)
  *
  * The parts of a campsite's details page under its name: what it offers and who hosts it, when
@@ -31,7 +31,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
-/** The description, then amenities, vibe tags and the host, each shown when the owner filled it in. */
+/**
+ * The description, then amenities, vibe tags and the host, each shown when the owner filled it in.
+ *
+ * @author Ansh Rajput
+ */
 @Composable
 fun CampsiteAbout(site: Campsite) {
     Column(Modifier.fillMaxWidth().testTag("details_about"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -50,6 +54,8 @@ fun CampsiteAbout(site: Campsite) {
 /**
  * When guests can stay: the lottery's booking period, the nights a winner may book, check-in and
  * check-out times and the price. Shown to everyone, before joining or winning.
+ *
+ * @author Ansh Rajput
  */
 @Composable
 fun StayInfoCard(site: Campsite, lottery: Lottery?) {
@@ -66,7 +72,11 @@ fun StayInfoCard(site: Campsite, lottery: Lottery?) {
     }
 }
 
-/** The campsite's rules and cancellation policy, as on the rules sheet before booking (Figma E-RULES). */
+/**
+ * The campsite's rules and cancellation policy, as on the rules sheet before booking (Figma E-RULES).
+ *
+ * @author Ansh Rajput
+ */
 @Composable
 fun RulesAndPolicy(site: Campsite) {
     DuskCard(Modifier.fillMaxWidth().testTag("details_rules"), color = EventsColors.SurfaceSoft, spacing = 8.dp) {
@@ -86,7 +96,11 @@ fun RulesAndPolicy(site: Campsite) {
     }
 }
 
-/** "Report this campsite" (Figma E-REPORT), at the foot of the details page. */
+/**
+ * "Report this campsite" (Figma E-REPORT), at the foot of the details page.
+ *
+ * @author Ansh Rajput
+ */
 @Composable
 fun ReportLink(onReport: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -103,7 +117,11 @@ internal fun shortRange(from: Long, until: Long): String {
     return if (a.month == b.month) "${a.format(m)} ${a.dayOfMonth} – ${b.dayOfMonth}" else "${a.format(m)} ${a.dayOfMonth}"
 }
 
-/** Figma E-NO-LOTTERY-NOTIFY: "Notify me" when this campsite opens a lottery. */
+/**
+ * Figma E-NO-LOTTERY-NOTIFY: "Notify me" when this campsite opens a lottery.
+ *
+ * @author Ansh Rajput
+ */
 @Composable
 fun NotifyMeCard(on: Boolean, onToggle: () -> Unit) {
     DuskCard(Modifier.fillMaxWidth().testTag("details_follow"), padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), color = EventsColors.PrimaryContainer, shape = RoundedCornerShape(16.dp)) {

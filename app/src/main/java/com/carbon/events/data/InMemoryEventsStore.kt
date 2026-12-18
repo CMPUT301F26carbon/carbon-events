@@ -1,4 +1,4 @@
-/*
+/**
  * InMemoryEventsStore.kt (Vaibhav)
  *
  * The in-memory version of every repository, for tests and the offline build (nothing is
@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.update
  * @property announcements notices owners sent.
  * @property reports campsites reported to admins.
  * @property invites shared-lottery invitations.
+ *
+ * @author Vaibhav Baswala
  */
 data class EventsSnapshot(
     val profiles: Map<String, UserProfile> = emptyMap(),
@@ -56,6 +58,8 @@ data class EventsSnapshot(
  * survives process termination. Firebase permission checks are not simulated by this store.
  *
  * @param initial starting data (tests pass realistic fixtures; the app starts empty).
+ *
+ * @author Vaibhav Baswala
  */
 class InMemoryEventsStore(initial: EventsSnapshot = EventsSnapshot()) :
     ProfileRepository, CampsiteRepository, LotteryRepository, NotificationRepository, SocialRepository {

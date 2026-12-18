@@ -1,4 +1,4 @@
-/*
+/**
  * LocationTest.kt (Aditya)
  *
  * Purpose: Unit tests for Location.kt: distances, distance labels, nearest-first sorting and
@@ -11,6 +11,9 @@ package com.carbon.events
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * @author Aditya Nair
+ */
 class LocationTest {
     private val banff = GeoPoint(51.1784, -115.5708)
     private val canmore = GeoPoint(51.0884, -115.3479)

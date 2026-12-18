@@ -1,4 +1,4 @@
-/*
+/**
  * StartupTest.kt (Aditya)
  *
  * Purpose: launches the real Activity and checks that a signed-out launch reaches Welcome.
@@ -14,7 +14,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import org.junit.Rule
 import org.junit.Test
 
-/** Launches the production Activity, including its theme, startup data and splash/setup routing. */
+/**
+ * Launches the production Activity, including its theme, startup data and splash/setup routing.
+ *
+ * @author Aditya Nair
+ */
 class StartupTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 

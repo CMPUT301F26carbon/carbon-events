@@ -1,4 +1,4 @@
-/*
+/**
  * TrustedDeviceFirestorePersistenceTest.kt (Rayner)
  *
  * Purpose: Sign-up and "Trust this device" against the security rules on the local Firebase
@@ -33,7 +33,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Who a phone is trusted for, checked on the server after each sign-up. */
+/**
+ * Who a phone is trusted for, checked on the server after each sign-up.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

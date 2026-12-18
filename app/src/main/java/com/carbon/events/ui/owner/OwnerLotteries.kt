@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerLotteries.kt (Aditya)
  *
  * The owner's lotteries, invitations to lotteries shared with other owners (US 02.04.08), and a
@@ -61,7 +61,11 @@ private val avatarTones = listOf(
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
 
-/** All lotteries the owner runs (Figma O-LOTTERIES). */
+/**
+ * All lotteries the owner runs (Figma O-LOTTERIES).
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun OwnerLotteriesScreen(container: AppContainer, onOpen: (String) -> Unit, onNew: () -> Unit) {
     val vm = containerViewModel(container) { OwnerLotteriesViewModel(it) }
@@ -255,6 +259,8 @@ private fun SentInvitesRows(invites: List<LotteryInvite>) {
  * US 02.09.01, US 02.05.01, US 02.06.01).
  *
  * @param onEdit opens the lottery form in edit mode (US 02.04.06); hidden after the draw.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun WaitlistScreen(
@@ -378,6 +384,8 @@ fun WaitlistScreen(
  * @property now current time (epoch ms).
  * @property campsites campsites by ID.
  * @property message error to show, or null.
+ *
+ * @author Aditya Nair
  */
 data class OwnerLotteriesState(
     val loading: Boolean = true,
@@ -395,7 +403,11 @@ data class OwnerLotteriesState(
     val all: List<Lottery> = emptyList(),
 )
 
-/** All lotteries the owner runs. */
+/**
+ * All lotteries the owner runs.
+ *
+ * @author Aditya Nair
+ */
 class OwnerLotteriesViewModel(private val container: AppContainer) : ViewModel() {
     private val answering = MutableStateFlow<Pair<String?, String?>>(null to null)
 
@@ -441,13 +453,19 @@ class OwnerLotteriesViewModel(private val container: AppContainer) : ViewModel()
  * @property drawing whether a draw is running.
  * @property closing whether registration is being closed.
  * @property message error to show, or null.
+ *
+ * @author Aditya Nair
  */
 data class WaitlistState(
     val loading: Boolean = true, val lottery: Lottery? = null, val entries: List<WaitlistEntry> = emptyList(), val now: Long = 0L,
     val drawing: Boolean = false, val closing: Boolean = false, val message: String? = null,
 )
 
-/** A lottery's waiting list and, after the draw, its winners (US 02.09.01, US 02.05.01). */
+/**
+ * A lottery's waiting list and, after the draw, its winners (US 02.09.01, US 02.05.01).
+ *
+ * @author Aditya Nair
+ */
 class WaitlistViewModel(private val container: AppContainer, private val lotteryId: String) : ViewModel() {
     private val drawing = MutableStateFlow(false)
     private val closing = MutableStateFlow<Pair<Boolean, String?>>(false to null)

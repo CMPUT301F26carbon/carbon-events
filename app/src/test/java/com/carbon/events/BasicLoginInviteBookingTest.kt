@@ -1,4 +1,4 @@
-/*
+/**
  * BasicLoginInviteBookingTest.kt (Suvir)
  *
  * Purpose: Basic unit tests: phone-number logins (any way the number is typed is the same login,
@@ -17,6 +17,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 class BasicLoginInviteBookingTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

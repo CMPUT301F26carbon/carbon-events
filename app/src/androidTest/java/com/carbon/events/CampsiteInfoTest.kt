@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteInfoTest.kt (Ansh)
  *
  * Purpose: Compose UI (intent) tests for CampsiteInfo.kt and the details page around it: before
@@ -23,7 +23,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Johnston Canyon in the sample data: its lottery was drawn and sample-entrant-0's stay has ended. */
+/**
+ * Johnston Canyon in the sample data: its lottery was drawn and sample-entrant-0's stay has ended.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class CampsiteInfoTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

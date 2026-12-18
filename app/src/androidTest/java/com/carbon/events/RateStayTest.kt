@@ -1,4 +1,4 @@
-/*
+/**
  * RateStayTest.kt (Suvir)
  *
  * Purpose: Compose UI tests for RateStay.kt: tapping stars sets the rating, and a rating can only be
@@ -22,6 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class RateStayTest {
     @get:Rule val compose = createComposeRule()

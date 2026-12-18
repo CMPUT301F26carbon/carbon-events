@@ -1,4 +1,4 @@
-/*
+/**
  * AdminProfiles.kt (Tausif)
  *
  * Admin console: browsing every entrant and owner profile and opening one.
@@ -48,7 +48,11 @@ import kotlinx.coroutines.flow.stateIn
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-/** Admin console: browse every entrant and owner profile (Figma A-PROFILES, US 03.05.01). */
+/**
+ * Admin console: browse every entrant and owner profile (Figma A-PROFILES, US 03.05.01).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @Composable
 fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) {
     val vm = containerViewModel(container) { AdminProfilesViewModel(it) }
@@ -125,6 +129,8 @@ fun AdminProfilesScreen(container: AppContainer, onOpen: (String) -> Unit = {}) 
  * contact details, activity numbers, and their bookings or campsites.
  *
  * @param userId the person to show.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 @Composable
 fun AdminProfileDetailScreen(container: AppContainer, userId: String, onBack: () -> Unit) {
@@ -208,6 +214,8 @@ private fun monthYear(millis: Long): String =
  *
  * @property profile the profile.
  * @property campsites how many campsites it owns.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AdminProfileRow(val profile: UserProfile, val campsites: Int)
 
@@ -219,6 +227,8 @@ data class AdminProfileRow(val profile: UserProfile, val campsites: Int)
  * @property entrants entrant profiles matching the search.
  * @property owners owner profiles matching the search.
  * @property total number of profiles in the app.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AdminProfilesState(
     val loading: Boolean = true,
@@ -231,6 +241,8 @@ data class AdminProfilesState(
 /**
  * Browse every profile (US 03.05.01). Owners are profiles that own a campsite or use the
  * owner role; everyone else is listed as an entrant.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 class AdminProfilesViewModel(container: AppContainer) : ViewModel() {
     private val query = MutableStateFlow("")
@@ -261,6 +273,8 @@ class AdminProfilesViewModel(container: AppContainer) : ViewModel() {
  * @property bookings their reservations.
  * @property campsites campsites they own.
  * @property liveLotteries how many of their lotteries are open.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 data class AdminProfileDetailState(
     val loading: Boolean = true,
@@ -272,7 +286,11 @@ data class AdminProfileDetailState(
     val liveLotteries: Int = 0,
 )
 
-/** One person's profile, activity and bookings or campsites, for admins (US 03.05.01). */
+/**
+ * One person's profile, activity and bookings or campsites, for admins (US 03.05.01).
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 class AdminProfileDetailViewModel(container: AppContainer, userId: String) : ViewModel() {
     /** Detail state. */
     val state: StateFlow<AdminProfileDetailState> = combine(

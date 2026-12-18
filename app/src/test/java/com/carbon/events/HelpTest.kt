@@ -1,4 +1,4 @@
-/*
+/**
  * HelpTest.kt (Aditya)
  *
  * Purpose: Unit tests for Help.kt: searching Help & support (US 01.11.01).
@@ -10,6 +10,9 @@ package com.carbon.events
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * @author Aditya Nair
+ */
 class HelpTest {
     @Test fun blankQuery_returnsEveryArticle() = assertEquals(HELP_ARTICLES, searchHelp(HELP_ARTICLES, "   "))
 

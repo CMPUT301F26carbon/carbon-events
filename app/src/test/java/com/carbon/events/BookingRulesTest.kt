@@ -1,4 +1,4 @@
-/*
+/**
  * BookingRulesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for BookingRules.kt: overlapping stays and booked nights, editing a
@@ -15,6 +15,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class BookingRulesTest {
     private val now = TestData.NOW
 

@@ -1,4 +1,4 @@
-/*
+/**
  * Buttons.kt (Aditya)
  *
  * Buttons from our Figma: primary, secondary, danger, text links and round glass icons.
@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.LineHeightStyle
  * @property height button height.
  * @property padding horizontal padding.
  * @property icon icon size.
+ *
+ * @author Aditya Nair
  */
 enum class ButtonSize(val height: Dp, val padding: Dp, val icon: Dp) { LARGE(52.dp, 28.dp, 20.dp), SMALL(40.dp, 18.dp, 18.dp) }
 
@@ -93,22 +95,38 @@ private fun EventsButton(
     }
 }
 
-/** Primary button: coral #FFB4A6 with plum text and a soft coral glow. */
+/**
+ * Primary button: coral #FFB4A6 with plum text and a soft coral glow.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, enabled: Boolean = true, loading: Boolean = false, size: ButtonSize = ButtonSize.LARGE) =
     EventsButton(text, onClick, modifier, EventsColors.Coral, EventsColors.OnCoral, icon, enabled, loading, size, glow = Color(0x59E57373))
 
-/** Tonal (frosted) button: white 20% with a 14% white outline. */
+/**
+ * Tonal (frosted) button: white 20% with a 14% white outline.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, enabled: Boolean = true, size: ButtonSize = ButtonSize.LARGE) =
     EventsButton(text, onClick, modifier, EventsColors.Tint, EventsColors.Text, icon, enabled, false, size, BorderStroke(1.dp, Color(0x24FFFFFF)))
 
-/** Destructive button: solid red with white text. */
+/**
+ * Destructive button: solid red with white text.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, loading: Boolean = false, size: ButtonSize = ButtonSize.LARGE, enabled: Boolean = true) =
     EventsButton(text, onClick, modifier, EventsColors.Danger, Color.White, icon, enabled, loading, size, glow = Color(0x4DF2667A))
 
-/** Text-only button (e.g. "I already have an account", lottery "Edit"). */
+/**
+ * Text-only button (e.g. "I already have an account", lottery "Edit").
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun TextLinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = EventsColors.Primary) {
     Text(
@@ -117,7 +135,11 @@ fun TextLinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
     )
 }
 
-/** Round glass icon button: a 44dp circle (#121846 at 38%, 16% white outline, 22dp icon) inside a 48dp tap area. */
+/**
+ * Round glass icon button: a 44dp circle (#121846 at 38%, 16% white outline, 22dp icon) inside a 48dp tap area.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun GlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, badge: Boolean = false, badgeText: String? = null) {
     Box(modifier.size(48.dp)) {
@@ -133,7 +155,11 @@ fun GlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick:
     }
 }
 
-/** A small red pill with a count, for unread messages: a circle for one digit, wider for more, the number centred. */
+/**
+ * A small red pill with a count, for unread messages: a circle for one digit, wider for more, the number centred.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun CountBadge(text: String, modifier: Modifier = Modifier) {
     Box(

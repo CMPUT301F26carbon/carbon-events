@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerMultiCampsiteLotteryTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for an owner listing several campsites in one lottery for
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The sample owner, Parks Lodge, who runs six campsites. */
+/**
+ * The sample owner, Parks Lodge, who runs six campsites.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerMultiCampsiteLotteryTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

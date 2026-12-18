@@ -1,4 +1,4 @@
-/*
+/**
  * ProfileLoadTest.kt (Tausif)
  *
  * Purpose: Unit tests for a profile that can't be loaded (ProfileViewModel in
@@ -28,7 +28,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Adam Kent opening the app on his trusted phone while his profile can't be read. */
+/**
+ * Adam Kent opening the app on his trusted phone while his profile can't be read.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileLoadTest {
     private val dispatcher = UnconfinedTestDispatcher()

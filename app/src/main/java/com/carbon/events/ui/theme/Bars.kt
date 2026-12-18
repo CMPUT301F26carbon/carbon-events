@@ -1,4 +1,4 @@
-/*
+/**
  * Bars.kt (Aditya)
  *
  * The bottom nav bar, the top bar with Back, the bottom action bar and the confirm dialog.
@@ -49,6 +49,8 @@ import androidx.compose.ui.window.Dialog
  * @property label text under the icon.
  * @property icon drawable for the tab.
  * @property raised whether it is the raised centre button.
+ *
+ * @author Aditya Nair
  */
 data class NavItem(val route: String, val label: String, @param:DrawableRes val icon: Int, val raised: Boolean = false)
 
@@ -58,6 +60,8 @@ private val BarShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
  * The Dusk Violet nav bar from the Figma "Nav Bar" component. A [NavItem.raised] item is
  * the 52dp coral-to-orchid gradient button with a 3dp bar-coloured ring, sitting 1dp
  * below the bar's top edge (it does not stick out above the bar).
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun EventsNavBar(items: List<NavItem>, selectedRoute: String?, onSelect: (NavItem) -> Unit) {
@@ -122,7 +126,11 @@ private fun RowScope.RaisedItem(item: NavItem, onClick: () -> Unit) {
     }
 }
 
-/** Top bar: 44dp glass back (or close) button and a Fraunces 18/26 title, 8dp apart. */
+/**
+ * Top bar: 44dp glass back (or close) button and a Fraunces 18/26 title, 8dp apart.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun BackTopBar(
     title: String?,
@@ -143,7 +151,11 @@ fun BackTopBar(
     }
 }
 
-/** Bottom action bar (Figma "Action Bar"): 88dp Dusk Violet, 24dp top corners, 16dp padding, 12dp gaps. */
+/**
+ * Bottom action bar (Figma "Action Bar"): 88dp Dusk Violet, 24dp top corners, 16dp padding, 12dp gaps.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun ActionBar(modifier: Modifier = Modifier, header: (@Composable () -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
     Column(
@@ -164,6 +176,8 @@ fun ActionBar(modifier: Modifier = Modifier, header: (@Composable () -> Unit)? =
  * Dialog (Figma): 312dp, Dusk surface, radius 28, 24dp padding, 12dp gaps. The icon tile is
  * a 56dp lavender circle, or for destructive actions a 52dp red-tinted rounded tile. Title
  * Fraunces 18/26, message Regular 12/18, then a tonal cancel and a primary / danger confirm.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun ConfirmDialog(

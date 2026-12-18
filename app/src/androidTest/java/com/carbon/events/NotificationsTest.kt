@@ -1,4 +1,4 @@
-/*
+/**
  * NotificationsTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for Notifications.kt: the bell opens the list, which shows each notification (US 01.03.01, US 01.03.02).
@@ -19,7 +19,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Maya Chen with a warning from the Events team. */
+/**
+ * Maya Chen with a warning from the Events team.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class NotificationsTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

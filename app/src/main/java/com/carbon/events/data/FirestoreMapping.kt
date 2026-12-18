@@ -1,4 +1,4 @@
-/*
+/**
  * FirestoreMapping.kt (Vaibhav)
  *
  * Turning the app's data into Firestore documents and back: times as timestamps, days as
@@ -36,7 +36,11 @@ internal fun DocumentSnapshot.day(key: String): Long? = getString(key)?.toDayNum
 internal inline fun <reified E : Enum<E>> DocumentSnapshot.enum(key: String, default: E): E =
     getString(key)?.let { word -> enumValues<E>().firstOrNull { it.name.equals(word, ignoreCase = true) } } ?: default
 
-/** Profile -> `users` document. */
+/**
+ * Profile -> `users` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun UserProfile.toMap(): Map<String, Any?> = mapOf(
     "authUid" to authUid, "name" to name, "email" to email, "phone" to phone, "age" to age,
     "role" to activeRole.word(), "isAdmin" to isAdmin, "createdAt" to createdAt.toTimestamp(),
@@ -45,7 +49,11 @@ fun UserProfile.toMap(): Map<String, Any?> = mapOf(
     "signedOutAt" to signedOutAt.takeIf { it > 0 }?.toTimestamp(),
 )
 
-/** `users` document -> profile. */
+/**
+ * `users` document -> profile.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toProfile(): UserProfile = UserProfile(
     id = id, name = str("name"), email = str("email"), phone = str("phone"),
     activeRole = enum("role", Role.ENTRANT), isAdmin = getBoolean("isAdmin") ?: false, createdAt = time("createdAt"),
@@ -55,13 +63,25 @@ fun DocumentSnapshot.toProfile(): UserProfile = UserProfile(
     signedOutAt = time("signedOutAt"),
 )
 
-/** Trusted phone -> `devices` document. */
+/**
+ * Trusted phone -> `devices` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun TrustedDevice.toMap(): Map<String, Any?> = mapOf("userId" to userId, "model" to model, "addedAt" to addedAt.toTimestamp(), "blocked" to blocked)
 
-/** `devices` document -> trusted phone. */
+/**
+ * `devices` document -> trusted phone.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toDevice(): TrustedDevice = TrustedDevice(id, str("userId"), str("model"), time("addedAt"), getBoolean("blocked") ?: false)
 
-/** Campsite -> `campsites` document. */
+/**
+ * Campsite -> `campsites` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun Campsite.toMap(): Map<String, Any?> = mapOf(
     "ownerId" to ownerId, "ownerName" to ownerName, "name" to name, "nameLower" to name.lowercase(),
     "location" to location, "latitude" to latitude, "longitude" to longitude, "maxGuests" to maxOccupancy,
@@ -71,7 +91,11 @@ fun Campsite.toMap(): Map<String, Any?> = mapOf(
     "rules" to rules, "cancellation" to cancellation.name.lowercase(),
 )
 
-/** `campsites` document -> campsite. */
+/**
+ * `campsites` document -> campsite.
+ *
+ * @author Vaibhav Baswala
+ */
 @Suppress("UNCHECKED_CAST")
 fun DocumentSnapshot.toCampsite(): Campsite = Campsite(
     id = id, ownerId = str("ownerId"), ownerName = str("ownerName"), name = str("name"), location = str("location"),
@@ -85,7 +109,11 @@ fun DocumentSnapshot.toCampsite(): Campsite = Campsite(
     cancellation = CancellationPolicy.of(getString("cancellation")),
 )
 
-/** Lottery -> `lotteries` document. */
+/**
+ * Lottery -> `lotteries` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun Lottery.toMap(): Map<String, Any?> = mapOf(
     "campsiteId" to campsiteId, "campsiteName" to campsiteName, "ownerId" to ownerId,
     "opensAt" to registrationStart.toTimestamp(), "closesAt" to registrationEnd.toTimestamp(), "winnerCount" to winnerCount, "waitlistCap" to waitlistCap,
@@ -94,7 +122,11 @@ fun Lottery.toMap(): Map<String, Any?> = mapOf(
     "groupId" to groupId, "name" to name, "hostId" to hostId, "closedAt" to closedAt?.toTimestamp(), "spots" to spots, "image" to imageBase64,
 )
 
-/** `lotteries` document -> lottery (its app ID is "campsiteId/lotteryId"). */
+/**
+ * `lotteries` document -> lottery (its app ID is "campsiteId/lotteryId").
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toLottery(): Lottery = Lottery(
     id = Paths.lotteryId(reference.parent.parent?.id ?: str("campsiteId"), id),
     campsiteId = str("campsiteId"), campsiteName = str("campsiteName"), ownerId = str("ownerId"),
@@ -104,7 +136,11 @@ fun DocumentSnapshot.toLottery(): Lottery = Lottery(
     groupId = str("groupId"), name = str("name"), hostId = str("hostId"), closedAt = timeOrNull("closedAt"), spots = (getLong("spots") ?: 1L).toInt().coerceAtLeast(1), imageBase64 = getString("image"),
 )
 
-/** Waiting-list entry -> `entrants` document (keyed by the user ID). */
+/**
+ * Waiting-list entry -> `entrants` document (keyed by the user ID).
+ *
+ * @author Vaibhav Baswala
+ */
 fun WaitlistEntry.toMap(): Map<String, Any?> = mapOf(
     "userId" to entrantId, "userName" to entrantName, "joinedAt" to joinedAt.toTimestamp(), "status" to status.word(),
     "checkIn" to checkInDay?.toIsoDay(), "checkOut" to checkOutDay?.toIsoDay(), "bookedAt" to bookedAt?.toTimestamp(),
@@ -124,7 +160,11 @@ internal fun UserProfile.removedRecord(): UserProfile = copy(blocked = true, rem
 internal fun WaitlistEntry.givesSpotBackOnDelete(now: Long): Boolean =
     status == EntryStatus.WON && (checkOutDay == null || checkOutDay >= dayOf(now))
 
-/** A waiting-list entry from its Firestore document; the campsite and lottery come from the document’s path when not stored on it. */
+/**
+ * A waiting-list entry from its Firestore document; the campsite and lottery come from the document’s path when not stored on it.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toEntry(): WaitlistEntry {
     val lotteryRef = reference.parent.parent
     val campsiteId = lotteryRef?.parent?.parent?.id ?: str("campsiteId")
@@ -138,13 +178,21 @@ fun DocumentSnapshot.toEntry(): WaitlistEntry {
     )
 }
 
-/** Notification -> `notifications` document under its recipient. */
+/**
+ * Notification -> `notifications` document under its recipient.
+ *
+ * @author Vaibhav Baswala
+ */
 fun AppNotification.toMap(): Map<String, Any?> = mapOf(
     "type" to type.word, "title" to title, "body" to body,
     "campsiteId" to campsiteId, "lotteryId" to Paths.keyOf(lotteryId), "createdAt" to createdAt.toTimestamp(), "read" to read,
 )
 
-/** `notifications` document -> notification. */
+/**
+ * `notifications` document -> notification.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toNotification(): AppNotification = AppNotification(
     id = id, recipientId = reference.parent.parent?.id.orEmpty(),
     type = NotificationType.of(getString("type")),
@@ -152,18 +200,30 @@ fun DocumentSnapshot.toNotification(): AppNotification = AppNotification(
     createdAt = time("createdAt"), read = getBoolean("read") ?: false,
 )
 
-/** Rating -> `ratings` document (keyed by the rater's user ID). */
+/**
+ * Rating -> `ratings` document (keyed by the rater's user ID).
+ *
+ * @author Vaibhav Baswala
+ */
 fun Rating.toMap(): Map<String, Any?> = mapOf(
     "userName" to userName, "stars" to stars, "comment" to comment, "lotteryId" to Paths.keyOf(lotteryId), "createdAt" to createdAt.toTimestamp(),
 )
 
-/** `ratings` document -> rating. */
+/**
+ * `ratings` document -> rating.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toRating(): Rating {
     val campsiteId = reference.parent.parent?.id.orEmpty()
     return Rating(campsiteId, id, str("userName"), int("stars"), str("comment"), Paths.lotteryId(campsiteId, str("lotteryId")), time("createdAt"))
 }
 
-/** Chat -> `chats` document. */
+/**
+ * Chat -> `chats` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun Chat.toMap(): Map<String, Any?> = mapOf(
     "campsiteId" to campsiteId, "campsiteName" to campsiteName, "ownerId" to ownerId, "ownerName" to ownerName,
     "entrantId" to entrantId, "entrantName" to entrantName, "lastText" to lastText, "lastAt" to lastAt.toTimestamp(),
@@ -171,7 +231,11 @@ fun Chat.toMap(): Map<String, Any?> = mapOf(
     "lotteryId" to lotteryKey,
 )
 
-/** `chats` document -> chat. */
+/**
+ * `chats` document -> chat.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toChat(): Chat = Chat(
     id, str("campsiteId"), str("campsiteName"), str("ownerId"), str("ownerName"), str("entrantId"), str("entrantName"),
     str("lastText"), time("lastAt"), str("lastSenderId"), unreadOf("unreadForOwner"), unreadOf("unreadForEntrant"),
@@ -185,18 +249,30 @@ private fun DocumentSnapshot.unreadOf(field: String): Int = when (val v = get(fi
     else -> 0
 }
 
-/** `messages` document -> chat message. */
+/**
+ * `messages` document -> chat message.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toMessage(): ChatMessage =
     ChatMessage(id, reference.parent.parent?.id.orEmpty(), str("senderId"), str("senderName"), str("text"), time("sentAt"), getBoolean("announcement") ?: false, getString("photo"),
         reactions = (get("reactions") as? Map<*, *>).orEmpty().mapNotNull { (k, v) -> if (k is String && v is String) k to v else null }.toMap())
 
-/** Announcement -> `announcements` document under its lottery. */
+/**
+ * Announcement -> `announcements` document under its lottery.
+ *
+ * @author Vaibhav Baswala
+ */
 fun Announcement.toMap(): Map<String, Any?> = mapOf(
     "campsiteId" to campsiteId, "campsiteName" to campsiteName, "ownerId" to ownerId, "text" to text,
     "audience" to audience.word(), "recipientCount" to recipientCount, "sentAt" to sentAt.toTimestamp(),
 )
 
-/** `announcements` document -> announcement. */
+/**
+ * `announcements` document -> announcement.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toAnnouncement(): Announcement {
     val lotteryKey = reference.parent.parent?.id.orEmpty()
     return Announcement(
@@ -205,17 +281,29 @@ fun DocumentSnapshot.toAnnouncement(): Announcement {
     )
 }
 
-/** Report -> `reports` document. */
+/**
+ * Report -> `reports` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun Report.toMap(): Map<String, Any?> = mapOf(
     "campsiteId" to campsiteId, "campsiteName" to campsiteName, "reporterId" to reporterId, "reporterName" to reporterName,
     "reason" to reason, "createdAt" to createdAt.toTimestamp(),
 )
 
-/** `reports` document -> report. */
+/**
+ * `reports` document -> report.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toReport(): Report =
     Report(id, str("campsiteId"), str("campsiteName"), str("reporterId"), str("reporterName"), str("reason"), time("createdAt"))
 
-/** Invitation to a shared lottery (US 02.04.08) -> `lotteryInvites` document. */
+/**
+ * Invitation to a shared lottery (US 02.04.08) -> `lotteryInvites` document.
+ *
+ * @author Vaibhav Baswala
+ */
 fun LotteryInvite.toMap(): Map<String, Any?> = mapOf(
     "groupId" to groupId, "fromOwnerId" to fromOwnerId, "fromOwnerName" to fromOwnerName,
     "fromCampsiteId" to fromCampsiteId, "fromCampsiteName" to fromCampsiteName,
@@ -227,7 +315,11 @@ fun LotteryInvite.toMap(): Map<String, Any?> = mapOf(
     "lotteryName" to lotteryName,
 )
 
-/** `lotteryInvites` document -> invitation to a shared lottery. */
+/**
+ * `lotteryInvites` document -> invitation to a shared lottery.
+ *
+ * @author Vaibhav Baswala
+ */
 fun DocumentSnapshot.toInvite(): LotteryInvite = LotteryInvite(
     id = id, groupId = str("groupId"), fromOwnerId = str("fromOwnerId"), fromOwnerName = str("fromOwnerName"),
     fromCampsiteId = str("fromCampsiteId"), fromCampsiteName = str("fromCampsiteName"),

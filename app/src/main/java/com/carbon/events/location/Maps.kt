@@ -1,4 +1,4 @@
-/*
+/**
  * Maps.kt (Aditya)
  *
  * OpenStreetMap maps (osmdroid): free, no API key and no billing. Used for the campsite map
@@ -38,6 +38,8 @@ import org.osmdroid.views.overlay.Marker
  * @property longitude east/west position.
  * @property title display name of the campsite.
  * @property snippet optional supporting text in the marker popup.
+ *
+ * @author Aditya Nair
  */
 data class MapPin(val id: String, val latitude: Double, val longitude: Double, val title: String, val snippet: String = "")
 
@@ -60,6 +62,8 @@ private fun setUpOsm(context: Context) {
  * @param interactive pan and zoom with fingers; false for small previews.
  * @param onTap called with the tapped latitude and longitude (location picker).
  * @param onPinOpen called when a pin's label is tapped a second time.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun OsmMap(
@@ -134,7 +138,11 @@ fun OsmMap(
     }
 }
 
-/** A still map preview that runs [onClick] when tapped. */
+/**
+ * A still map preview that runs [onClick] when tapped.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun OsmPreview(lat: Double, lng: Double, label: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Box(modifier) {

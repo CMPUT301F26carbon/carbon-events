@@ -1,4 +1,4 @@
-/*
+/**
  * ChatReturningGuestTest.kt (Suvir)
  *
  * Purpose: Unit tests for a returning guest messaging the owner about their reservation
@@ -31,6 +31,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReturningGuestTest {
     private val dispatcher = UnconfinedTestDispatcher()

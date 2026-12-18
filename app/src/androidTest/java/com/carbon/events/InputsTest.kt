@@ -1,4 +1,4 @@
-/*
+/**
  * InputsTest.kt (Aditya)
  *
  * Purpose: Compose UI tests for Inputs.kt: the stepper keeps to its range and can be typed in, the
@@ -23,6 +23,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class InputsTest {
     @get:Rule val compose = createComposeRule()

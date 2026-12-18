@@ -1,4 +1,4 @@
-/*
+/**
  * Validators.kt (Vaibhav)
  *
  * Checks for the sign-up, campsite and lottery forms.
@@ -7,10 +7,18 @@
  */
 package com.carbon.events
 
-/** Form fields that can carry a validation error. */
+/**
+ * Form fields that can carry a validation error.
+ *
+ * @author Vaibhav Baswala
+ */
 enum class Field { LOTTERY_NAME, SPOTS, NAME, EMAIL, PHONE, LOCATION, MAP_PIN, OCCUPANCY, PRICE, REG_START, REG_END, WINNERS, BOOK_START, BOOK_END, CAP, PASSWORD, AGE }
 
-/** Validates the entrant profile form. */
+/**
+ * Validates the entrant profile form.
+ *
+ * @author Vaibhav Baswala
+ */
 object ProfileValidator {
     private val emailPattern = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     private val phonePattern = Regex("^[+]?[0-9 ()-]{7,20}$")
@@ -57,7 +65,11 @@ object ProfileValidator {
     }
 }
 
-/** Validates the campsite registration form. */
+/**
+ * Validates the campsite registration form.
+ *
+ * @author Vaibhav Baswala
+ */
 object CampsiteValidator {
     /** Largest occupancy accepted for one site. */
     const val MAX_OCCUPANCY = 50
@@ -86,7 +98,11 @@ object CampsiteValidator {
     }
 }
 
-/** Validates the new-lottery form. */
+/**
+ * Validates the new-lottery form.
+ *
+ * @author Vaibhav Baswala
+ */
 object LotteryValidator {
     /** Longest lottery name. */
     const val MAX_NAME = 60

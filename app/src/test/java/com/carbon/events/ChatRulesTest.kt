@@ -1,4 +1,4 @@
-/*
+/**
  * ChatRulesTest.kt (Tausif)
  *
  * Purpose: unit tests for who can send in a campsite conversation: the owner can always message
@@ -16,6 +16,8 @@ import org.junit.Test
 /**
  * Who can type in a campsite conversation: the owner can message anyone who joined, but only a
  * selected (won) entrant can reply.
+ *
+ * @author Tausif Hasnine Choudhury
  */
 class ChatRulesTest {
     private val chat = Chat(Chat.idFor("two-jack", "adam"), "two-jack", "Two Jack Lakeside", "owner-1", "Priya", "adam", "Adam")

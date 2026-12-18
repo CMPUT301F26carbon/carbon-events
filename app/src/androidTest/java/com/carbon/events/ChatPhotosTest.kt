@@ -1,4 +1,4 @@
-/*
+/**
  * ChatPhotosTest.kt (Tausif)
  *
  * Purpose: Compose UI (intent) tests for ChatPhotos.kt: the photo button beside the message box,
@@ -22,7 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Priya, owner of Two Jack Lakeside, and Wren, a guest she selected. */
+/**
+ * Priya, owner of Two Jack Lakeside, and Wren, a guest she selected.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(AndroidJUnit4::class)
 class ChatPhotosTest {
     @get:Rule val compose = createComposeRule()

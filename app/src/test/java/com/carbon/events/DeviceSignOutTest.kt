@@ -1,4 +1,4 @@
-/*
+/**
  * DeviceSignOutTest.kt (Rayner)
  *
  * Purpose: unit tests for "Log out of all devices" and admin remove / block: no phone stays
@@ -14,7 +14,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** "Log out of all devices" and admin remove/block: no phone stays trusted for that person. */
+/**
+ * "Log out of all devices" and admin remove/block: no phone stays trusted for that person.
+ *
+ * @author Rayner Dcunha
+ */
 class DeviceSignOutTest {
     private fun device(id: String, user: String) = TrustedDevice(id, user, "Pixel", TestData.NOW)
 

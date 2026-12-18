@@ -1,4 +1,4 @@
-/*
+/**
  * DomainRulesTest.kt (Suvir)
  *
  * Purpose: unit tests for the waiting-list rules (US 01.02.01, US 01.02.02). Search, form
@@ -15,6 +15,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * @author Suvir Duggal
+ */
 class WaitlistPolicyTest {
     private val open = TestData.lottery()
 

@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerCampsites.kt (Rayner)
  *
  * My Campsites: the owner's home with their listings (US 02.03.01).
@@ -42,7 +42,11 @@ import kotlinx.coroutines.flow.stateIn
 
 private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-/** My campsites (Figma O-HOME, US 02.03.01). */
+/**
+ * My campsites (Figma O-HOME, US 02.03.01).
+ *
+ * @author Rayner Dcunha
+ */
 @Composable
 fun OwnerCampsitesScreen(container: AppContainer, profile: UserProfile, onAdd: () -> Unit, onOpen: (String) -> Unit, onBell: () -> Unit = {}) {
     val vm = containerViewModel(container) { OwnerCampsitesViewModel(it) }
@@ -91,10 +95,16 @@ fun OwnerCampsitesScreen(container: AppContainer, profile: UserProfile, onAdd: (
  * @property loading whether campsites are still loading.
  * @property items the owner’s campsites with their current lottery.
  * @property now current time (epoch ms).
+ *
+ * @author Rayner Dcunha
  */
 data class OwnerCampsitesState(val loading: Boolean = true, val items: List<CampsiteWithLottery> = emptyList(), val now: Long = 0L)
 
-/** The owner's campsites with their current lottery (US 02.03.01). */
+/**
+ * The owner's campsites with their current lottery (US 02.03.01).
+ *
+ * @author Rayner Dcunha
+ */
 class OwnerCampsitesViewModel(container: AppContainer) : ViewModel() {
     /** Campsites list state. */
     val state: StateFlow<OwnerCampsitesState> = combine(

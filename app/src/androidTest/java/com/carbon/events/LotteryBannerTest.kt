@@ -1,4 +1,4 @@
-/*
+/**
  * LotteryBannerTest.kt (Ansh)
  *
  * Purpose: Compose UI tests for the banner that drops in at the top of the lottery page
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Maya on the "Winter Weekends" lottery at Two Jack Lakeside. */
+/**
+ * Maya on the "Winter Weekends" lottery at Two Jack Lakeside.
+ *
+ * @author Ansh Rajput
+ */
 @RunWith(AndroidJUnit4::class)
 class LotteryBannerTest {
     @get:Rule val compose = createComposeRule()

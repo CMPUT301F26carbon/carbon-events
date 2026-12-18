@@ -1,4 +1,4 @@
-/*
+/**
  * BackgroundSyncTest.kt (Rayner)
  *
  * Purpose: Unit tests for BackgroundSync.kt: the background pass draws an owner's due lotteries (US 02.05.01) and does nothing for entrants or blocked accounts.
@@ -11,6 +11,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * @author Rayner Dcunha
+ */
 class BackgroundSyncTest {
     private val due = TestData.lottery(start = TestData.NOW - 3 * TestData.DAY, end = TestData.NOW - 1)
     private fun store(profile: UserProfile) = InMemoryEventsStore(EventsSnapshot(

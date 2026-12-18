@@ -1,4 +1,4 @@
-/*
+/**
  * BookingRules.kt (Vaibhav)
  *
  * Rules for winners booking their nights, for owners changing a published lottery, and for
@@ -13,6 +13,8 @@ package com.carbon.events
  * Why booking a winner's dates was refused.
  *
  * @property message what the guest is told.
+ *
+ * @author Vaibhav Baswala
  */
 enum class BookingError(val message: String) {
     NOT_A_WINNER("Only lottery winners can book dates."),
@@ -28,10 +30,16 @@ enum class BookingError(val message: String) {
  * Thrown by repositories when a booking breaks a [BookingPolicy] rule.
  *
  * @property error why the booking was refused.
+ *
+ * @author Vaibhav Baswala
  */
 class BookingException(val error: BookingError) : Exception(error.message)
 
-/** Rules for lottery winners booking their nights (minimal reservation flow for US 02.06.01, US 02.07.01/02). */
+/**
+ * Rules for lottery winners booking their nights (minimal reservation flow for US 02.06.01, US 02.07.01/02).
+ *
+ * @author Vaibhav Baswala
+ */
 object BookingPolicy {
     /** Longest stay any winner can book; each campsite can set a lower limit. */
     const val MAX_NIGHTS = 14
@@ -79,6 +87,8 @@ object BookingPolicy {
  * spots fit: on any night, the spots of the lotteries offering it add up to at most the
  * campsite's size ([Campsite.maxOccupancy]). Each lottery's winners then book within its own
  * spots, so the campsite is never over-booked.
+ *
+ * @author Vaibhav Baswala
  */
 object StayPeriods {
     /**
@@ -117,10 +127,18 @@ object StayPeriods {
     }
 }
 
-/** Why an owner's lottery change was refused (US 02.04.06). */
+/**
+ * Why an owner's lottery change was refused (US 02.04.06).
+ *
+ * @author Vaibhav Baswala
+ */
 class LotteryEditException(message: String) : Exception(message)
 
-/** Rules for updating a lottery listing after it has been published (US 02.04.06). */
+/**
+ * Rules for updating a lottery listing after it has been published (US 02.04.06).
+ *
+ * @author Vaibhav Baswala
+ */
 object LotteryEditPolicy {
     /**
      * Checks whether [current] may be changed to [updated] at time [now].

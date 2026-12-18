@@ -1,4 +1,4 @@
-/*
+/**
  * ButtonsTest.kt (Aditya)
  *
  * Purpose: Compose UI tests for Buttons.kt: each button runs its action once, a disabled or
@@ -24,6 +24,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class ButtonsTest {
     @get:Rule val compose = createComposeRule()

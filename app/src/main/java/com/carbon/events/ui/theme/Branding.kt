@@ -1,4 +1,4 @@
-/*
+/**
  * Branding.kt (Aditya)
  *
  * Branding: the animated twilight sky (drawn in code), the campsite scene art, the logo and
@@ -77,6 +77,8 @@ import kotlin.math.sin
  *
  * @property moon whether the moon is drawn.
  * @property mountains whether mountains are drawn.
+ *
+ * @author Aditya Nair
  */
 enum class SkyVariant(val moon: Boolean = false, val mountains: Boolean = false) {
     /** Explore: sky with the moon top-right. */
@@ -106,6 +108,8 @@ private const val SKY_FADE_MS = 600
  * aurora; with animations turned off in Android settings the sky holds still.
  *
  * @param variant which Figma sky to show.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun TwilightSky(modifier: Modifier = Modifier, variant: SkyVariant = SkyVariant.SCREEN, content: @Composable BoxScope.() -> Unit) {
@@ -148,6 +152,8 @@ private val SKY_GRADIENT = listOf(
 /**
  * One star: where it is, how big, whether it is a four-point sparkle, and its twinkle (how bright
  * at most, how many seconds per twinkle, and where in the twinkle it starts).
+ *
+ * @author Aditya Nair
  */
 internal class SkyStar(val x: Float, val y: Float, val radius: Float, val sparkle: Boolean, val brightness: Float, val period: Float, val phase: Float)
 
@@ -207,6 +213,8 @@ private fun DrawScope.drawStars(stars: List<SkyStar>, seconds: Double) {
  * One aurora ribbon, measured in the Figma frame: its top and bottom edges sit around [top] and
  * [bottom] and sway by [sway]; [colors] run from its top edge to its bottom edge (the bottom is
  * the bright fringe).
+ *
+ * @author Aditya Nair
  */
 private class Ribbon(val top: Float, val bottom: Float, val sway: Float, val phase: Float, val colors: List<Color>)
 
@@ -326,6 +334,8 @@ private fun animationsOff(context: Context): Boolean =
  * The four Scene themes from the Figma component set.
  *
  * @property image drawable for the scene.
+ *
+ * @author Aditya Nair
  */
 enum class SceneTheme(@param:DrawableRes val image: Int) {
     SUNSET(R.drawable.scene_sunset),
@@ -344,13 +354,19 @@ enum class SceneTheme(@param:DrawableRes val image: Int) {
  * Draws a Figma scene filling the available space.
  *
  * @param alignment which part of the scene stays visible when cropped (tent and moon sit low and right).
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun SceneArt(theme: SceneTheme, modifier: Modifier = Modifier, alignment: Alignment = Alignment.BottomCenter) {
     Image(painterResource(theme.image), null, modifier.fillMaxSize(), alignment = alignment, contentScale = ContentScale.Crop)
 }
 
-/** Decodes a base64 JPEG/PNG into an [ImageBitmap], or null if the data is invalid. */
+/**
+ * Decodes a base64 JPEG/PNG into an [ImageBitmap], or null if the data is invalid.
+ *
+ * @author Aditya Nair
+ */
 fun decodeBase64Image(data: String?): ImageBitmap? = data?.let {
     runCatching {
         val bytes = Base64.decode(it, Base64.DEFAULT)
@@ -363,6 +379,8 @@ fun decodeBase64Image(data: String?): ImageBitmap? = data?.let {
  *
  * @param campsiteId used to pick a stable scene theme.
  * @param imageBase64 the uploaded photo, if any.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun CampsiteImage(campsiteId: String, imageBase64: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.BottomCenter) {
@@ -374,13 +392,21 @@ fun CampsiteImage(campsiteId: String, imageBase64: String?, modifier: Modifier =
     }
 }
 
-/** The Figma "Logo/Mark" (rounded-square app mark). */
+/**
+ * The Figma "Logo/Mark" (rounded-square app mark).
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun LogoMark(size: Dp, modifier: Modifier = Modifier) {
     Image(painterResource(R.drawable.logo_mark), contentDescription = "Events logo", modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.28f)))
 }
 
-/** The Figma "Logo/Lockup": 36dp mark + "Events" in Plus Jakarta ExtraBold 22. */
+/**
+ * The Figma "Logo/Lockup": 36dp mark + "Events" in Plus Jakarta ExtraBold 22.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun LogoLockup(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -401,7 +427,11 @@ private fun Spinner() {
     }
 }
 
-/** Splash screen (Figma S-SPLASH) shown while the profile loads. */
+/**
+ * Splash screen (Figma S-SPLASH) shown while the profile loads.
+ *
+ * @author Aditya Nair
+ */
 @Composable
 fun SplashScreen(usingServer: Boolean, returningName: String? = null) {
     TwilightSky(variant = SkyVariant.SPLASH) {

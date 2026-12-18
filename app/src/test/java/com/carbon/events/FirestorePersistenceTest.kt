@@ -1,4 +1,4 @@
-/*
+/**
  * FirestorePersistenceTest.kt (Vaibhav)
  *
  * Purpose: Firestore persistence tests on the local emulators, never the production
@@ -36,6 +36,8 @@ import java.util.UUID
  * Persistence contracts on local services, never the production Firebase project.
  * Enabled only with FIRESTORE_EMULATOR and AUTH_EMULATOR pointing at local emulators.
  * A separate Firebase client and server-only reads prevent cache state from faking persistence.
+ *
+ * @author Vaibhav Baswala
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])

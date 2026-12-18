@@ -1,4 +1,4 @@
-/*
+/**
  * ReplyDeadlineTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for the time a winner has to book (LotteryRules.kt and both stores): a
@@ -15,7 +15,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Two Jack Lakeside drawn with one winner, Maya, and Sam and Ella not selected. */
+/**
+ * Two Jack Lakeside drawn with one winner, Maya, and Sam and Ella not selected.
+ *
+ * @author Vaibhav Baswala
+ */
 class ReplyDeadlineTest {
     private val now = TestData.NOW
     private val hour = 3_600_000L

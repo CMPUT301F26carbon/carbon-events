@@ -1,4 +1,4 @@
-/*
+/**
  * CancelErrorMessageTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for the message a guest gets when cancelling doesn't go through: a booking
@@ -12,6 +12,9 @@ package com.carbon.events
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class CancelErrorMessageTest {
     @Test fun aBookingThatIsNoLongerWon_saysItChanged() {
         assertEquals(CANCEL_CHANGED_MESSAGE, BookingException(BookingError.NOT_A_WINNER).cancelMessage())

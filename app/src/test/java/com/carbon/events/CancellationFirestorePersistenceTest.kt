@@ -1,4 +1,4 @@
-/*
+/**
  * CancellationFirestorePersistenceTest.kt (Vaibhav)
  *
  * Purpose: Cancelling a booked stay against the security rules on the local Firebase emulators,
@@ -34,7 +34,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** A winner who booked a stay at an owner's campsite. */
+/**
+ * A winner who booked a stay at an owner's campsite.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

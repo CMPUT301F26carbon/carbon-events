@@ -1,4 +1,4 @@
-/*
+/**
  * CancelErrorTest.kt (Vaibhav)
  *
  * Purpose: Compose UI (intent) tests for a cancel that doesn't go through: the guest is told why
@@ -20,7 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Adam's one booked stay, with the owner rejecting it just before he cancels. */
+/**
+ * Adam's one booked stay, with the owner rejecting it just before he cancels.
+ *
+ * @author Vaibhav Baswala
+ */
 @RunWith(AndroidJUnit4::class)
 class CancelErrorTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

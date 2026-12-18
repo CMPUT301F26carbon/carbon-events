@@ -1,4 +1,4 @@
-/*
+/**
  * ThemeTest.kt (Aditya)
  *
  * Purpose: Compose and unit tests for Theme.kt: status tags, buttons and the date labels used across the app.
@@ -17,6 +17,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * @author Aditya Nair
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ThemeTest {

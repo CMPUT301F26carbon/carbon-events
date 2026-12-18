@@ -1,4 +1,4 @@
-/*
+/**
  * NoticesTest.kt (Vaibhav)
  *
  * Purpose: Unit tests for Notices.kt: the notices for a new lottery, an owner's message and an
@@ -12,6 +12,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * @author Vaibhav Baswala
+ */
 class NoticesTest {
     private val now = TestData.NOW
     private val day = TestData.DAY

@@ -1,4 +1,4 @@
-/*
+/**
  * SharedLotteryFirestorePersistenceTest.kt (Suvir)
  *
  * Purpose: Lotteries shared between campsite owners (US 02.04.08) against the security rules on
@@ -36,7 +36,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** Two owners sharing a lottery, a third owner, and an entrant. */
+/**
+ * Two owners sharing a lottery, a third owner, and an entrant.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

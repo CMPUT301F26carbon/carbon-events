@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerPhoneDrawTest.kt (Rayner)
  *
  * Purpose: Unit tests for who runs the automatic draw (US 02.05.01): only phones signed in to
@@ -17,7 +17,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 
-/** One owner's lottery that is due, and an admin who owns a campsite of their own. */
+/**
+ * One owner's lottery that is due, and an admin who owns a campsite of their own.
+ *
+ * @author Rayner Dcunha
+ */
 class OwnerPhoneDrawTest {
     private val now = TestData.NOW
     private val ownersLottery = TestData.lottery(start = now - 3 * TestData.DAY, end = now - 1)

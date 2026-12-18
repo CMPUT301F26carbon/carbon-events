@@ -1,4 +1,4 @@
-/*
+/**
  * NotificationAccessRulesTest.kt (Rayner)
  *
  * Purpose: Who an owner can send notifications to, against the security rules on the local
@@ -32,7 +32,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.util.UUID
 
-/** Parks Lodge with a lottery, Maya on its waiting list, Ella following it, and Sam, who is neither. */
+/**
+ * Parks Lodge with a lottery, Maya on its waiting list, Ella following it, and Sam, who is neither.
+ *
+ * @author Rayner Dcunha
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

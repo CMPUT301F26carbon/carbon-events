@@ -1,4 +1,4 @@
-/*
+/**
  * InMemoryEventsStoreTest.kt (Vaibhav)
  *
  * Purpose: unit tests for the repository contract using the in-memory store: creating
@@ -22,6 +22,9 @@ import org.junit.Assert.fail
 import org.junit.Test
 import kotlin.random.Random
 
+/**
+ * @author Vaibhav Baswala
+ */
 class InMemoryEventsStoreTest {
 
     private fun store() = InMemoryEventsStore(EventsSnapshot(

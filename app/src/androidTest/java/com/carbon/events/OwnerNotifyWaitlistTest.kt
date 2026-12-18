@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerNotifyWaitlistTest.kt (Aditya)
  *
  * Purpose: Compose UI (intent) tests for an owner sending a notification to the entrants on a
@@ -21,7 +21,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Two Jack Lakeside's open lottery in the sample data, with six people waiting for the draw. */
+/**
+ * Two Jack Lakeside's open lottery in the sample data, with six people waiting for the draw.
+ *
+ * @author Aditya Nair
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnerNotifyWaitlistTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

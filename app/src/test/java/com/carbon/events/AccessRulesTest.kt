@@ -1,4 +1,4 @@
-/*
+/**
  * AccessRulesTest.kt (Tausif)
  *
  * Purpose: runs every main data flow as real signed-in users against docs/firestore.rules on the
@@ -33,7 +33,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** Every main flow, as real signed-in people, against the security rules: who can read and write what. */
+/**
+ * Every main flow, as real signed-in people, against the security rules: who can read and write what.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)

@@ -1,4 +1,4 @@
-/*
+/**
  * WinnerChoosesSiteTest.kt (Suvir)
  *
  * Purpose: Compose UI (intent) tests for one lottery over several campsites from the entrant's
@@ -22,7 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A lottery over Tunnel Mountain Village and Waterfowl Lakes. */
+/**
+ * A lottery over Tunnel Mountain Village and Waterfowl Lakes.
+ *
+ * @author Suvir Duggal
+ */
 @RunWith(AndroidJUnit4::class)
 class WinnerChoosesSiteTest {
     @get:Rule(order = 0) val permission: GrantPermissionRule = GrantPermissionRule.grant(

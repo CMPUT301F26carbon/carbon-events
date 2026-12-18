@@ -1,4 +1,4 @@
-/*
+/**
  * Inputs.kt (Aditya)
  *
  * Inputs from our Figma: text fields, steppers, segmented controls, the search bar, the
@@ -76,6 +76,8 @@ import java.time.ZoneOffset
  * @param typeTag when set, the number can also be typed with the number keyboard (Figma
  *   O-LOTTERY-NEW-WINNERS-KB, O-LOTTERY-NEW-CAP-KB); the field gets this test tag. A typed
  *   number is kept between [min] and [max], and clearing the field means [min].
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun Stepper(
@@ -140,6 +142,8 @@ private fun StepButton(@DrawableRes icon: Int, description: String, enabled: Boo
 /**
  * Field (Figma "Field" component): SemiBold 12 label at 78% white, then a 52dp input
  * (#37347F, radius 16, 8% white outline) with Regular 14 text and an optional 20dp icon.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun EventsTextField(
@@ -198,6 +202,8 @@ fun EventsTextField(
 /**
  * Segmented control (Figma "Segmented"): 50dp frosted pill with 4dp padding; the selected
  * segment is a Dusk (#2D2A6E) pill, labels SemiBold 12.
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, tagPrefix: String = "tab_") {
@@ -226,12 +232,18 @@ fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (Int) -> Uni
     }
 }
 
-/** Shorthand for a test tag (keeps call sites short). */
+/**
+ * Shorthand for a test tag (keeps call sites short).
+ *
+ * @author Aditya Nair
+ */
 fun Modifier.semanticsTag(tag: String): Modifier = this.testTag(tag)
 
 /**
  * Frosted search bar (56dp, white 20% fill, 28% outline, 22dp icon, Regular 14 text).
  * With [onClick] it is a button (Explore); otherwise an editable field (Search).
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun SearchBar(
@@ -291,6 +303,8 @@ fun SearchBar(
  *
  * @property label text on the chip.
  * @property millis the time it picks (epoch ms).
+ *
+ * @author Aditya Nair
  */
 data class TimePreset(val label: String, val millis: () -> Long)
 
@@ -299,6 +313,8 @@ data class TimePreset(val label: String, val millis: () -> Long)
  *
  * @param value chosen time in epoch ms, or null.
  * @param presets quick choices shown as chips.
+ *
+ * @author Aditya Nair
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -378,6 +394,8 @@ fun DateTimeField(
  * @param onChange called with the new start and end when the user confirms.
  * @param isSelectable which days may be tapped; others are greyed out.
  * @param initialDay day the calendar opens on when nothing is chosen yet.
+ *
+ * @author Aditya Nair
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

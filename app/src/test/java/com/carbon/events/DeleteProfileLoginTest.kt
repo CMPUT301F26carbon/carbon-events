@@ -1,4 +1,4 @@
-/*
+/**
  * DeleteProfileLoginTest.kt (Rayner)
  *
  * Purpose: Unit tests for deleting your own profile (US 01.08.01): the sign-in login is deleted
@@ -28,7 +28,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Adam Kent deletes his own profile on his phone. */
+/**
+ * Adam Kent deletes his own profile on his phone.
+ *
+ * @author Rayner Dcunha
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeleteProfileLoginTest {
     private val dispatcher = UnconfinedTestDispatcher()

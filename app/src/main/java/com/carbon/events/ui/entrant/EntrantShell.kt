@@ -1,4 +1,4 @@
-/*
+/**
  * EntrantShell.kt (Ansh)
  *
  * The entrant's bottom-nav shell and routes, including booking dates after a win and the
@@ -30,7 +30,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.map
 
-/** Entrant route names. */
+/**
+ * Entrant route names.
+ *
+ * @author Ansh Rajput
+ */
 object EntrantRoutes {
     /** Explore tab. */
     const val EXPLORE = "explore"
@@ -96,7 +100,11 @@ private val tabs = listOf(
 /** The routes of the bottom bar's tabs. */
 private val tabRoutes = tabs.map { it.route }.toSet()
 
-/** Navigates to a top-level tab without stacking copies. */
+/**
+ * Navigates to a top-level tab without stacking copies.
+ *
+ * @author Ansh Rajput
+ */
 fun NavHostController.goToTab(route: String) = navigate(route) {
     popUpTo(graph.startDestinationId) { saveState = true }
     launchSingleTop = true
@@ -107,6 +115,8 @@ fun NavHostController.goToTab(route: String) = navigate(route) {
  * Taps a tab in the bottom bar from any page. A page opened over a tab (notifications, a
  * campsite's manage page) is closed first; otherwise it would be saved with the tab beneath and
  * come straight back, so the tab would look like it did nothing.
+ *
+ * @author Ansh Rajput
  */
 fun NavHostController.tapTab(route: String, tabRoutes: Set<String>) {
     while (currentDestination?.route !in tabRoutes && previousBackStackEntry != null) popBackStack()
@@ -117,6 +127,8 @@ fun NavHostController.tapTab(route: String, tabRoutes: Set<String>) {
  * The entrant experience.
  *
  * @param deepLinkCampsiteId campsite to open from a promo QR link, if any.
+ *
+ * @author Ansh Rajput
  */
 @Composable
 fun EntrantShell(
@@ -255,7 +267,11 @@ fun EntrantShell(
     }
 }
 
-/** Chats being opened, by ID, so a route only needs to carry the ID. */
+/**
+ * Chats being opened, by ID, so a route only needs to carry the ID.
+ *
+ * @author Ansh Rajput
+ */
 object ChatStarts {
     private val open = mutableMapOf<String, Chat>()
 

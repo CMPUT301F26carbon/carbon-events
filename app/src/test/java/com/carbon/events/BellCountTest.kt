@@ -1,4 +1,4 @@
-/*
+/**
  * BellCountTest.kt (Tausif)
  *
  * Purpose: Unit tests that the red count on the bell (bellBadge in SocialData.kt) goes down as
@@ -24,7 +24,11 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** Maya, with two app updates and an unread message from the owner of Two Jack Lakeside. */
+/**
+ * Maya, with two app updates and an unread message from the owner of Two Jack Lakeside.
+ *
+ * @author Tausif Hasnine Choudhury
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BellCountTest {
     private val dispatcher = UnconfinedTestDispatcher()

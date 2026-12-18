@@ -1,4 +1,4 @@
-/*
+/**
  * Location.kt (Aditya)
  *
  * The phone's approximate location, for "Lotteries Near Me" and distances on campsites, plus
@@ -34,10 +34,16 @@ import kotlinx.coroutines.flow.asStateFlow
  * Geographic coordinates in decimal degrees, used only for local distance/radius calculations.
  * @property latitude north/south coordinate, conventionally -90 through 90.
  * @property longitude east/west coordinate, conventionally -180 through 180.
+ *
+ * @author Aditya Nair
  */
 data class GeoPoint(val latitude: Double, val longitude: Double)
 
-/** Great-circle distance between two points, in kilometres (haversine). */
+/**
+ * Great-circle distance between two points, in kilometres (haversine).
+ *
+ * @author Aditya Nair
+ */
 fun distanceKm(a: GeoPoint, b: GeoPoint): Double {
     val r = 6371.0
     val dLat = Math.toRadians(b.latitude - a.latitude)
@@ -46,11 +52,19 @@ fun distanceKm(a: GeoPoint, b: GeoPoint): Double {
     return 2 * r * asin(sqrt(h))
 }
 
-/** Distance from [here] to [site], or null if either location is unknown. */
+/**
+ * Distance from [here] to [site], or null if either location is unknown.
+ *
+ * @author Aditya Nair
+ */
 fun distanceKm(here: GeoPoint?, site: Campsite): Double? =
     if (here == null || !site.hasMapLocation) null else distanceKm(here, GeoPoint(site.latitude!!, site.longitude!!))
 
-/** "850 m", "12 km", "1,240 km". */
+/**
+ * "850 m", "12 km", "1,240 km".
+ *
+ * @author Aditya Nair
+ */
 fun formatKm(km: Double): String = when {
     km < 1 -> "${(km * 1000).toInt() / 50 * 50} m"
     km < 10 -> String.format(java.util.Locale.CANADA, "%.1f km", km)
@@ -60,6 +74,8 @@ fun formatKm(km: Double): String = when {
 /**
  * Sorts [items] nearest first by [site]'s distance from [here]; items without a pin go last.
  * With no location, the order is unchanged.
+ *
+ * @author Aditya Nair
  */
 fun <T> nearestFirst(items: List<T>, here: GeoPoint?, site: (T) -> Campsite?): List<T> =
     if (here == null) items else items.sortedBy { item -> site(item)?.let { distanceKm(here, it) } ?: Double.MAX_VALUE }
@@ -68,6 +84,8 @@ fun <T> nearestFirst(items: List<T>, here: GeoPoint?, site: (T) -> Campsite?): L
  * "Lotteries Near Me" on Explore: once the phone's location is known, only lotteries within
  * [withinKm], nearest first. If none are that close, every lottery is shown nearest first so the
  * list is never empty; without a location, the list stays as it is.
+ *
+ * @author Aditya Nair
  */
 fun <T> nearMe(items: List<T>, here: GeoPoint?, withinKm: Double = NEAR_ME_LOTTERIES_KM, site: (T) -> Campsite?): List<T> {
     val sorted = nearestFirst(items, here, site)
@@ -79,7 +97,11 @@ fun <T> nearMe(items: List<T>, here: GeoPoint?, withinKm: Double = NEAR_ME_LOTTE
 /** How far "Lotteries Near Me" reaches, in kilometres. */
 const val NEAR_ME_LOTTERIES_KM = 100.0
 
-/** The phone's last known location while the app runs (null until allowed and found). */
+/**
+ * The phone's last known location while the app runs (null until allowed and found).
+ *
+ * @author Aditya Nair
+ */
 object DeviceLocation {
     private val current = MutableStateFlow<GeoPoint?>(null)
 
@@ -119,6 +141,8 @@ val LocalDeviceLocation = compositionLocalOf<GeoPoint?> { null }
 /**
  * Returns a function that asks Android for approximate location and then refreshes
  * [DeviceLocation].
+ *
+ * @author Aditya Nair
  */
 @Composable
 fun rememberLocationRequest(): () -> Unit {
